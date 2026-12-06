@@ -1,24 +1,13 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.ComfyChair" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-        <!-- Colors the system uses for the recents placeholder when the screenshot is disabled (memory-only mode); at runtime the bars are drawn edge-to-edge by Compose. -->
-        <item name="android:statusBarColor">?android:colorBackground</item>
-        <item name="android:navigationBarColor">?android:colorBackground</item>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme only; the UI is themed in Compose (ui/theme). The system's splash screen shows the launcher icon on the window background. -->
+    <style name="Theme.ComfyChair" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
     </style>
 
-    <style name="Theme.ComfyChair" parent="Base.Theme.ComfyChair" />
-
-    <!-- Splash screen theme -->
-    <style name="Theme.ComfyChair.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">?android:colorBackground</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/Theme.ComfyChair</item>
-    </style>
-
-    <!-- Fullscreen theme for media viewer -->
-    <style name="Theme.ComfyChair.Fullscreen" parent="Theme.ComfyChair">
+    <!-- Mask editor: full screen -->
+    <style name="Theme.ComfyChair.Fullscreen">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
     </style>

@@ -1,21 +1,27 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# The app's R8 rules (as the family's). The libraries (OkHttp, Media3, Navigation, Compose) bring their own.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Enum values are stored by name (preferences, backups, saved workflows): keep the names as
+# written, whatever R8 makes of the classes around them.
+-keepclassmembers enum sh.hnet.comfychair.** {
+    <fields>;
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Stack traces in error details stay readable enough to report
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Reproducible builds (F-Droid compares its build with the released APK): R8 9.5 narrows the
+# Continuation parameter of these two methods to ContinuationImpl in some runs and not in others, a
+# race between its threads that shows more often on machines with few cores, and classes.dex changes
+# with it. Kept as written, they come out the same every time.
+-keep class kotlinx.coroutines.flow.FlowKt__LimitKt {
+    *** *emitAbort*(...);
+}
+
+# The debug log names exceptions and the generation events by their class (no messages, which may quote user
+# data): kept readable in a shared log
+-keepnames class * extends java.lang.Throwable
+-keepnames class sh.hnet.comfychair.viewmodel.GenerationEvent
+-keepnames class sh.hnet.comfychair.viewmodel.GenerationEvent$*

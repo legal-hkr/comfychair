@@ -4,8 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import java.io.File
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
@@ -21,9 +19,9 @@ import sh.hnet.comfychair.util.Obfuscator
  * the phone has it) and kept in plain preferences. Without a working key nothing is saved: the server then shows as
  * missing its credentials, as after a restore, and the user enters them in its form. Nothing is ever written in clear.
  *
- * Until 0.9.5 the credentials were in androidx.security's EncryptedSharedPreferences, deprecated by Google; they are
- * moved over once, on first use ([migrateLegacy]), and the old file and its master key deleted. The library stays only
- * for that read.
+ * Until 0.9.5 the credentials were in androidx.security's EncryptedSharedPreferences, deprecated by Google; 0.9.5 to 0.9.7
+ * moved them over once. That library is gone since: an install updated straight from 0.9.4 or older only has the old
+ * file and its master key deleted ([removeLegacy]), and its servers ask for their credentials again.
  */
 class CredentialStorage(context: Context) {
 
@@ -38,7 +36,7 @@ class CredentialStorage(context: Context) {
         private const val KEY_COOKIES_PREFIX = "cookies_"
         private val PREFIXES = listOf(KEY_USERNAME_PREFIX, KEY_PASSWORD_PREFIX, KEY_TOKEN_PREFIX, KEY_COOKIES_PREFIX)
 
-        // The EncryptedSharedPreferences file and the library's master key, read once to move the credentials over
+        // The EncryptedSharedPreferences file and the library's master key of 0.9.4 and older, deleted when found
         const val LEGACY_PREFS_NAME = "CredentialPrefs"
         private const val LEGACY_MASTER_KEY_ALIAS = "_androidx_security_master_key_"
 
@@ -46,7 +44,7 @@ class CredentialStorage(context: Context) {
         private var cachedKey: SecretKey? = null
 
         @Volatile
-        private var migrated = false
+        private var legacyChecked = false
 
         /** The Keystore key, made on first use; null when the Keystore can't give one. */
         private fun keystoreKey(): SecretKey? {
@@ -72,47 +70,17 @@ class CredentialStorage(context: Context) {
 
         private val codec = SecretCodec(::keystoreKey)
 
-        /**
-         * The credentials of EncryptedSharedPreferences moved into this storage, once per install: the entries the
-         * library decrypts, and entries in clear its old fallback may have left in the same file (by their names; the
-         * library's own names are Base64, never one of ours). Whatever can't be read is dropped: those servers ask for
-         * their credentials again. The old file and the library's master key are deleted either way.
-         */
-        @Suppress("DEPRECATION")
-        private fun migrateLegacy(context: Context, prefs: SharedPreferences) {
-            if (migrated) return
+        /** The old EncryptedSharedPreferences file and its master key deleted, once per process, when an install still has them. */
+        private fun removeLegacy(context: Context) {
+            if (legacyChecked) return
             synchronized(this) {
-                if (migrated) return
-                val file = File(context.applicationInfo.dataDir, "shared_prefs/$LEGACY_PREFS_NAME.xml")
-                if (file.exists()) {
-                    val ours: (Map.Entry<String, Any?>) -> Boolean = { (key, value) -> value is String && PREFIXES.any { key.startsWith(it) } }
-                    val decrypted = runCatching {
-                        val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
-                        EncryptedSharedPreferences.create(
-                            context,
-                            LEGACY_PREFS_NAME,
-                            masterKey,
-                            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-                        ).all.filter(ours)
-                    }.onFailure { DebugLogger.w(TAG, "Old credentials unreadable: ${Obfuscator.error(it)}") }.getOrNull().orEmpty()
-                    val inClear = context.getSharedPreferences(LEGACY_PREFS_NAME, Context.MODE_PRIVATE).all.filter(ours)
-                    val entries = inClear + decrypted
-                    var moved = 0
-                    val editor = prefs.edit()
-                    entries.forEach { (key, value) ->
-                        if (prefs.contains(key)) return@forEach
-                        codec.seal(key, value as String)?.let {
-                            editor.putString(key, it)
-                            moved++
-                        }
-                    }
-                    editor.commit()
+                if (legacyChecked) return
+                if (File(context.applicationInfo.dataDir, "shared_prefs/$LEGACY_PREFS_NAME.xml").exists()) {
                     context.deleteSharedPreferences(LEGACY_PREFS_NAME)
                     runCatching { KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }.deleteEntry(LEGACY_MASTER_KEY_ALIAS) }
-                    DebugLogger.i(TAG, "Moved $moved of ${entries.size} credential entries from the old storage")
+                    DebugLogger.i(TAG, "Removed the old credential storage")
                 }
-                migrated = true
+                legacyChecked = true
             }
         }
     }
@@ -120,7 +88,7 @@ class CredentialStorage(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     init {
-        migrateLegacy(context.applicationContext, prefs)
+        removeLegacy(context.applicationContext)
     }
 
     private fun SharedPreferences.Editor.putSecret(name: String, value: String) {

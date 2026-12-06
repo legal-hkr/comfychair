@@ -207,14 +207,10 @@ object WorkflowManager {
     }
 
     /**
-     * Load built-in workflow JSON files from res/raw
-     * Auto-discovers all workflow resources by scanning R.raw fields that match workflow prefixes
+     * Load built-in workflow JSON files from res/raw ([BUILT_IN_WORKFLOWS])
      */
     private fun loadBuiltInWorkflows() {
-        // Get all workflow resource IDs by scanning R.raw fields
-        val workflowResources = discoverWorkflowResources()
-
-        for (resId in workflowResources) {
+        for ((resourceName, resId) in BUILT_IN_WORKFLOWS) {
             try {
                 val inputStream: InputStream = applicationContext.resources.openRawResource(resId)
                 val jsonContent = inputStream.bufferedReader().use { it.readText() }
@@ -222,7 +218,6 @@ object WorkflowManager {
 
                 val name = jsonObject.optString("name", "Unnamed Workflow")
                 val description = jsonObject.optString("description", "")
-                val resourceName = applicationContext.resources.getResourceEntryName(resId)
                 val type = parseWorkflowType(resourceName)
                 if (type == null) {
                     // Old-format resource names (tti_checkpoint_*, tti_unet_*, etc.) are no longer supported
@@ -242,34 +237,47 @@ object WorkflowManager {
     }
 
     /**
-     * Discover all workflow resources in R.raw using reflection
-     * Looks for fields matching workflow prefixes (tti_, iti_inpainting_, iti_editing_, ttv_, itv_)
+     * The built-in workflows in res/raw: name and resource. The name gives the type (its prefix) and the workflow's ID,
+     * so it is written here rather than read back from the resource, which a shrinker may rename. Listed rather than found
+     * by reflection on R.raw, which R8 renames and whose resources the shrinker drops when only reflection reads them;
+     * `BuiltInWorkflowsTest` checks the list against the folder.
      */
-    private fun discoverWorkflowResources(): List<Int> {
-        val resources = mutableListOf<Int>()
-        val prefixes = PREFIX_TO_TYPE.keys
-
-        try {
-            // Use reflection to scan R.raw class fields
-            val rawClass = R.raw::class.java
-            for (field in rawClass.fields) {
-                val fieldName = field.name
-                // Check if field name matches any workflow prefix
-                if (prefixes.any { fieldName.startsWith(it) }) {
-                    try {
-                        val resId = field.getInt(null)
-                        resources.add(resId)
-                    } catch (e: Exception) {
-                        // Skip fields that can't be read
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            DebugLogger.e(TAG, "Built-in workflows could not be listed: ${e.javaClass.simpleName}")
-        }
-
-        return resources
-    }
+    internal val BUILT_IN_WORKFLOWS = listOf(
+        "iti_editing_krea2" to R.raw.iti_editing_krea2,
+        "iti_editing_krea2_identity" to R.raw.iti_editing_krea2_identity,
+        "iti_editing_qwen_image" to R.raw.iti_editing_qwen_image,
+        "iti_editing_qwen_image_lightning" to R.raw.iti_editing_qwen_image_lightning,
+        "iti_editing_seedvr2" to R.raw.iti_editing_seedvr2,
+        "iti_inpainting_krea2_turbo_lanpaint" to R.raw.iti_inpainting_krea2_turbo_lanpaint,
+        "iti_inpainting_sd" to R.raw.iti_inpainting_sd,
+        "iti_inpainting_sdxl" to R.raw.iti_inpainting_sdxl,
+        "iti_inpainting_zimage_turbo" to R.raw.iti_inpainting_zimage_turbo,
+        "itv_ltx2" to R.raw.itv_ltx2,
+        "itv_minimax_h3" to R.raw.itv_minimax_h3,
+        "itv_minimax_h3_turbo" to R.raw.itv_minimax_h3_turbo,
+        "itv_wan22" to R.raw.itv_wan22,
+        "itv_wan22_lightning" to R.raw.itv_wan22_lightning,
+        "tti_flux" to R.raw.tti_flux,
+        "tti_flux_schnell" to R.raw.tti_flux_schnell,
+        "tti_hidream_dev" to R.raw.tti_hidream_dev,
+        "tti_krea2_turbo" to R.raw.tti_krea2_turbo,
+        "tti_qwen_image" to R.raw.tti_qwen_image,
+        "tti_qwen_image_lightning" to R.raw.tti_qwen_image_lightning,
+        "tti_sd" to R.raw.tti_sd,
+        "tti_sdxl" to R.raw.tti_sdxl,
+        "tti_sdxl_lcm_upscaler_latent" to R.raw.tti_sdxl_lcm_upscaler_latent,
+        "tti_sdxl_light_upscaler_latent" to R.raw.tti_sdxl_light_upscaler_latent,
+        "tti_sdxl_upscaler_latent" to R.raw.tti_sdxl_upscaler_latent,
+        "tti_zimage_turbo" to R.raw.tti_zimage_turbo,
+        "ttv_ltx2" to R.raw.ttv_ltx2,
+        "ttv_minimax_h3" to R.raw.ttv_minimax_h3,
+        "ttv_minimax_h3_turbo" to R.raw.ttv_minimax_h3_turbo,
+        "ttv_wan22" to R.raw.ttv_wan22,
+        "ttv_wan22_lightning" to R.raw.ttv_wan22_lightning,
+        "v2v_minimax_h3" to R.raw.v2v_minimax_h3,
+        "v2v_minimax_h3_turbo" to R.raw.v2v_minimax_h3_turbo,
+        "v2v_seedvr2" to R.raw.v2v_seedvr2
+    )
 
     /**
      * Load user-uploaded workflows from internal storage

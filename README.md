@@ -139,8 +139,8 @@ ComfyChair provides a streamlined mobile interface for interacting with ComfyUI 
 ### Prerequisites
 
 1. **Android Studio** (latest stable version recommended)
-2. **JDK 11** or higher
-3. **Android SDK** with API level 36
+2. **JDK 21** or higher
+3. **Android SDK** with platform 37.2 (Android 17 QPR2) and build-tools 37.0.0
 
 ### Building the project
 
@@ -167,11 +167,7 @@ ComfyChair provides a streamlined mobile interface for interacting with ComfyUI 
 ### Running tests
 
 ```bash
-# Unit tests
 ./gradlew test
-
-# Instrumented tests (requires device/emulator)
-./gradlew connectedAndroidTest
 ```
 
 ## Configuration
@@ -182,9 +178,9 @@ To connect to your ComfyUI server, you'll need:
 
 ## Tech stack
 
-- **Language**: Kotlin 2.2.10
+- **Language**: Kotlin 2.4.21
 - **Min SDK**: Android 13 (API 33)
-- **Target SDK**: Android 16 (API 36)
+- **Target SDK**: Android 17 (API 37)
 - **UI Framework**: Jetpack Compose with Material Design 3 (including Expressive components)
 - **Video Playback**: Media3 ExoPlayer
 - **Architecture**: MVVM with ViewModels and StateFlow
