@@ -43,16 +43,18 @@ fun rememberLazyBitmap(
     type: String
 ): LazyBitmapState {
     val keyString = cacheKey.keyString
+    // Loaded again once the caches are cleared (a refresh, a reconnection): a failure shown before is retried
+    val generation = MediaCache.generation
 
     // State for this specific key - keyed remember ensures fresh state per key
-    val state = remember(keyString) {
+    val state = remember(keyString, generation) {
         // Initial synchronous cache lookup
         val cached = MediaCache.getBitmap(cacheKey)
         mutableStateOf(LazyBitmapState(cached, cached == null))
     }
 
     // Load bitmap if not in cache
-    LaunchedEffect(keyString) {
+    LaunchedEffect(keyString, generation) {
         if (state.value.bitmap == null) {
             // Wait for prefetch if in progress
             if (MediaCache.isPrefetchInProgress(cacheKey)) {

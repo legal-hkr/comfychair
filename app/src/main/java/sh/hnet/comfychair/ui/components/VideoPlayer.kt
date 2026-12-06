@@ -67,9 +67,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import sh.hnet.comfychair.R
+import sh.hnet.comfychair.cache.GalleryThumbnails
 import sh.hnet.comfychair.cache.InMemoryVideo
 import sh.hnet.comfychair.cache.MediaCache
 import sh.hnet.comfychair.cache.MediaCacheKey
+import sh.hnet.comfychair.cache.Thumb
 import sh.hnet.comfychair.util.DebugLogger
 
 /**
@@ -139,7 +141,8 @@ fun VideoPlayer(
     // This ensures the thumbnail is available on the very first composition
     // A first frame the caller already has stands in when the cache has none
     val initialThumbnail = remember(shownVideo) {
-        cacheKey?.let { MediaCache.getBitmap(it) } ?: placeholder
+        // The Gallery's thumbnail while the full frame is read: the tile's picture, not black
+        cacheKey?.let { MediaCache.getBitmap(it) ?: (GalleryThumbnails.peekAny(it) as? Thumb.Image)?.bitmap } ?: placeholder
     }
     var thumbnail by remember(shownVideo) { mutableStateOf(initialThumbnail) }
 

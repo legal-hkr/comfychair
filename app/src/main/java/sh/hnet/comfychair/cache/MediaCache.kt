@@ -5,15 +5,21 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import java.io.File
-import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.PriorityBlockingQueue
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -77,7 +83,9 @@ data class PrefetchRequest(
     val subfolder: String,
     val type: String,
     val priority: PrefetchPriority,
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    // The Gallery's: its thumbnail at this tile size (GalleryThumbnails), not the full image; 0 for the viewer's
+    val thumbPx: Int = 0
 ) : Comparable<PrefetchRequest> {
     override fun compareTo(other: PrefetchRequest): Int {
         val priorityCompare = priority.value.compareTo(other.priority.value)
@@ -94,7 +102,8 @@ data class PrefetchRequest(
  * - Disk-first: Write to disk cache, read from disk when needed (minimal RAM for low-end devices)
  *
  * Provides:
- * - Single bitmap cache for all images (thumbnails and full-size are the same)
+ * - A bitmap cache of full images for the viewer (the Gallery's tiles have their own thumbnails, GalleryThumbnails),
+ *   and in memory-first mode the files as they came, so a tile's picture opens without fetching it again
  * - Priority-based eviction to protect items near current view position
  * - Smart prefetching with priority queue
  */
@@ -115,13 +124,13 @@ object MediaCache {
     // Caching mode - true for memory-first (default), false for disk-first
     private var isMemoryFirstMode = true
 
-    // Memory budget: 1/3 of max heap for bitmaps (full-res images), 1/8 for video bytes
-    // Bitmaps are large (4MB+ per 1024x1024 image), so we need generous cache for smooth scrolling
+    // Memory budget: 1/4 of max heap for full images (the viewer's; the grid draws GalleryThumbnails), 1/8 for video
+    // bytes, 1/6 for image files as they came
     private val maxMemoryKb = (Runtime.getRuntime().maxMemory() / 1024).toInt()
-    private val bitmapCacheSize = maxMemoryKb / 3
+    private val bitmapCacheSize = maxMemoryKb / 4
     private val videoCacheSize = maxMemoryKb / 8
 
-    // Single bitmap cache for all images (full-size for both gallery and viewer)
+    // Full images, for the viewer
     private val bitmapCache = PriorityLruCache<String, Bitmap>(
         maxSize = bitmapCacheSize,
         sizeOf = { _, bitmap -> bitmap.byteCount / 1024 }
@@ -133,8 +142,41 @@ object MediaCache {
         sizeOf = { _, bytes -> bytes.size / 1024 }
     )
 
+    // Image files as they came (memory-first mode): the Gallery's thumbnails are decoded from them, and the viewer
+    // opens a tile's picture from them without fetching it again. Compressed, a fraction of the decoded image
+    // By the Gallery's priorities, so the files of the tiles on screen outlast those of the rows prefetched around them
+    private val encodedCache = PriorityLruCache<String, ByteArray>(
+        maxSize = maxMemoryKb / 6,
+        sizeOf = { _, bytes -> maxOf(1, bytes.size / 1024) }
+    )
+
+    // The Gallery's last priorities by key (updateGalleryPosition), for files kept after it set them
+    @Volatile
+    private var galleryPriorities: Map<String, Int> = emptyMap()
+
+    // Full images being loaded, by key: the viewer's page and its current item ask at once, and decode it once
+    private val imageLoads = ConcurrentHashMap<String, Deferred<Bitmap?>>()
+
     // Disk cache directory name
     private const val DISK_CACHE_DIR = "gallery_cache"
+
+    /**
+     * Bumped whenever the caches are cleared (a refresh, a disconnect, the caches deleted): what's shown loads again
+     * (tiles that showed a failure retry), and readings started before don't keep what they read. Snapshot state, so
+     * composables keyed on it follow.
+     */
+    var generation by mutableIntStateOf(0)
+        private set
+
+    /** The caches were cleared: waiters on prefetches released (they fetch themselves), thumbnails dropped. */
+    private fun cleared() {
+        // First: a reading finishing meanwhile doesn't keep what it read in the emptied caches
+        generation++
+        imageLoads.clear()
+        galleryPriorities = emptyMap()
+        releaseWaiters()
+        GalleryThumbnails.clear()
+    }
 
     /**
      * Set the caching mode.
@@ -150,9 +192,11 @@ object MediaCache {
             videoCache.evictAll()
             videoUriCache.clear()
             videoDimensionsCache.clear()
+            encodedCache.evictAll()
             prefetchQueue.clear()
             inProgressKeys.clear()
-            completionCallbacks.clear()
+            // Tiles read again: video lengths were dropped with the dimensions
+            cleared()
         } else {
             // Switching TO memory-first (privacy mode): clear disk cache
             // This ensures no gallery data persists on disk when user chooses memory-first
@@ -226,16 +270,19 @@ object MediaCache {
     }
 
     /**
-     * Write a bitmap to disk cache.
+     * Writes a disk cache file whole or not at all: into a file beside it, then renamed over it. Two writers (a tile and
+     * the viewer) or a reader meanwhile never meet a half-written file.
      */
-    private fun writeBitmapToDisk(context: Context, key: MediaCacheKey, bitmap: Bitmap) {
+    private val partFiles = AtomicLong()
+
+    private fun writeToDisk(file: File, bytes: ByteArray) {
+        val part = File(file.parentFile, "${file.name}.${partFiles.incrementAndGet()}.part")
         try {
-            val file = getDiskCacheFile(context, key, false)
-            FileOutputStream(file).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-            }
+            part.writeBytes(bytes)
+            if (!part.renameTo(file)) part.delete()
         } catch (_: Exception) {
             // Ignore write failures
+            part.delete()
         }
     }
 
@@ -257,12 +304,14 @@ object MediaCache {
      * Write video bytes to disk cache.
      */
     private fun writeVideoToDisk(context: Context, key: MediaCacheKey, bytes: ByteArray) {
-        try {
-            val file = getDiskCacheFile(context, key, true)
-            file.writeBytes(bytes)
-        } catch (_: Exception) {
-            // Ignore write failures
-        }
+        writeToDisk(getDiskCacheFile(context, key, true), bytes)
+    }
+
+    /** The item's file in the disk cache (disk-first mode), read from there instead of into memory; null if none. */
+    internal fun diskFile(key: MediaCacheKey, isVideo: Boolean): File? {
+        if (isMemoryFirstMode) return null
+        val context = applicationContext ?: return null
+        return getDiskCacheFile(context, key, isVideo).takeIf { it.exists() }
     }
 
     // Cache of video URIs (lightweight - just stores Uri references)
@@ -359,12 +408,14 @@ object MediaCache {
      * @param visibleItemCount Number of items currently visible on screen
      * @param allItems All gallery items for priority calculation
      * @param columnsInGrid Number of columns in the grid (for row-based calculations)
+     * @param thumbPx The tiles' size in pixels: their thumbnails are prefetched (GalleryThumbnails)
      */
     fun updateGalleryPosition(
         firstVisibleIndex: Int,
         visibleItemCount: Int,
         allItems: List<PrefetchItem>,
-        columnsInGrid: Int = 2
+        columnsInGrid: Int,
+        thumbPx: Int
     ) {
         if (allItems.isEmpty()) return
 
@@ -393,9 +444,11 @@ object MediaCache {
         }
 
         bitmapCache.updateAllPriorities(priorityMap)
+        encodedCache.updateAllPriorities(priorityMap)
+        galleryPriorities = priorityMap
 
         // Trigger prefetch for items in buffer zone
-        prefetchGalleryItems(firstVisibleIndex, visibleItemCount, columnsInGrid, allItems)
+        prefetchGalleryItems(firstVisibleIndex, visibleItemCount, columnsInGrid, allItems, thumbPx)
     }
 
     /**
@@ -405,7 +458,8 @@ object MediaCache {
         firstVisibleIndex: Int,
         visibleItemCount: Int,
         columnsInGrid: Int,
-        allItems: List<PrefetchItem>
+        allItems: List<PrefetchItem>,
+        thumbPx: Int
     ) {
         val bufferRows = 3
         val bufferItems = bufferRows * columnsInGrid
@@ -421,7 +475,7 @@ object MediaCache {
             val keyStr = item.key.keyString
 
             // Skip if already cached
-            if (isCached(item.key, item.isVideo)) continue
+            if (isCached(item.key, item.isVideo, thumbPx)) continue
             // Skip if already in progress
             if (inProgressKeys.contains(keyStr)) continue
 
@@ -441,8 +495,8 @@ object MediaCache {
         while (iterator.hasNext()) {
             val request = iterator.next()
             val keyStr = request.key.keyString
-            if (!desiredPrefetches.containsKey(keyStr)) {
-                // Remove item no longer in desired range
+            // Out of the range, the viewer's, or for another tile size: removed
+            if (!desiredPrefetches.containsKey(keyStr) || request.thumbPx != thumbPx) {
                 iterator.remove()
             } else {
                 // Item already queued - remove from desired to avoid re-adding
@@ -458,25 +512,26 @@ object MediaCache {
                 isVideo = item.isVideo,
                 subfolder = item.subfolder,
                 type = item.type,
-                priority = priority
+                priority = priority,
+                thumbPx = thumbPx
             ))
         }
     }
 
     /**
-     * Initial prefetch for gallery startup.
-     * Fetches first N items with high priority.
+     * Initial prefetch for gallery startup: the thumbnails of the first N items, at the tiles' size, with high priority.
      */
-    fun initialPrefetch(items: List<PrefetchItem>) {
+    fun initialPrefetch(items: List<PrefetchItem>, thumbPx: Int) {
         for (item in items) {
             val keyStr = item.key.keyString
-            if (!isCached(item.key, item.isVideo) && !inProgressKeys.contains(keyStr)) {
+            if (!isCached(item.key, item.isVideo, thumbPx) && !inProgressKeys.contains(keyStr)) {
                 prefetchQueue.offer(PrefetchRequest(
                     key = item.key,
                     isVideo = item.isVideo,
                     subfolder = item.subfolder,
                     type = item.type,
-                    priority = PrefetchPriority.ADJACENT
+                    priority = PrefetchPriority.ADJACENT,
+                    thumbPx = thumbPx
                 ))
             }
         }
@@ -495,6 +550,9 @@ object MediaCache {
         type: String,
         priority: Int = PriorityLruCache.PRIORITY_DEFAULT
     ): Bitmap? {
+        // An image as the viewer's: the full image, from the caches when there (offline too), else fetched
+        if (!isVideo) return fetchImage(key, subfolder, type, priority)
+
         val keyStr = key.keyString
         val context = applicationContext ?: return null
         val client = comfyUIClient  // May be null in offline mode
@@ -513,30 +571,18 @@ object MediaCache {
             }
 
             return withContext(Dispatchers.IO) {
-                if (isVideo) {
-                    fetchVideoBitmap(key, subfolder, type, client, context, priority)
-                } else {
-                    fetchImageBitmap(key, subfolder, type, client, priority)
-                }
+                fetchVideoBitmap(key, subfolder, type, client, context, priority)
             }
         } else {
             // Disk-first: check disk cache first, fetch and save to disk if not found
             return withContext(Dispatchers.IO) {
-                // Check disk cache first (works in offline mode!)
-                if (!isVideo) {
-                    readBitmapFromDisk(context, key)?.let {
-                        DebugLogger.d(TAG, "fetchBitmap: ${key.logString} from disk cache -> HIT")
-                        return@withContext it
-                    }
-                } else {
-                    // For video, check if we have cached video and extract thumbnail
-                    if (existsInDiskCache(context, key, true)) {
-                        val videoBytes = readVideoBytesFromDisk(context, key)
-                        if (videoBytes != null) {
-                            DebugLogger.d(TAG, "fetchBitmap: ${key.logString} video from disk cache -> HIT")
-                            val (_, thumbnail) = extractVideoData(keyStr, videoBytes, context)
-                            return@withContext thumbnail
-                        }
+                // Check disk cache first (works in offline mode!): the cached video's first frame
+                if (existsInDiskCache(context, key, true)) {
+                    val videoBytes = readVideoBytesFromDisk(context, key)
+                    if (videoBytes != null) {
+                        DebugLogger.d(TAG, "fetchBitmap: ${key.logString} video from disk cache -> HIT")
+                        val (_, thumbnail) = extractVideoData(keyStr, videoBytes, context)
+                        return@withContext thumbnail
                     }
                 }
 
@@ -548,33 +594,9 @@ object MediaCache {
 
                 // Fetch from server
                 DebugLogger.d(TAG, "fetchBitmap: ${key.logString} -> fetching from server")
-                if (isVideo) {
-                    fetchVideoBitmapDiskFirst(key, subfolder, type, client, context)
-                } else {
-                    fetchImageBitmapDiskFirst(key, subfolder, type, client, context)
-                }
+                fetchVideoBitmapDiskFirst(key, subfolder, type, client, context)
             }
         }
-    }
-
-    private suspend fun fetchImageBitmap(
-        key: MediaCacheKey,
-        subfolder: String,
-        type: String,
-        client: ComfyUIClient,
-        priority: Int
-    ): Bitmap? {
-        val bitmap = suspendCancellableCoroutine { continuation ->
-            client.fetchImage(key.filename, subfolder, type) { bmp, _ ->
-                continuation.resume(bmp)
-            }
-        }
-
-        bitmap?.let {
-            bitmapCache.put(key.keyString, it, priority)
-        }
-
-        return bitmap
     }
 
     private suspend fun fetchVideoBitmap(
@@ -620,25 +642,6 @@ object MediaCache {
 
     // Disk-first versions of fetch methods
 
-    private suspend fun fetchImageBitmapDiskFirst(
-        key: MediaCacheKey,
-        subfolder: String,
-        type: String,
-        client: ComfyUIClient,
-        context: Context
-    ): Bitmap? {
-        val bitmap = suspendCancellableCoroutine { continuation ->
-            client.fetchImage(key.filename, subfolder, type) { bmp, _ ->
-                continuation.resume(bmp)
-            }
-        }
-
-        // Write to disk cache (don't keep in memory)
-        bitmap?.let { writeBitmapToDisk(context, key, it) }
-
-        return bitmap
-    }
-
     private suspend fun fetchVideoBitmapDiskFirst(
         key: MediaCacheKey,
         subfolder: String,
@@ -678,56 +681,87 @@ object MediaCache {
         type: String,
         priority: Int = PriorityLruCache.PRIORITY_CURRENT
     ): Bitmap? {
-        val context = applicationContext ?: return null
-        val client = comfyUIClient  // May be null in offline mode
-
+        val keyStr = key.keyString
         if (isMemoryFirstMode) {
-            // Memory-first: check memory cache first
-            bitmapCache.get(key.keyString)?.let {
+            bitmapCache.get(keyStr)?.let {
                 DebugLogger.d(TAG, "fetchImage: ${key.logString} from memory cache -> HIT")
                 return it
             }
+        }
+        // One load per image, whoever asks; a caller canceled leaves it to the others (and to the cache)
+        val load = imageLoads.computeIfAbsent(keyStr) {
+            scope.async(Dispatchers.IO, start = CoroutineStart.LAZY) { loadImage(key, subfolder, type, priority) }
+        }
+        load.invokeOnCompletion { imageLoads.remove(keyStr, load) }
+        load.start()
+        return load.await()
+    }
 
-            // No client in offline mode - can't fetch from server
-            if (client == null) {
-                DebugLogger.d(TAG, "fetchImage: ${key.logString} -> no client (offline), cache MISS")
-                return null
-            }
+    private suspend fun loadImage(key: MediaCacheKey, subfolder: String, type: String, priority: Int): Bitmap? {
+        val keyStr = key.keyString
+        val context = applicationContext ?: return null
 
-            return withContext(Dispatchers.IO) {
-                val bitmap = suspendCancellableCoroutine { continuation ->
-                    client.fetchImage(key.filename, subfolder, type) { bmp, _ ->
-                        continuation.resume(bmp)
+        if (isMemoryFirstMode) {
+            bitmapCache.get(keyStr)?.let { return it }
+            // The file a tile was read from, if still kept: decoded, not fetched again (offline too)
+            val bitmap = encodedCache.get(keyStr)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                ?: run {
+                    // No client in offline mode - can't fetch from server
+                    val client = comfyUIClient ?: run {
+                        DebugLogger.d(TAG, "fetchImage: ${key.logString} -> no client (offline), cache MISS")
+                        return null
+                    }
+                    suspendCancellableCoroutine<Bitmap?> { continuation ->
+                        client.fetchImage(key.filename, subfolder, type) { bmp, _ ->
+                            continuation.resume(bmp)
+                        }
                     }
                 }
+            bitmap?.let { bitmapCache.put(keyStr, it, priority) }
+            return bitmap
+        }
 
-                bitmap?.let { bitmapCache.put(key.keyString, it, priority) }
-                bitmap
+        // Disk-first: from the disk cache (offline too), else the file fetched and written there as it came
+        readBitmapFromDisk(context, key)?.let {
+            DebugLogger.d(TAG, "fetchImage: ${key.logString} from disk cache -> HIT")
+            return it
+        }
+        val bytes = fetchImageBytes(key, subfolder, type) ?: return null
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    }
+
+    /**
+     * An image file as it came, for the Gallery's thumbnails: in memory-first mode kept in memory (the viewer opens
+     * from it too), in disk-first mode on disk as it came. Null when it can't be had: offline and not stored, or the
+     * server didn't answer.
+     */
+    suspend fun fetchImageBytes(key: MediaCacheKey, subfolder: String, type: String): ByteArray? {
+        val context = applicationContext ?: return null
+        val keyStr = key.keyString
+        val generationAtStart = generation
+        if (isMemoryFirstMode) encodedCache.get(keyStr)?.let { return it }
+        return withContext(Dispatchers.IO) {
+            if (!isMemoryFirstMode) {
+                getDiskCacheFile(context, key, false).takeIf { it.exists() }?.let { file ->
+                    runCatching { file.readBytes() }.getOrNull()?.let { return@withContext it }
+                }
             }
-        } else {
-            // Disk-first: check disk cache first, fetch and save to disk if not found
-            return withContext(Dispatchers.IO) {
-                readBitmapFromDisk(context, key)?.let {
-                    DebugLogger.d(TAG, "fetchImage: ${key.logString} from disk cache -> HIT")
-                    return@withContext it
+            val client = comfyUIClient ?: return@withContext null
+            val bytes = suspendCancellableCoroutine<ByteArray?> { continuation ->
+                client.fetchRawBytes(key.filename, subfolder, type) { bytes, _ ->
+                    continuation.resume(bytes)
                 }
-
-                // No client in offline mode - can't fetch from server
-                if (client == null) {
-                    DebugLogger.d(TAG, "fetchImage: ${key.logString} -> no client (offline), disk cache MISS")
-                    return@withContext null
+            } ?: return@withContext null
+            // Cleared meanwhile: shown, not kept
+            if (generationAtStart == generation) {
+                if (isMemoryFirstMode) {
+                    encodedCache.put(keyStr, bytes, galleryPriorities[keyStr] ?: PriorityLruCache.PRIORITY_DEFAULT)
+                } else {
+                    // The file as it came: the disk cache reads it back whatever its format
+                    writeToDisk(getDiskCacheFile(context, key, false), bytes)
                 }
-
-                DebugLogger.d(TAG, "fetchImage: ${key.logString} -> fetching from server")
-                val bitmap = suspendCancellableCoroutine { continuation ->
-                    client.fetchImage(key.filename, subfolder, type) { bmp, _ ->
-                        continuation.resume(bmp)
-                    }
-                }
-
-                bitmap?.let { writeBitmapToDisk(context, key, it) }
-                bitmap
             }
+            bytes
         }
     }
 
@@ -819,8 +853,13 @@ object MediaCache {
         return videoDimensionsCache[key.keyString]
     }
 
-    /** A video's length once its thumbnail was made ([fetchBitmap]), for its duration badge; null before or unknown. */
+    /** A video's length once its thumbnail was made, for its duration badge; null before or unknown. */
     fun getVideoDurationMs(key: MediaCacheKey): Long? = videoDimensionsCache[key.keyString]?.durationMs
+
+    /** A video's dimensions and length, read where its thumbnail was made (GalleryThumbnails). */
+    internal fun putVideoDimensions(key: MediaCacheKey, dimensions: VideoDimensions) {
+        videoDimensionsCache[key.keyString] = dimensions
+    }
 
     /**
      * Get video URI for ExoPlayer playback.
@@ -875,8 +914,9 @@ object MediaCache {
         // Ensure bytes are cached
         val bytes = fetchVideoBytes(key, subfolder, type) ?: return null
 
-        // Extract and cache dimensions/thumbnail if not already cached
-        if (!videoDimensionsCache.containsKey(keyStr)) {
+        // Extract and cache dimensions and the full first frame if not already cached (the Gallery's thumbnail gives the
+        // dimensions, but its frame is small: the viewer's player stands on the full one)
+        if (!videoDimensionsCache.containsKey(keyStr) || bitmapCache.get(keyStr) == null) {
             withContext(Dispatchers.IO) {
                 val (dimensions, thumbnail) = extractVideoData(keyStr, bytes, context)
                 dimensions?.let { videoDimensionsCache[keyStr] = it }
@@ -929,7 +969,8 @@ object MediaCache {
         while (iterator.hasNext()) {
             val request = iterator.next()
             val keyStr = request.key.keyString
-            if (!desiredPrefetches.containsKey(keyStr)) {
+            // Out of the range, or the Gallery's thumbnails: removed
+            if (!desiredPrefetches.containsKey(keyStr) || request.thumbPx != 0) {
                 iterator.remove()
             } else {
                 // Item already queued - remove from desired to avoid re-adding
@@ -1000,7 +1041,8 @@ object MediaCache {
         val type: String
     )
 
-    private fun isCached(key: MediaCacheKey, isVideo: Boolean): Boolean {
+    private fun isCached(key: MediaCacheKey, isVideo: Boolean, thumbPx: Int = 0): Boolean {
+        if (thumbPx > 0) return GalleryThumbnails.peek(key, thumbPx) != null
         if (isMemoryFirstMode) {
             // Memory-first: check in-memory cache
             val keyStr = key.keyString
@@ -1025,7 +1067,7 @@ object MediaCache {
                     if (request != null) {
                         val keyStr = request.key.keyString
 
-                        if (!isCached(request.key, request.isVideo) &&
+                        if (!isCached(request.key, request.isVideo, request.thumbPx) &&
                             inProgressKeys.add(keyStr)) {
 
                             try {
@@ -1036,7 +1078,13 @@ object MediaCache {
                                     PrefetchPriority.DISTANT -> PriorityLruCache.PRIORITY_DISTANT
                                 }
 
-                                if (request.isVideo) {
+                                if (request.thumbPx > 0) {
+                                    // The Gallery's: the tile's thumbnail, shared with the tile if it asks meanwhile
+                                    GalleryThumbnails.load(
+                                        GalleryThumbnails.Source(request.key, request.isVideo, request.subfolder, request.type),
+                                        request.thumbPx
+                                    )
+                                } else if (request.isVideo) {
                                     // Fetch bytes and create URI so video is ready to play
                                     val context = applicationContext
                                     if (context != null) {
@@ -1070,6 +1118,14 @@ object MediaCache {
         }
     }
 
+    /**
+     * Everyone waiting for a prefetch let go: the caches are being cleared, and the prefetch's own completion would find
+     * no one (a tile waiting for it stayed empty). They then fetch themselves.
+     */
+    private fun releaseWaiters() {
+        completionCallbacks.keys.toList().forEach { keyStr -> notifyPrefetchComplete(keyStr) }
+    }
+
     // Cache management
 
     /**
@@ -1080,6 +1136,7 @@ object MediaCache {
         val keyStr = key.keyString
         bitmapCache.remove(keyStr)
         videoCache.remove(keyStr)
+        encodedCache.remove(keyStr)
         videoUriCache.remove(keyStr)
         videoDimensionsCache.remove(keyStr)
 
@@ -1104,9 +1161,10 @@ object MediaCache {
         videoCache.evictAll()
         videoUriCache.clear()
         videoDimensionsCache.clear()
+        encodedCache.evictAll()
         prefetchQueue.clear()
         inProgressKeys.clear()
-        completionCallbacks.clear()
+        cleared()
 
         // Also clear disk cache
         applicationContext?.let { context ->
@@ -1127,9 +1185,10 @@ object MediaCache {
         bitmapCache.evictAll()
         videoCache.evictAll()
         videoDimensionsCache.clear()
+        encodedCache.evictAll()
         prefetchQueue.clear()
         inProgressKeys.clear()
-        completionCallbacks.clear()
+        cleared()
 
         // In disk-first mode, also clear disk cache
         if (!isMemoryFirstMode) {
@@ -1155,9 +1214,10 @@ object MediaCache {
         videoCache.evictAll()
         videoUriCache.clear()
         videoDimensionsCache.clear()
+        encodedCache.evictAll()
         prefetchQueue.clear()
         inProgressKeys.clear()
-        completionCallbacks.clear()
+        cleared()
 
         applicationContext = null
         isPrefetchWorkersStarted = false
