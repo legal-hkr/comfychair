@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -282,9 +283,11 @@ fun AllFieldsSheet(
                 FilledTonalButton(
                     onClick = onAddField,
                     shapes = ButtonDefaults.shapes(),
+                    // 56 dp as the family's full-width buttons (decision 2; a sheet, not a card)
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = if (customFields.isNotEmpty()) 12.dp else 0.dp)
+                        .height(56.dp)
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))

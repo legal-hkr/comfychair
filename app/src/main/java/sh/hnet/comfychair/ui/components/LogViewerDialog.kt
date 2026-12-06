@@ -22,7 +22,9 @@ import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.VerticalAlignBottom
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,7 +63,7 @@ import sh.hnet.comfychair.util.PrivacyUtils
  * Shows log entries with color-coding by level.
  * Auto-refreshes and auto-scrolls to follow new entries.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LogViewerDialog(
     onDismiss: () -> Unit,
@@ -189,12 +191,14 @@ fun LogViewerDialog(
                             Toast.makeText(context, R.string.msg_copied_to_clipboard, Toast.LENGTH_SHORT).show()
                         },
                         enabled = entries.isNotEmpty(),
+                        shapes = ButtonDefaults.shapes(),
                         // As high as Save beside it
                         modifier = Modifier.height(56.dp)
                     ) { Text(stringResource(R.string.button_copy)) }
                     Button(
                         onClick = onSave,
                         enabled = entries.isNotEmpty(),
+                        shapes = ButtonDefaults.shapes(),
                         modifier = Modifier
                             .weight(1f)
                             .height(56.dp)

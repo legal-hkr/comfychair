@@ -7,6 +7,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +58,7 @@ private val COMPONENTS = listOf(
 )
 
 /** Settings › About › Open-source licenses, as in the family's other apps: each component and its license, the text on tap. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LicensesSettingsScreen(onNavigateBack: () -> Unit) {
     var showing by rememberSaveable { mutableStateOf<License?>(null) }
@@ -84,7 +87,7 @@ fun LicensesSettingsScreen(onNavigateBack: () -> Unit) {
                 }
             },
             // The only button: filled, as the family's dialogs (decision 6)
-            confirmButton = { Button(onClick = { showing = null }) { Text(stringResource(R.string.button_close)) } }
+            confirmButton = { Button(onClick = { showing = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.button_close)) } }
         )
     }
 }

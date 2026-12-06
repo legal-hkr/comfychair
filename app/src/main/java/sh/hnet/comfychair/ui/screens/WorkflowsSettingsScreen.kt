@@ -3,18 +3,13 @@
 package sh.hnet.comfychair.ui.screens
 
 import android.app.Activity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -49,7 +44,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.ArrowDropUp
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.Delete
@@ -69,8 +63,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButtonMenu
-import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LoadingIndicator
@@ -83,27 +75,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleFloatingActionButton
-import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -137,9 +123,11 @@ import sh.hnet.comfychair.ui.components.settings.SettingsActionRow
 import sh.hnet.comfychair.ui.components.settings.SettingsGroup
 import sh.hnet.comfychair.ui.components.settings.SettingsPage
 import sh.hnet.comfychair.ui.components.settings.SettingsSwitchRow
-import sh.hnet.comfychair.ui.components.shared.LocalSnackbarLift
+import sh.hnet.comfychair.ui.components.shared.MainActionItem
+import sh.hnet.comfychair.ui.components.shared.MainActionMenu
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
+import sh.hnet.comfychair.ui.components.shared.mainActionPlace
 import sh.hnet.comfychair.ui.components.workflow.WorkflowImportHost
 import sh.hnet.comfychair.util.AppErrors
 import sh.hnet.comfychair.viewmodel.ExportFormat
@@ -251,7 +239,7 @@ fun WorkflowsSettingsScreen(
                 NoOverscrollContainer(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
                         state = listState,
-                        // Room under the last row for Import
+                        // Room under the last row for the add pill (88 dp and more)
                         contentPadding = PaddingValues(bottom = 96.dp),
                         modifier = Modifier
                             .fillMaxSize()
@@ -535,82 +523,27 @@ private fun WorkflowRow(
 }
 
 /**
- * Adding a workflow, as the result actions on the generation preview: a toggle FAB at the bottom end opening Create new
- * and Import upward, over a scrim; tapping the scrim or Back closes it.
+ * Adding a workflow: a pill centered at the bottom, unfolding into Create new, From file and From server (the family's
+ * decision 9 of 1 Dec 2026, in place of the icon-only toggle FAB in the end corner). They need the server (imports are
+ * checked against it, the editor saves through it): offline, they say why.
  */
 @Composable
 private fun BoxScope.AddWorkflowMenu(offline: Boolean, onCreate: () -> Unit, onImport: () -> Unit, onImportFromServer: () -> Unit) {
-    val context = LocalContext.current
     val needsServer = stringResource(R.string.msg_needs_server)
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    // Both need the server (imports are checked against it, the editor saves through it): offline, they say why
     fun act(action: () -> Unit) {
-        expanded = false
         if (offline) AppErrors.report(needsServer) else action()
     }
-    BackHandler(enabled = expanded) { expanded = false }
-
-    // Standard M3 scrim, as under modal sheets
-    val scrimAlpha by animateFloatAsState(
-        targetValue = if (expanded) 0.32f else 0f,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "add workflow scrim"
+    MainActionMenu(
+        icon = Icons.Rounded.Add,
+        text = stringResource(R.string.button_add_workflow),
+        items = listOf(
+            MainActionItem(Icons.Rounded.AccountTree, stringResource(R.string.button_create_workflow)) { act(onCreate) },
+            MainActionItem(Icons.Rounded.UploadFile, stringResource(R.string.button_workflow_from_file)) { act(onImport) },
+            MainActionItem(Icons.Rounded.Dns, stringResource(R.string.button_workflow_from_server)) { act(onImportFromServer) }
+        ),
+        // Over the app's navigation bar, which keeps the page off the system's
+        modifier = Modifier.align(Alignment.BottomCenter).mainActionPlace(systemBar = false)
     )
-    if (scrimAlpha > 0f) {
-        Box(
-            Modifier
-                .matchParentSize()
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha))
-                .pointerInput(Unit) { detectTapGestures { expanded = false } }
-        )
-    }
-
-    val description = stringResource(R.string.content_description_add_workflow)
-    // Above a showing snackbar, as M3's Scaffold places its own FAB (the family's decision of 28 Nov 2026)
-    val lift by animateDpAsState(LocalSnackbarLift.current, MaterialTheme.motionScheme.defaultSpatialSpec())
-    FloatingActionButtonMenu(
-        expanded = expanded,
-        horizontalAlignment = Alignment.End,
-        modifier = Modifier
-            .align(Alignment.BottomEnd)
-            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + lift.coerceAtLeast(0.dp)),
-        button = {
-            ToggleFloatingActionButton(
-                checked = expanded,
-                onCheckedChange = { expanded = it },
-                modifier = Modifier.semantics { contentDescription = description }
-            ) {
-                val icon by remember { derivedStateOf { if (checkedProgress > 0.5f) Icons.Rounded.Close else Icons.Rounded.Add } }
-                Icon(
-                    painter = rememberVectorPainter(icon),
-                    contentDescription = null,
-                    modifier = Modifier.animateIcon({ checkedProgress })
-                )
-            }
-        }
-    ) {
-        FloatingActionButtonMenuItem(
-            onClick = { act(onCreate) },
-            icon = { Icon(Icons.Rounded.AccountTree, contentDescription = null) },
-            text = { Text(stringResource(R.string.button_create_workflow)) },
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-        FloatingActionButtonMenuItem(
-            onClick = { act(onImport) },
-            icon = { Icon(Icons.Rounded.UploadFile, contentDescription = null) },
-            text = { Text(stringResource(R.string.button_workflow_from_file)) },
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-        FloatingActionButtonMenuItem(
-            onClick = { act(onImportFromServer) },
-            icon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
-            text = { Text(stringResource(R.string.button_workflow_from_server)) },
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-    }
 }
 
 /** The name of a workflow type, as its section on the list. */

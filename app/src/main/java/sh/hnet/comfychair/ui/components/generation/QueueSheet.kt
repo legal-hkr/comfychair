@@ -1,9 +1,7 @@
 package sh.hnet.comfychair.ui.components.generation
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ClearAll
@@ -153,7 +152,8 @@ fun QueueSheet(generationViewModel: GenerationViewModel, onDismiss: () -> Unit) 
                                     frame.asImageBitmap(),
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
+                                    // As large and round as the rows' leading icons, so the text doesn't move when it arrives
+                                    modifier = Modifier.size(40.dp).clip(CircleShape)
                                 )
                             } else OwnerIcon(owner)
                         },
@@ -306,10 +306,8 @@ private fun otherJobTitle(prompt: String?): String =
 /** Another client's job: the group icon where our jobs have their screen's. */
 @Composable
 private fun OtherClientIcon() {
-    Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        contentAlignment = Alignment.Center
-    ) {
+    // The rows' leading avatar, neutral: not ours
+    RowIconCircle(neutral = true) {
         Icon(Icons.Rounded.Group, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

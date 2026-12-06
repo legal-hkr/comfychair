@@ -201,15 +201,12 @@ fun SettingsDescription(text: String) {
 }
 
 /**
- * Row colors: segments on surfaceContainer, so they stand out from the page's background as one block.
- *
- * @param highlightSelected Whether a selected row (a chosen radio option) keeps the component's selected colors; a
- *   switch row's "on" isn't a selection and looks like the others
+ * Row colors: segments on surfaceContainer, so they stand out from the page's background as one block; a selected or
+ * checked row keeps them (the family's decision 3 of 27 Nov 2026: its switch, checkbox or radio shows the state).
  */
 @Composable
-private fun rowColors(highlightSelected: Boolean = false): ListItemColors {
+private fun rowColors(): ListItemColors {
     val base = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    if (highlightSelected) return base
     return ListItemDefaults.segmentedColors(
         containerColor = base.containerColor,
         selectedContainerColor = base.containerColor,
@@ -261,14 +258,22 @@ fun RowIcon(icon: ImageVector, error: Boolean = false) {
     }
 }
 
-/** The circle of [RowIcon], for content other than an icon vector (a drawable). */
+/**
+ * The circle of [RowIcon], for content other than an icon vector (a drawable); [neutral] on surfaceContainerHighest for
+ * what isn't the user's (another client's job in the queue).
+ */
 @Composable
-fun RowIconCircle(error: Boolean = false, content: @Composable () -> Unit) {
+fun RowIconCircle(error: Boolean = false, neutral: Boolean = false, content: @Composable () -> Unit) {
+    val container = when {
+        error -> MaterialTheme.colorScheme.errorContainer
+        neutral -> MaterialTheme.colorScheme.surfaceContainerHighest
+        else -> MaterialTheme.colorScheme.primaryContainer
+    }
     Box(
         Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer),
+            .background(container),
         contentAlignment = Alignment.Center
     ) {
         content()
@@ -359,8 +364,8 @@ fun SettingsRadioRow(
         onClick = onSelect,
         shapes = steadyShapes(shapes),
         enabled = enabled,
-        // The chosen option stands out by color only
-        colors = rowColors(highlightSelected = true),
+        // The chosen row keeps the group's colors: its radio shows the choice (the family's decision 3 of 27 Nov 2026)
+        colors = rowColors(),
         leadingContent = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
         trailingContent = trailing,
         supportingContent = if (supporting == null && note == null) null else {

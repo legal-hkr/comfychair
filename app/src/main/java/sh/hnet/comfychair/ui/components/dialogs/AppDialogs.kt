@@ -245,7 +245,8 @@ fun FormDialog(
         confirmButton = { ConfirmButton(confirmLabel, onConfirm, enabled = confirmEnabled, busy = busy) },
         dismissButton = {
             // A destructive action of the form (e.g. Delete field) comes first, in the error color
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Wrapping when both don't fit (French, a large font)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 destructiveLabel?.let { label -> DismissButton(label, onDestructive, enabled = !busy, destructive = true) }
                 DismissButton(stringResource(R.string.button_cancel), onDismiss, enabled = !busy)
             }
