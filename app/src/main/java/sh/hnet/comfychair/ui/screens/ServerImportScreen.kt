@@ -81,6 +81,7 @@ import sh.hnet.comfychair.connection.ConnectionManager
 import sh.hnet.comfychair.connection.ServerWorkflow
 import sh.hnet.comfychair.storage.ServerStorage
 import sh.hnet.comfychair.ui.components.ErrorDetailsDialog
+import sh.hnet.comfychair.ui.components.settings.RowIcon
 import sh.hnet.comfychair.ui.components.settings.groupShapes
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
 import sh.hnet.comfychair.ui.components.shared.SearchCountLine
@@ -280,17 +281,7 @@ private fun ServerWorkflowRow(
         shapes = groupShapes(index, count),
         enabled = !workflow.isTooLarge,
         colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        leadingContent = {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-            ) {
-                Icon(Icons.Rounded.AccountTree, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-            }
-        },
+        leadingContent = { RowIcon(Icons.Rounded.AccountTree) },
         trailingContent = when {
             downloading -> { { LoadingIndicator(Modifier.size(24.dp)) } }
             // The mark alone, to leave the name its room; TalkBack reads it with the row

@@ -16,9 +16,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -93,6 +91,7 @@ import sh.hnet.comfychair.ui.components.ServerFormFields
 import sh.hnet.comfychair.ui.components.ServerFormState
 import sh.hnet.comfychair.ui.components.dialogs.FormPage
 import sh.hnet.comfychair.ui.components.rememberServerFormMessages
+import sh.hnet.comfychair.ui.components.settings.RowIcon
 import sh.hnet.comfychair.ui.components.settings.SettingsGroup
 import sh.hnet.comfychair.ui.components.settings.SettingsRadioRow
 import sh.hnet.comfychair.util.AppError
@@ -496,15 +495,7 @@ private fun BackupFileCard(name: String, contents: BackupCheck.Valid, enabled: B
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp)
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-            ) {
-                Icon(Icons.Rounded.Description, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-            }
+            RowIcon(Icons.Rounded.Description)
             Column(
                 Modifier
                     .weight(1f)

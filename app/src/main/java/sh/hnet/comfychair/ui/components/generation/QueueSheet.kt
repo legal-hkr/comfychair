@@ -56,6 +56,7 @@ import sh.hnet.comfychair.queue.JobDescription
 import sh.hnet.comfychair.queue.JobRegistry
 import sh.hnet.comfychair.queue.QueueSnapshot
 import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
+import sh.hnet.comfychair.ui.components.settings.RowIconCircle
 import sh.hnet.comfychair.ui.components.settings.SettingsActionButton
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
 import sh.hnet.comfychair.util.AppErrors
@@ -315,12 +316,10 @@ private fun OtherClientIcon() {
 
 @Composable
 private fun OwnerIcon(owner: OwnerInfo?) {
-    Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
-        contentAlignment = Alignment.Center
-    ) {
+    // The rows' leading avatar, as the family's (decision of 27 Nov 2026)
+    RowIconCircle {
         if (owner != null) {
-            Icon(painterResource(owner.iconRes), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(painterResource(owner.iconRes), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
     }
 }
