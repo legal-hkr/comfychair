@@ -51,12 +51,12 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -95,14 +95,44 @@ import sh.hnet.comfychair.ui.components.shared.menuScroll
  * D information with a list, E full screen.
  */
 
-/** The confirming text button: in the error color for removing or risky actions; a loading indicator while busy. */
+/**
+ * The confirming button, filled as Android's own dialogs draw it (the family's decision 6 of 27 Nov 2026; M3's dialog
+ * guidelines still show text buttons): primary, or error / onError for removing or risky actions; a loading indicator
+ * while busy. A dialog with one button has this one.
+ */
 @Composable
 private fun ConfirmButton(label: String, onClick: () -> Unit, enabled: Boolean = true, destructive: Boolean = false, busy: Boolean = false) {
-    TextButton(onClick = onClick, enabled = enabled && !busy) {
+    Button(
+        onClick = onClick,
+        enabled = enabled && !busy,
+        shapes = ButtonDefaults.shapes(),
+        colors = if (destructive) {
+            ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
+        } else {
+            ButtonDefaults.buttonColors()
+        }
+    ) {
         if (busy) {
             LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(24.dp))
         } else {
-            Text(label, color = if (destructive && enabled) MaterialTheme.colorScheme.error else LocalContentColor.current)
+            Text(label)
+        }
+    }
+}
+
+/** The dismissing or second action of a dialog (Cancel, Copy…), outlined beside the filled confirming one; [destructive] in the error color. */
+@Composable
+private fun DismissButton(label: String, onClick: () -> Unit, enabled: Boolean = true, destructive: Boolean = false, busy: Boolean = false) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled && !busy,
+        shapes = ButtonDefaults.shapes(),
+        colors = if (destructive) ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error) else ButtonDefaults.outlinedButtonColors()
+    ) {
+        if (busy) {
+            LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(24.dp))
+        } else {
+            Text(label)
         }
     }
 }
@@ -166,7 +196,7 @@ fun ConfirmDialog(
                 onConfirm()
             }, destructive = destructive)
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } },
+        dismissButton = { DismissButton(dismissLabel, onDismiss) },
         modifier = Modifier.semantics { paneTitle = title }
     )
 }
@@ -215,15 +245,9 @@ fun FormDialog(
         confirmButton = { ConfirmButton(confirmLabel, onConfirm, enabled = confirmEnabled, busy = busy) },
         dismissButton = {
             // A destructive action of the form (e.g. Delete field) comes first, in the error color
-            Row {
-                destructiveLabel?.let { label ->
-                    TextButton(
-                        onClick = onDestructive,
-                        enabled = !busy,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                    ) { Text(label) }
-                }
-                TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.button_cancel)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                destructiveLabel?.let { label -> DismissButton(label, onDestructive, enabled = !busy, destructive = true) }
+                DismissButton(stringResource(R.string.button_cancel), onDismiss, enabled = !busy)
             }
         },
         modifier = Modifier.semantics { paneTitle = title }
@@ -395,9 +419,9 @@ fun InfoDialog(
             }
         },
         // The dismiss verb last, the helper before it
-        confirmButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } },
+        confirmButton = { ConfirmButton(dismissLabel, onDismiss) },
         dismissButton = if (helperLabel != null && onHelper != null) {
-            { TextButton(onClick = onHelper) { Text(helperLabel) } }
+            { DismissButton(helperLabel, onHelper) }
         } else null,
         modifier = Modifier.semantics { paneTitle = title }
     )
@@ -445,7 +469,8 @@ fun <T> ChoiceDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) } },
+        // The only button: filled, as a dialog's one button (the family's decision 6)
+        confirmButton = { ConfirmButton(stringResource(R.string.button_cancel), onDismiss) },
         modifier = Modifier.semantics { paneTitle = title }
     )
 }
@@ -484,7 +509,7 @@ fun DialogSecureField(
     )
 }
 
-/** An action of an [ActionDialog]: a text button; the confirming one goes last. */
+/** An action of an [ActionDialog]: the confirming one goes last and is filled, the others outlined. */
 class DialogAction(
     val label: String,
     val onClick: () -> Unit,
@@ -494,7 +519,7 @@ class DialogAction(
 )
 
 /**
- * A dialog with an icon, headline, text and its actions as text buttons, wrapping to more rows when they don't fit
+ * A dialog with an icon, headline, text and its actions as buttons, wrapping to more rows when they don't fit
  * (e.g. Return to login, Work offline, Reconnect). The last action is the confirming one.
  *
  * @param onDismissRequest Back and a tap outside; null keeps the dialog until an action is chosen
@@ -520,14 +545,13 @@ fun ActionDialog(
         text = { Text(text) },
         confirmButton = {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                actions.forEach { action ->
-                    ConfirmButton(
-                        action.label,
-                        action.onClick,
-                        enabled = action.enabled && !(busy && !action.busy),
-                        destructive = action.destructive,
-                        busy = action.busy
-                    )
+                actions.forEachIndexed { index, action ->
+                    val enabled = action.enabled && !(busy && !action.busy)
+                    if (index == actions.lastIndex) {
+                        ConfirmButton(action.label, action.onClick, enabled = enabled, destructive = action.destructive, busy = action.busy)
+                    } else {
+                        DismissButton(action.label, action.onClick, enabled = enabled, destructive = action.destructive, busy = action.busy)
+                    }
                 }
             }
         },

@@ -6,9 +6,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,7 +83,8 @@ fun LicensesSettingsScreen(onNavigateBack: () -> Unit) {
                     Text(text.orEmpty(), style = MaterialTheme.typography.bodySmall)
                 }
             },
-            confirmButton = { TextButton(onClick = { showing = null }) { Text(stringResource(R.string.button_close)) } }
+            // The only button: filled, as the family's dialogs (decision 6)
+            confirmButton = { Button(onClick = { showing = null }) { Text(stringResource(R.string.button_close)) } }
         )
     }
 }

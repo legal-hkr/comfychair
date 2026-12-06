@@ -26,10 +26,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -182,12 +182,15 @@ fun LogViewerDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.padding(16.dp)
                 ) {
-                    TextButton(
+                    // The second action outlined beside the filled Save, as a dialog's (the family's decision 6)
+                    OutlinedButton(
                         onClick = {
                             PrivacyUtils.copySensitiveText(context, "log", DebugLogger.exportToString())
                             Toast.makeText(context, R.string.msg_copied_to_clipboard, Toast.LENGTH_SHORT).show()
                         },
-                        enabled = entries.isNotEmpty()
+                        enabled = entries.isNotEmpty(),
+                        // As high as Save beside it
+                        modifier = Modifier.height(56.dp)
                     ) { Text(stringResource(R.string.button_copy)) }
                     Button(
                         onClick = onSave,
