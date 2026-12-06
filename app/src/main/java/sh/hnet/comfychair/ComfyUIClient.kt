@@ -65,6 +65,7 @@ class ComfyUIClient(
         private const val TAG = "API"
         private const val STALL_TIMEOUT_MS = 30_000L          // 30 seconds without progress = stalled
         private const val STALL_CHECK_INTERVAL_MS = 5_000L    // Check every 5 seconds
+        private const val OBJECT_INFO_READ_TIMEOUT_MINUTES = 3L
     }
 
     // Auth interceptor for adding auth headers and detecting session expiry
@@ -92,6 +93,13 @@ class ComfyUIClient(
             .readTimeout(10, TimeUnit.SECONDS)     // Max time to read response
             .writeTimeout(10, TimeUnit.SECONDS)    // Max time to write request
     ).build()
+
+    // The node definitions (/object_info, also per node for the model lists): ComfyUI builds the whole answer before
+    // sending its first byte, and node packs that scan folders can take minutes for it (GH #66: 10 s were too short).
+    // The same connections as httpClient, a longer read timeout
+    private val objectInfoClient = httpClient.newBuilder()
+        .readTimeout(OBJECT_INFO_READ_TIMEOUT_MINUTES, TimeUnit.MINUTES)
+        .build()
 
     // Separate OkHttpClient for WebSocket connections
     // WebSockets need longer timeouts since data may not arrive for extended periods
@@ -476,7 +484,7 @@ class ComfyUIClient(
             .get()
             .build()
 
-        httpClient.newCall(request).enqueue(object : okhttp3.Callback {
+        objectInfoClient.newCall(request).enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: IOException) {
                 DebugLogger.w(TAG, "Failed to fetch node types: ${Obfuscator.error(e)}")
                 callback(null)
@@ -537,7 +545,7 @@ class ComfyUIClient(
             .get()
             .build()
 
-        httpClient.newCall(request).enqueue(object : okhttp3.Callback {
+        objectInfoClient.newCall(request).enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: IOException) {
                 DebugLogger.w(TAG, "Failed to fetch object_info: ${Obfuscator.error(e)}")
                 callback(null)
@@ -579,7 +587,7 @@ class ComfyUIClient(
             .get()
             .build()
 
-        httpClient.newCall(request).enqueue(object : okhttp3.Callback {
+        objectInfoClient.newCall(request).enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: IOException) {
                 DebugLogger.w(TAG, "Failed to fetch checkpoints: ${Obfuscator.error(e)}")
                 callback(emptyList())
@@ -643,7 +651,7 @@ class ComfyUIClient(
             .get()
             .build()
 
-        httpClient.newCall(request).enqueue(object : okhttp3.Callback {
+        objectInfoClient.newCall(request).enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: IOException) {
                 DebugLogger.w(TAG, "Failed to fetch UNETs: ${Obfuscator.error(e)}")
                 callback(emptyList())
@@ -706,7 +714,7 @@ class ComfyUIClient(
             .get()
             .build()
 
-        httpClient.newCall(request).enqueue(object : okhttp3.Callback {
+        objectInfoClient.newCall(request).enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: IOException) {
                 DebugLogger.w(TAG, "Failed to fetch VAEs: ${Obfuscator.error(e)}")
                 callback(emptyList())
@@ -770,7 +778,7 @@ class ComfyUIClient(
             .get()
             .build()
 
-        httpClient.newCall(request).enqueue(object : okhttp3.Callback {
+        objectInfoClient.newCall(request).enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: IOException) {
                 DebugLogger.w(TAG, "Failed to fetch CLIPs: ${Obfuscator.error(e)}")
                 callback(emptyList())
@@ -834,7 +842,7 @@ class ComfyUIClient(
             .get()
             .build()
 
-        httpClient.newCall(request).enqueue(object : okhttp3.Callback {
+        objectInfoClient.newCall(request).enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: IOException) {
                 DebugLogger.w(TAG, "Failed to fetch LoRAs: ${Obfuscator.error(e)}")
                 callback(emptyList())
