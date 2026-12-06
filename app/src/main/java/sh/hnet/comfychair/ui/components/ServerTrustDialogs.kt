@@ -49,7 +49,7 @@ fun CertificateTrustDialog(
     }
 
     val context = LocalContext.current
-    // Lowers security if wrong: icon, Trust in the error colour; the fingerprint to compare, selectable and copyable
+    // Lowers security if wrong: icon, Trust in the error color; the fingerprint to compare, selectable and copyable
     ConfirmDialog(
         title = stringResource(if (isChanged) R.string.title_certificate_changed else R.string.title_certificate_untrusted),
         text = stringResource(if (isChanged) R.string.msg_certificate_changed else R.string.msg_certificate_untrusted),

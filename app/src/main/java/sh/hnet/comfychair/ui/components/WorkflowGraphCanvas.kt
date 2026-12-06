@@ -17,6 +17,8 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
@@ -24,8 +26,6 @@ import androidx.compose.material.icons.rounded.ExtensionOff
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.automirrored.rounded.Login
-import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
@@ -71,22 +72,21 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
-import sh.hnet.comfychair.R
-import sh.hnet.comfychair.workflow.SubgraphLevels
 import androidx.compose.ui.util.lerp
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import sh.hnet.comfychair.R
 import sh.hnet.comfychair.util.ConnectionValidator
+import sh.hnet.comfychair.util.DebugLogger
 import sh.hnet.comfychair.workflow.ConnectionDirection
 import sh.hnet.comfychair.workflow.ConnectionModeState
 import sh.hnet.comfychair.workflow.FieldDisplayRegistry
@@ -96,6 +96,7 @@ import sh.hnet.comfychair.workflow.InputValue
 import sh.hnet.comfychair.workflow.NodeTypeDefinition
 import sh.hnet.comfychair.workflow.RenderedGroup
 import sh.hnet.comfychair.workflow.SlotPosition
+import sh.hnet.comfychair.workflow.SubgraphLevels
 import sh.hnet.comfychair.workflow.Subgraphs
 import sh.hnet.comfychair.workflow.WorkflowEdge
 import sh.hnet.comfychair.workflow.WorkflowGraph
@@ -118,7 +119,7 @@ enum class NodeHighlightState {
 }
 
 /**
- * The graph's colours (spec §12.2): theme roles for everything neutral, ComfyUI's hues ([GraphColors]) only for title
+ * The graph's colors (spec §12.2): theme roles for everything neutral, ComfyUI's hues ([GraphColors]) only for title
  * tints and slot types.
  */
 private data class CanvasColors(
@@ -149,7 +150,7 @@ private data class CanvasColors(
     val onOpenButton: Color,
     val stripGlass: Color
 ) {
-    /** Sockets, wires and port labels of a slot type; neutral when the type has no colour. */
+    /** Sockets, wires and port labels of a slot type; neutral when the type has no color. */
     fun slot(type: String?): Color = palette.slot(type) ?: onSurfaceVariant
 }
 
@@ -195,7 +196,7 @@ private object NodeStyle {
     const val CHIP_PADDING_END = 18f
     const val CHIP_TEXT = 22f
     const val GROUP_CORNER = 40f
-    // A group's area is frosted glass: its colour at this opacity over the wires passing under it, blurred by this
+    // A group's area is frosted glass: its color at this opacity over the wires passing under it, blurred by this
     // radius in graph units
     const val GLASS_ALPHA = 0.7f
     const val GROUP_CHIP_INSET = 16f
@@ -261,7 +262,7 @@ private fun Paint.setElevationShadow(colors: CanvasColors, alpha: Float, scale: 
     setShadowLayer(4f * scale * level, 0f, 2f * scale * level, colors.shadow.copy(alpha = 0.3f * alpha * level).toArgb())
 }
 
-/** Baseline that centres a single line of [paint]'s text on [centerY]. */
+/** Baseline that centers a single line of [paint]'s text on [centerY]. */
 private fun Paint.baselineFor(centerY: Float): Float {
     val metrics = fontMetrics
     return centerY - (metrics.ascent + metrics.descent) / 2
@@ -385,7 +386,7 @@ fun WorkflowGraphCanvas(
     onJustDroppedNoteRendered: (() -> Unit)? = null,
     // Nodes, notes, groups and connections move and fade in on changes; off, they're drawn in place at once (a preview)
     animateChanges: Boolean = true,
-    // Overview level: a tapped block asks to be zoomed to (scale and offset centring it); null: no zooming (a preview)
+    // Overview level: a tapped block asks to be zoomed to (scale and offset centering it); null: no zooming (a preview)
     onZoomTo: ((scale: Float, offset: Offset) -> Unit)? = null,
     // Always the overview, whatever the zoom (previews: small workflows look like the large ones)
     forceOverview: Boolean = false,
@@ -490,7 +491,7 @@ fun WorkflowGraphCanvas(
             groupChip = scheme.surfaceContainerHighest,
             note = scheme.tertiaryContainer,
             onNote = scheme.onTertiaryContainer,
-            // Compose's own elevation shadow colour (the theme has no shadow role)
+            // Compose's own elevation shadow color (the theme has no shadow role)
             shadow = DefaultShadowColor,
             instanceFrame = scheme.primaryContainer,
             onInstanceFrame = scheme.onPrimaryContainer,
@@ -628,7 +629,7 @@ fun WorkflowGraphCanvas(
                 animationSpec = tween(500, easing = FastOutSlowInEasing)
             )
         } else {
-            // Snap back animation when cancelled
+            // Snap back animation when canceled
             longPressProgress.animateTo(
                 targetValue = 0f,
                 animationSpec = tween(150, easing = FastOutSlowInEasing)
@@ -1052,11 +1053,11 @@ fun WorkflowGraphCanvas(
                                 isDragging = true
                                 if (hitNode != null) {
                                     localDraggingNodeId = hitNode.id
-                                    sh.hnet.comfychair.util.DebugLogger.d("NodeDrag", "Long press succeeded, starting drag for node ${hitNode.id}")
+                                    DebugLogger.d("NodeDrag", "Long press succeeded, starting drag for node ${hitNode.id}")
                                     currentOnNodeDragStart.value?.invoke(hitNode.id)
                                 } else if (hitNote != null) {
                                     localDraggingNoteId = hitNote.id
-                                    sh.hnet.comfychair.util.DebugLogger.d("NoteDrag", "Long press succeeded, starting drag for note ${hitNote.id}")
+                                    DebugLogger.d("NoteDrag", "Long press succeeded, starting drag for note ${hitNote.id}")
                                     currentOnNoteDragStart.value?.invoke(hitNote.id)
                                 }
                             }
@@ -1067,7 +1068,7 @@ fun WorkflowGraphCanvas(
                             val change = event.changes.firstOrNull { it.id == currentPointer.id }
                             if (change == null || !change.pressed) {
                                 // Released before long press - cancel
-                                sh.hnet.comfychair.util.DebugLogger.d("NodeDrag", "Released before long press")
+                                DebugLogger.d("NodeDrag", "Released before long press")
                                 break
                             }
 
@@ -1075,7 +1076,7 @@ fun WorkflowGraphCanvas(
                             val moved = (change.position - down.position).getDistance() > movementTolerance
                             if (moved) {
                                 // Moved too much - cancel
-                                sh.hnet.comfychair.util.DebugLogger.d("NodeDrag", "Moved too much before long press")
+                                DebugLogger.d("NodeDrag", "Moved too much before long press")
                                 break
                             }
 
@@ -1097,10 +1098,10 @@ fun WorkflowGraphCanvas(
                             if (change == null || !change.pressed) {
                                 // Released - end drag
                                 if (localDraggingNodeId != null) {
-                                    sh.hnet.comfychair.util.DebugLogger.d("NodeDrag", "Drag ended for node $localDraggingNodeId")
+                                    DebugLogger.d("NodeDrag", "Drag ended for node $localDraggingNodeId")
                                     currentOnNodeDragEnd.value?.invoke()
                                 } else if (localDraggingNoteId != null) {
-                                    sh.hnet.comfychair.util.DebugLogger.d("NoteDrag", "Drag ended for note $localDraggingNoteId")
+                                    DebugLogger.d("NoteDrag", "Drag ended for note $localDraggingNoteId")
                                     currentOnNoteDragEnd.value?.invoke()
                                 }
                                 break
@@ -1292,7 +1293,7 @@ fun WorkflowGraphCanvas(
                         val inEditMode = currentIsEditMode.value
                         val radius = socketRadius(currentScaleState.value)
 
-                        // Overview: a tapped block is zoomed to (full detail, centred); in Edit structure also selected
+                        // Overview: a tapped block is zoomed to (full detail, centered); in Edit structure also selected
                         val zoomTo = currentOnZoomTo.value
                         if (currentLevel.value == GraphDetailLevel.OVERVIEW && zoomTo != null) {
                             val hitNode = graph.nodes.findLast { graphX in it.x..(it.x + it.width) && graphY in it.y..(it.y + it.height) }
@@ -1710,7 +1711,7 @@ fun WorkflowGraphCanvas(
             // bar spreads over its sockets
             portStrips.forEach { (node, alpha) -> drawPortStripBlock(node, colors, paints, icons, alpha, spread) }
 
-            // Wire colour of each connected input (its wire's type), and the outputs that have a wire
+            // Wire color of each connected input (its wire's type), and the outputs that have a wire
             val inputWireColors: Map<String, Map<String, Color>> = buildMap<String, MutableMap<String, Color>> {
                 graph.edges.forEach { edge ->
                     getOrPut(edge.targetNodeId) { mutableMapOf() }[edge.targetInputName] = colors.slot(edge.slotType)
@@ -1735,7 +1736,7 @@ fun WorkflowGraphCanvas(
                         isFieldMappingMode && node.id in mappingSelectedNodeIds -> NodeHighlightState.SELECTED
                         isFieldMappingMode && node.id in highlightedNodeIds -> NodeHighlightState.CANDIDATE
                         // Connection mode - the node it starts from (findable when zoomed out), and valid target nodes
-                        inConnectionMode && node.id == connectionModeState?.sourceSlot?.nodeId -> NodeHighlightState.SELECTED
+                        inConnectionMode && node.id == connectionModeState.sourceSlot.nodeId -> NodeHighlightState.SELECTED
                         inConnectionMode && node.id in connectionCandidateNodeIds -> NodeHighlightState.CANDIDATE
                         // Edit mode selection
                         isEditMode && node.id in selectedNodeIds -> NodeHighlightState.SELECTED
@@ -1879,7 +1880,7 @@ fun WorkflowGraphCanvas(
                     )
                     // The slot a connection starts from (tapped, or long-pressed with the node browser open)
                     val isSource = (inConnectionMode &&
-                        connectionModeState?.direction == ConnectionDirection.OUTPUT_TO_INPUT &&
+                        connectionModeState.direction == ConnectionDirection.OUTPUT_TO_INPUT &&
                         connectionModeState.sourceSlot.nodeId == node.id &&
                         connectionModeState.sourceSlot.outputIndex == outputIndex) ||
                         (longPressSourceSlot?.nodeId == node.id && longPressSourceSlot.isOutput &&
@@ -1921,7 +1922,7 @@ fun WorkflowGraphCanvas(
                         draggingNodeId, dragScale.value
                     )
                     val isSource = (inConnectionMode &&
-                        connectionModeState?.direction == ConnectionDirection.INPUT_TO_OUTPUT &&
+                        connectionModeState.direction == ConnectionDirection.INPUT_TO_OUTPUT &&
                         connectionModeState.sourceSlot.nodeId == node.id &&
                         connectionModeState.sourceSlot.slotName == inputName) ||
                         (longPressSourceSlot?.nodeId == node.id && !longPressSourceSlot.isOutput &&
@@ -1998,10 +1999,10 @@ fun rememberGraphDetailLevel(scale: Float): GraphDetailLevel {
     return GraphDetailLevel.next(GraphDetailLevel.specZoom(scale, density), previous[0]).also { previous[0] = it }
 }
 
-/** A node's title bar colours: its tint (neutral when muted or bypassed, error when the server lacks it) and text. */
+/** A node's title bar colors: its tint (neutral when muted or bypassed, error when the server lacks it) and text. */
 private fun titleBarColors(node: WorkflowNode, isMissing: Boolean, colors: CanvasColors): Pair<Color, Color> = when {
     isMissing -> colors.errorContainer to colors.onErrorContainer
-    // A subgraph instance keeps its frame's colour whatever its state (the badge tells it)
+    // A subgraph instance keeps its frame's color whatever its state (the badge tells it)
     node.isSubgraphInstance -> colors.instanceFrame to colors.onInstanceFrame
     node.isMuted || node.isBypassed -> colors.neutralTint to colors.onSurface
     else -> (colors.palette.titleTintOf(node) ?: colors.neutralTint) to colors.onSurface
@@ -2089,7 +2090,7 @@ private fun DrawScope.drawTitleSpread(
 }
 
 /**
- * A colour of a switched-off node's content (spec §20, without transparency as the owner chose): text toward
+ * A color of a switched-off node's content (spec §20, without transparency as the owner chose): text toward
  * `outline`, closer to the body, [off] of the way; sockets and marks toward `outlineVariant`.
  */
 private fun Color.switchedOff(off: Float, colors: CanvasColors, text: Boolean = false): Color =
@@ -2139,7 +2140,7 @@ private fun wrapTwoLines(text: String, maxWidth: Float, paint: Paint): List<Stri
 }
 
 /**
- * A node (spec §12.3): rounded, no outline, a title bar in its tint, rows of input labels (in their slot colour),
+ * A node (spec §12.3): rounded, no outline, a title bar in its tint, rows of input labels (in their slot color),
  * widget values as pills (literal ones neutral, ones the generation screen fills tonal with a link icon) and output
  * labels. Sockets are drawn separately, over everything ([drawSocket]).
  */
@@ -2255,7 +2256,7 @@ private fun DrawScope.drawNode(
         }
     }
     val dotSpace = if (showChangedDot) 12f + 2 * NodeStyle.CHANGED_DOT_RADIUS else 0f
-    // A bypassed node's badge: a chip in the body's colour, at full strength (spec §20.1)
+    // A bypassed node's badge: a chip in the body's color, at full strength (spec §20.1)
     val chipPaint = paints.badge.apply { color = colors.onSurfaceVariant.faded().toArgb() }
     val chipWidth = bypassedLabel?.let { NodeStyle.CHIP_PADDING_START + NodeStyle.CHIP_ICON + NodeStyle.CHIP_GAP + chipPaint.measureText(it) + NodeStyle.CHIP_PADDING_END }
     val badgeSpace = (if (badge != null) NodeStyle.BADGE + 12f else 0f) + (chipWidth?.let { it + 12f } ?: 0f)
@@ -2301,7 +2302,7 @@ private fun DrawScope.drawNode(
         )
     }
 
-    // Input rows: connection inputs as labels in their slot colour, widgets as a name and a value pill
+    // Input rows: connection inputs as labels in their slot color, widgets as a name and a value pill
     val rowLeft = left + NodeStyle.ROW_PADDING
     val rowRight = right - NodeStyle.ROW_PADDING
     node.inputs.entries.forEachIndexed { rowIndex, (name, value) ->
@@ -2379,7 +2380,7 @@ private fun DrawScope.drawNode(
         }
     }
 
-    // Output rows: labels at the end, in their slot colour, beside the connection inputs
+    // Output rows: labels at the end, in their slot color, beside the connection inputs
     node.outputs.forEachIndexed { outputIndex, output ->
         val centerY = top + WorkflowLayoutEngine.outputSlotY(node, outputIndex)
         val paint = paints.label.apply { color = colors.slot(output.type).offText().faded().toArgb() }
@@ -2408,8 +2409,8 @@ private fun DrawScope.drawNode(
 }
 
 /**
- * A socket centred on a node's edge: filled in its slot colour when connected, a ring around the node's body colour
- * when free, with a halo in the canvas colour that separates it from wires (in the light theme lifted by a shadow).
+ * A socket centered on a node's edge: filled in its slot color when connected, a ring around the node's body color
+ * when free, with a halo in the canvas color that separates it from wires (in the light theme lifted by a shadow).
  */
 private fun DrawScope.drawSocket(
     center: Offset,
@@ -2449,7 +2450,7 @@ private val WIRE_PLAIN = WireEmphasis(recede = 0f, width = 4f)
 private val WIRE_FOCUSED = WireEmphasis(recede = 0f, width = 6f)
 private val WIRE_RECEDED = WireEmphasis(recede = 1f, width = 4f)
 
-/** Without focus every wire in its slot colour; with focus, the focused nodes' wires wider and the rest receding. */
+/** Without focus every wire in its slot color; with focus, the focused nodes' wires wider and the rest receding. */
 private fun wireEmphasis(edge: WorkflowEdge, focus: Set<String>): WireEmphasis = when {
     focus.isEmpty() -> WIRE_PLAIN
     edge.sourceNodeId in focus || edge.targetNodeId in focus -> WIRE_FOCUSED
@@ -2457,7 +2458,7 @@ private fun wireEmphasis(edge: WorkflowEdge, focus: Set<String>): WireEmphasis =
 }
 
 /**
- * A wire from an output socket to an input socket, shaped by the router chosen in Settings, in the slot colour of its
+ * A wire from an output socket to an input socket, shaped by the router chosen in Settings, in the slot color of its
  * output type (receding toward `outlineVariant` while other nodes are focused), round caps and a dot at each end
  * under the sockets.
  */
@@ -2485,7 +2486,7 @@ private fun DrawScope.drawEdge(
         targetNode, targetNode.x, targetNode.y + WorkflowLayoutEngine.inputSlotY(targetNode, edge.targetInputName),
         draggingNodeId, dragScale
     )
-    // A port strip is narrow glass: its wires don't swing back behind its centre line, where their sockets are
+    // A port strip is narrow glass: its wires don't swing back behind its center line, where their sockets are
     val backAtStart = !SubgraphLevels.isInputsNode(sourceNode)
     val backAtEnd = !SubgraphLevels.isOutputsNode(targetNode)
     val path = wirePaths?.get(router, start, end, backAtStart, backAtEnd)
@@ -2615,7 +2616,7 @@ private fun DrawScope.drawNote(
     alpha: Float = 1f,
     isSelected: Boolean = false,
     textMeasurer: TextMeasurer? = null,
-    density: androidx.compose.ui.unit.Density? = null,
+    density: Density? = null,
     noteLayouts: NoteLayouts? = null,
     // False: only measure the note (off screen), so the layout knows its height
     drawIt: Boolean = true
@@ -2631,7 +2632,7 @@ private fun DrawScope.drawNote(
     val headerHeight = WorkflowLayoutEngine.NODE_HEADER_HEIGHT
     val contentPadding = 16f
 
-    // Content laid out (once per content, width and colours) and the note's actual height from it
+    // Content laid out (once per content, width and colors) and the note's actual height from it
     var effectiveHeight = note.height
     var content: NoteLayout? = null
     val contentColors = NoteColors(
@@ -2662,7 +2663,7 @@ private fun DrawScope.drawNote(
 
     if (!drawIt) return
 
-    // Single-colour sticky note background; at a node's level (in the light theme with a node's shadow)
+    // Single-color sticky note background; at a node's level (in the light theme with a node's shadow)
     if (colors.isDark) {
         drawRoundRect(
             color = noteColor,
@@ -2705,7 +2706,7 @@ private fun DrawScope.drawNote(
     } else {
         // Fallback: Draw content using native canvas (no markdown formatting)
         drawContext.canvas.nativeCanvas.apply {
-            val contentPaint = android.graphics.Paint().apply {
+            val contentPaint = Paint().apply {
                 color = textColorArgb
                 textSize = 20f
                 isAntiAlias = true
@@ -2901,7 +2902,6 @@ private fun findInputSlotAt(
                             nodeDefinitions[node.classType]?.inputs
                                 ?.find { it.name == inputName }?.type
                         }
-                        else -> null
                     }
                     best = SlotPosition(
                         nodeId = node.id,
@@ -2944,15 +2944,15 @@ private class InstanceText(
 )
 
 /** Where a subgraph instance's Open button is: full width at the foot of its body. */
-private fun openButtonBounds(node: WorkflowNode): androidx.compose.ui.geometry.Rect {
+private fun openButtonBounds(node: WorkflowNode): Rect {
     val inset = NodeStyle.INSTANCE_BEZEL + NodeStyle.OPEN_BUTTON_INSET
     val bottom = node.y + node.height - inset
-    return androidx.compose.ui.geometry.Rect(node.x + inset, bottom - NodeStyle.OPEN_BUTTON_HEIGHT, node.x + node.width - inset, bottom)
+    return Rect(node.x + inset, bottom - NodeStyle.OPEN_BUTTON_HEIGHT, node.x + node.width - inset, bottom)
 }
 
 /**
  * A subgraph instance's Open button: a filled tonal button with "Open (12 nodes)" ("Open Name (12 nodes)", the
- * subgraph's name after a space, when the instance's title differs) and a chevron, the count in a lighter colour.
+ * subgraph's name after a space, when the instance's title differs) and a chevron, the count in a lighter color.
  */
 private fun DrawScope.drawOpenButton(
     node: WorkflowNode,
@@ -2998,7 +2998,7 @@ private fun DrawScope.drawOpenButton(
 }
 
 /**
- * Over a port strip's wires: its icon in the cap, and toward the overview a plain block of its colour growing from the
+ * Over a port strip's wires: its icon in the cap, and toward the overview a plain block of its color growing from the
  * cap down the strip as nodes' title bars spread, covering sockets and wires' ends; in the overview the whole strip,
  * nothing on it.
  */
@@ -3034,11 +3034,11 @@ private fun DrawScope.drawPortStripBlock(
     }
 }
 
-/** A level's Inputs or Outputs strip (spec §19.2.4) as drawn: centred on its sockets' line. */
-private fun portStripBounds(node: WorkflowNode): androidx.compose.ui.geometry.Rect {
+/** A level's Inputs or Outputs strip (spec §19.2.4) as drawn: centered on its sockets' line. */
+private fun portStripBounds(node: WorkflowNode): Rect {
     val centerLine = if (SubgraphLevels.isInputsNode(node)) node.x + node.width else node.x
     val half = WorkflowLayoutEngine.PORT_STRIP_WIDTH / 2
-    return androidx.compose.ui.geometry.Rect(centerLine - half, node.y, centerLine + half, node.y + node.height)
+    return Rect(centerLine - half, node.y, centerLine + half, node.y + node.height)
 }
 
 /**

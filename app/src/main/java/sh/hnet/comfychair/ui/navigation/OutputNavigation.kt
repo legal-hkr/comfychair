@@ -1,12 +1,12 @@
 package sh.hnet.comfychair.ui.navigation
 
 import androidx.compose.animation.core.animate
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.ExperimentalMaterial3Api
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.Flow
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation.NavController
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.navigation.MainRoute
 import sh.hnet.comfychair.navigation.SettingsRoute

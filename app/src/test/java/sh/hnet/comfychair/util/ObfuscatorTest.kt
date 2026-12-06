@@ -1,8 +1,8 @@
 package sh.hnet.comfychair.util
 
+import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.net.UnknownHostException
 
 class ObfuscatorTest {
 

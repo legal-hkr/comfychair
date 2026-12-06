@@ -52,7 +52,7 @@ import sh.hnet.comfychair.R
  * Trailing button: Dropdown menu with queue management actions
  *
  * @param disabledReason Why the button is disabled, read by TalkBack as its state; null when enabled
- * @param canCancelOwnJob Whether a job of this app is running (only then can it be cancelled from the menu)
+ * @param canCancelOwnJob Whether a job of this app is running (only then can it be canceled from the menu)
  * @param isEnabled Whether the button should be enabled (valid input to submit)
  * @param isOfflineMode Whether the app is in offline mode (disables all generation)
  * @param isUploading Whether image upload is in progress (shows "Uploading...")
@@ -106,7 +106,7 @@ fun GenerationButton(
         ) {
             val iconSize = SplitButtonDefaults.leadingButtonIconSizeFor(ButtonHeight)
             if (transientLabel != null) {
-                // Drawn in the button's content colour, so it shows on the filled container
+                // Drawn in the button's content color, so it shows on the filled container
                 LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(iconSize))
             } else {
                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(iconSize))

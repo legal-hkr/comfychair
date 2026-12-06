@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package sh.hnet.comfychair.ui.screens
 
@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -59,7 +60,7 @@ fun WhatsNewSettingsScreen(onNavigateBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     val sections = notes.changelog.sections
                     if (sections.isEmpty()) {
-                        // Nothing recognised: the file as it is
+                        // Nothing recognized: the file as it is
                         NotesCard(listOf(Changelog.Block.Paragraph(notes.text.trim())))
                     } else {
                         sections.forEach { section -> NotesSection(section) }

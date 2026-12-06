@@ -1,6 +1,8 @@
 package sh.hnet.comfychair.queue
 
 import android.content.Context
+import android.os.SystemClock
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -116,14 +118,14 @@ object JobRegistry {
     }
 
     // When each running job started (elapsed realtime), so the status card's timer survives leaving the screen
-    private val startTimes = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val startTimes = ConcurrentHashMap<String, Long>()
 
     /** When a running job started; first asked counts as the start if the server's start wasn't seen. */
     fun executionStartedAt(promptId: String): Long =
-        startTimes.getOrPut(promptId) { android.os.SystemClock.elapsedRealtime() }
+        startTimes.getOrPut(promptId) { SystemClock.elapsedRealtime() }
 
     // Descriptions of our jobs for the queue sheet, in memory only (see JobDescription)
-    private val descriptions = java.util.concurrent.ConcurrentHashMap<String, JobDescription>()
+    private val descriptions = ConcurrentHashMap<String, JobDescription>()
 
     fun describeJob(promptId: String, description: JobDescription) {
         descriptions[promptId] = description
@@ -233,7 +235,7 @@ object JobRegistry {
      */
     @Synchronized
     fun markExecuting(promptId: String) {
-        startTimes.putIfAbsent(promptId, android.os.SystemClock.elapsedRealtime())
+        startTimes.putIfAbsent(promptId, SystemClock.elapsedRealtime())
         val currentState = _queueState.value
         val job = currentState.ownJobs[promptId]
 

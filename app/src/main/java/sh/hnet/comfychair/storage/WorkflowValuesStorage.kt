@@ -88,7 +88,7 @@ class WorkflowValuesStorage(context: Context) {
             if (key.startsWith(prefix) && value is String) {
                 val workflowId = key.removePrefix(prefix)
                 try {
-                    WorkflowValues.fromJson(value)?.let {
+                    WorkflowValues.fromJson(value).let {
                         result[workflowId] = it
                     }
                 } catch (_: Exception) {

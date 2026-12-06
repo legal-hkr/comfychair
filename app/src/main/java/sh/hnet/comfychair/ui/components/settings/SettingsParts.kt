@@ -1,16 +1,7 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 package sh.hnet.comfychair.ui.components.settings
 
-import sh.hnet.comfychair.ui.navigation.expandAnimated
-import androidx.compose.runtime.LaunchedEffect
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.Flow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.Badge
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -42,6 +35,7 @@ import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
@@ -49,18 +43,24 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
+import sh.hnet.comfychair.ui.navigation.expandAnimated
 
 /**
  * A settings page: a flexible top bar collapsing on scroll (large on the Settings list, medium with Back on the pages
@@ -198,9 +198,9 @@ fun SettingsDescription(text: String) {
 }
 
 /**
- * Row colours: segments on surfaceContainer, so they stand out from the page's background as one block.
+ * Row colors: segments on surfaceContainer, so they stand out from the page's background as one block.
  *
- * @param highlightSelected Whether a selected row (a chosen radio option) keeps the component's selected colours; a
+ * @param highlightSelected Whether a selected row (a chosen radio option) keeps the component's selected colors; a
  *   switch row's "on" isn't a selection and looks like the others
  */
 @Composable
@@ -344,7 +344,7 @@ fun SettingsRadioRow(
         onClick = onSelect,
         shapes = steadyShapes(shapes),
         enabled = enabled,
-        // The chosen option stands out by colour only
+        // The chosen option stands out by color only
         colors = rowColors(highlightSelected = true),
         leadingContent = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
         trailingContent = trailing,
@@ -364,7 +364,7 @@ fun SettingsRadioRow(
 
 /**
  * A page's (or a sheet's) lone action, apart from its lists: a full-width outlined button with its icon, in the error
- * colour when it removes something (still confirmed by its caller). Android's own settings show a single action so;
+ * color when it removes something (still confirmed by its caller). Android's own settings show a single action so;
  * a list row is for actions among others (a group of several).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -393,7 +393,7 @@ fun SettingsActionButton(
 }
 
 /**
- * An action. A destructive one is in the error colour; its caller confirms it before acting.
+ * An action. A destructive one is in the error color; its caller confirms it before acting.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -499,7 +499,7 @@ fun SettingsNote(text: String) {
     )
 }
 
-/** Confirmation of a destructive action: the dialog pattern's confirmation (A) with the verb in the error colour. */
+/** Confirmation of a destructive action: the dialog pattern's confirmation (A) with the verb in the error color. */
 @Composable
 fun ConfirmDestructiveDialog(
     title: String,

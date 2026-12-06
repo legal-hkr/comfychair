@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.core.content.FileProvider
 import java.io.File
+import java.io.IOException
+import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -132,7 +134,7 @@ object MediaStateHolder {
     // never overlaps a load, a mode switch or the memory-only cleanup
     private val diskMutex = Mutex()
 
-    // Outlives activities: persisting on onStop must not block the main thread or be cancelled with the activity
+    // Outlives activities: persisting on onStop must not block the main thread or be canceled with the activity
     private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _storedMediaVersion = MutableStateFlow(0L)
@@ -542,12 +544,12 @@ object MediaStateHolder {
     /**
      * Write a file atomically: a process killed mid-write leaves the previous version, not a truncated file.
      */
-    private fun writeAtomically(target: File, write: (java.io.OutputStream) -> Unit) {
+    private fun writeAtomically(target: File, write: (OutputStream) -> Unit) {
         val temp = File(target.parentFile, target.name + TEMP_FILE_SUFFIX)
         temp.outputStream().use(write)
         if (!temp.renameTo(target)) {
             temp.delete()
-            throw java.io.IOException("Cannot replace ${Obfuscator.filename(target.name)}")
+            throw IOException("Cannot replace ${Obfuscator.filename(target.name)}")
         }
     }
 

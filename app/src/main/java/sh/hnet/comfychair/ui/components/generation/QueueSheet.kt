@@ -1,6 +1,5 @@
 package sh.hnet.comfychair.ui.components.generation
 
-import sh.hnet.comfychair.ui.components.settings.SettingsActionButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,8 +21,6 @@ import androidx.compose.material.icons.rounded.ClearAll
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.VerticalAlignTop
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -31,8 +28,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,9 +52,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
+import sh.hnet.comfychair.queue.JobDescription
 import sh.hnet.comfychair.queue.JobRegistry
 import sh.hnet.comfychair.queue.QueueSnapshot
 import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
+import sh.hnet.comfychair.ui.components.settings.SettingsActionButton
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
 import sh.hnet.comfychair.util.AppErrors
 import sh.hnet.comfychair.viewmodel.GenerationViewModel
@@ -290,7 +291,7 @@ private fun SectionHeader(text: String) {
 
 /** The job's prompt excerpt (kept in memory only), or its screen when there is none (e.g. after a restart). */
 @Composable
-private fun jobTitle(owner: OwnerInfo?, description: sh.hnet.comfychair.queue.JobDescription?): String = when {
+private fun jobTitle(owner: OwnerInfo?, description: JobDescription?): String = when {
     description != null && description.prompt.isNotBlank() -> description.prompt.lineSequence().first()
     owner != null -> stringResource(owner.nameRes)
     else -> stringResource(R.string.title_queue)

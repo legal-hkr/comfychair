@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import java.io.ByteArrayOutputStream
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import sh.hnet.comfychair.ComfyUIClient
@@ -13,9 +16,6 @@ import sh.hnet.comfychair.connection.ConnectionManager
 import sh.hnet.comfychair.ui.components.generation.serverInputKey
 import sh.hnet.comfychair.util.ServerInputs
 import sh.hnet.comfychair.util.UuidUtils
-import java.io.ByteArrayOutputStream
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 
 /**
  * A source taken from the server's input folder (spec §21): its [name] there, and the [media] the screen shows for it

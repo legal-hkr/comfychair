@@ -879,11 +879,11 @@ object ConnectionManager {
 
         pendingReconnectJob = scope.launch {
             delay(delayMs)
-            // Only proceed if session still valid (wasn't cancelled by manual retry)
+            // Only proceed if session still valid (wasn't canceled by manual retry)
             if (isSessionValid(sessionId)) {
                 reconnectWebSocket(sessionId)
             } else {
-                DebugLogger.d(TAG, "scheduleReconnect: cancelled (session invalidated)")
+                DebugLogger.d(TAG, "scheduleReconnect: canceled (session invalidated)")
             }
         }
     }

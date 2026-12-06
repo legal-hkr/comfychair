@@ -78,7 +78,7 @@
     <string name="title_settings_workflow_editor">Edytor przepływu pracy</string>
     <string name="label_edge_style">Styl połączeń</string>
     <string name="option_edge_router_bezier">Krzywa Béziera</string>
-    <string name="option_edge_router_hermite">Splajn Hermite\'a</string>
+    <string name="option_edge_router_hermite">Splajn Hermite’a</string>
     <string name="desc_settings_cache">Gdzie aplikacja przechowuje wygenerowane obrazy i wideo</string>
     <string name="title_settings_reset">Resetowanie</string>
     <string name="desc_settings_reset">Zresetuj dane i ustawienia aplikacji</string>

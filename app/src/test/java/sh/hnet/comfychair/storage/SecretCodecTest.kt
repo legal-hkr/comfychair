@@ -1,5 +1,6 @@
 package sh.hnet.comfychair.storage
 
+import java.util.Base64
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import org.junit.Assert.assertEquals
@@ -41,8 +42,8 @@ class SecretCodecTest {
         val key = newKey()
         val sealed = SecretCodec { key }.seal("token_a", "secret")!!
         assertNull(SecretCodec { newKey() }.open("token_a", sealed))
-        val bytes = java.util.Base64.getDecoder().decode(sealed).also { it[it.size - 1] = (it[it.size - 1].toInt() xor 1).toByte() }
-        assertNull(SecretCodec { key }.open("token_a", java.util.Base64.getEncoder().encodeToString(bytes)))
+        val bytes = Base64.getDecoder().decode(sealed).also { it[it.size - 1] = (it[it.size - 1].toInt() xor 1).toByte() }
+        assertNull(SecretCodec { key }.open("token_a", Base64.getEncoder().encodeToString(bytes)))
         assertNull(SecretCodec { key }.open("token_a", "not base64 !"))
         assertNull(SecretCodec { null }.seal("token_a", "secret"))
         assertNull(SecretCodec { null }.open("token_a", sealed))

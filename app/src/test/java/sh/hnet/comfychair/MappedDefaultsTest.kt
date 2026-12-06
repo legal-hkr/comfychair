@@ -1,9 +1,9 @@
 package sh.hnet.comfychair
 
 import org.json.JSONObject
-import sh.hnet.comfychair.model.WorkflowDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import sh.hnet.comfychair.model.WorkflowDefaults
 
 class MappedDefaultsTest {
 

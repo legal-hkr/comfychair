@@ -1,10 +1,10 @@
 package sh.hnet.comfychair
 
+import java.util.concurrent.atomic.AtomicBoolean
 import okhttp3.Credentials
 import okhttp3.Interceptor
 import okhttp3.Response
 import sh.hnet.comfychair.model.AuthCredentials
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * OkHttp interceptor that adds authentication headers to requests.

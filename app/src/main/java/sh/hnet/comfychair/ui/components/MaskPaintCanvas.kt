@@ -1,13 +1,17 @@
 package sh.hnet.comfychair.ui.components
 
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Path as AndroidPath
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
@@ -238,24 +243,24 @@ fun MaskPaintCanvas(
 
         // Draw mask paths using native canvas for proper transformation
         // Use full opacity for strokes - transparency is applied when layer is composited
-        val maskPaint = android.graphics.Paint().apply {
-            color = android.graphics.Color.argb(255, 255, 0, 0) // Full red (transparency applied at layer level)
-            style = android.graphics.Paint.Style.STROKE
-            strokeJoin = android.graphics.Paint.Join.ROUND
-            strokeCap = android.graphics.Paint.Cap.ROUND
+        val maskPaint = Paint().apply {
+            color = Color.argb(255, 255, 0, 0) // Full red (transparency applied at layer level)
+            style = Paint.Style.STROKE
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
             isAntiAlias = true
         }
 
-        val erasePaint = android.graphics.Paint().apply {
-            color = android.graphics.Color.argb(100, 128, 128, 128) // Gray for eraser preview
-            style = android.graphics.Paint.Style.STROKE
-            strokeJoin = android.graphics.Paint.Join.ROUND
-            strokeCap = android.graphics.Paint.Cap.ROUND
+        val erasePaint = Paint().apply {
+            color = Color.argb(100, 128, 128, 128) // Gray for eraser preview
+            style = Paint.Style.STROKE
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
             isAntiAlias = true
         }
 
         // Paint used when compositing the mask layer back - applies uniform transparency
-        val layerPaint = android.graphics.Paint().apply {
+        val layerPaint = Paint().apply {
             alpha = 180 // Semi-transparent overlay for the entire mask
         }
 
@@ -263,7 +268,7 @@ fun MaskPaintCanvas(
         if (sourceImage != null && imgRect.width > 0 && imgRect.height > 0) {
             // Save layer for the mask overlay - this allows CLEAR mode to work
             // The layerPaint applies uniform transparency when the layer is composited back
-            val layerBounds = android.graphics.RectF(imgRect.left, imgRect.top, imgRect.right, imgRect.bottom)
+            val layerBounds = RectF(imgRect.left, imgRect.top, imgRect.right, imgRect.bottom)
             drawContext.canvas.nativeCanvas.saveLayer(layerBounds, layerPaint)
 
             // Clip and transform to image coordinates
@@ -280,13 +285,13 @@ fun MaskPaintCanvas(
             )
 
             // Paint for erasing (cuts through the layer)
-            val clearPaint = android.graphics.Paint().apply {
-                color = android.graphics.Color.TRANSPARENT
-                style = android.graphics.Paint.Style.STROKE
-                strokeJoin = android.graphics.Paint.Join.ROUND
-                strokeCap = android.graphics.Paint.Cap.ROUND
+            val clearPaint = Paint().apply {
+                color = Color.TRANSPARENT
+                style = Paint.Style.STROKE
+                strokeJoin = Paint.Join.ROUND
+                strokeCap = Paint.Cap.ROUND
                 isAntiAlias = true
-                xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
+                xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
             }
 
             // Draw all paths in order - this allows paint after erase to work correctly

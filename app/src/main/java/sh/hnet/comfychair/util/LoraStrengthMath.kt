@@ -1,10 +1,10 @@
 package sh.hnet.comfychair.util
 
-import sh.hnet.comfychair.model.LoraSelection
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToLong
+import sh.hnet.comfychair.model.LoraSelection
 
 /**
  * Value logic of the LoRA strength control: coarse ±10 buttons that move a 10-wide window,

@@ -18,10 +18,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
@@ -73,7 +73,7 @@ class ComfyUIClient(
     // Trust decisions for this endpoint (accepted certificate fingerprint, last working protocol)
     private val trustStore = context?.let { ServerTrustStore(it) }
 
-    // Owns background jobs of this client (transfer stall watchdogs); cancelled in shutdown()
+    // Owns background jobs of this client (transfer stall watchdogs); canceled in shutdown()
     private val clientScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     // TLS trust shared by all three OkHttp clients
@@ -1743,7 +1743,7 @@ class ComfyUIClient(
             override fun onFailure(call: okhttp3.Call, e: IOException) {
                 watchdogJob.cancel()
                 if (call.isCanceled()) {
-                    // Stall detected - watchdog cancelled the call
+                    // Stall detected - watchdog canceled the call
                     DebugLogger.w(TAG, "Upload stalled")
                     callback(false, null, context?.getString(R.string.error_upload_stalled)
                         ?: "Upload stalled", ConnectionFailure.STALLED)

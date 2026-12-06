@@ -1,6 +1,5 @@
 package sh.hnet.comfychair.ui.components.generation
 
-import sh.hnet.comfychair.ui.components.thumbnailFrame
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
@@ -51,6 +50,7 @@ import kotlinx.coroutines.withContext
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.cache.InMemoryVideo
 import sh.hnet.comfychair.cache.ResultThumbnails
+import sh.hnet.comfychair.ui.components.thumbnailFrame
 import sh.hnet.comfychair.util.DebugLogger
 import sh.hnet.comfychair.util.GenerationOutput
 
@@ -159,7 +159,7 @@ fun SourceResultSwitcher(
                                 zIndexInOverlay = 1f
                             )
                             .size(PipSize)
-                            // Set apart from the image under it, in the colour of the source toolbar and empty slots
+                            // Set apart from the image under it, in the color of the source toolbar and empty slots
                             .thumbnailFrame(PipCorner, MaterialTheme.colorScheme.surfaceContainer)
                             .clip(PipShape)
                             .clickable(role = Role.Button, onClickLabel = swapLabel) { onShowSourceChange(!sourceShown) },

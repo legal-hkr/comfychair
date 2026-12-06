@@ -1,11 +1,5 @@
 package sh.hnet.comfychair.ui.components.shared
 
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +16,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -45,11 +40,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
@@ -63,7 +64,7 @@ import sh.hnet.comfychair.R
 /**
  * The search field on the page: Material 3's search input in its state-based form, standing on its own (typing happens
  * in place, no search bar expands; a search bar would also take no typing while collapsed), given the search bar's
- * container colour through its colours. The keyboard's Search action hides it.
+ * container color through its colors. The keyboard's Search action hides it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,7 +85,7 @@ fun SearchField(state: TextFieldState, placeholder: String, modifier: Modifier =
                 }
             }
         } else null,
-        // A search bar's container (its own colour role), which the input leaves to the bar it usually sits in
+        // A search bar's container (its own color role), which the input leaves to the bar it usually sits in
         colors = SearchBarDefaults.inputFieldColors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -138,7 +139,7 @@ fun SearchFilterChips(
             return rows
         }
         var shown = chips.size
-        var more: androidx.compose.ui.layout.Placeable? = null
+        var more: Placeable? = null
         if (rowsFor(chips.size, null) > maxRows) {
             // The widest the more chip gets (its count is at most all of them)
             val probe = subcompose("probe") { MoreChip(moreLabel(filters.size), hidden = emptyList()) }.first().measure(loose)

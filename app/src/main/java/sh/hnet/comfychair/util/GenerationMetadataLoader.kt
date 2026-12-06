@@ -2,12 +2,12 @@ package sh.hnet.comfychair.util
 
 import android.content.Context
 import android.net.Uri
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import sh.hnet.comfychair.cache.InMemoryVideo
 import sh.hnet.comfychair.connection.ConnectionManager
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 
 /**
  * Generation parameters (prompt, models, seed…) read from the workflow ComfyUI embeds in its output files: PNG text

@@ -1,5 +1,6 @@
 package sh.hnet.comfychair
 
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -9,7 +10,6 @@ import org.junit.Test
 import sh.hnet.comfychair.model.LoraSelection
 import sh.hnet.comfychair.viewmodel.base.GenerationParams
 import sh.hnet.comfychair.viewmodel.base.ModelSlot
-import java.io.File
 
 /**
  * What the app sends to ComfyUI for every built-in template, compared with recorded golden files

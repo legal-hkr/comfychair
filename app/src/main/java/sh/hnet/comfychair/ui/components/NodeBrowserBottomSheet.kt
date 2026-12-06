@@ -1,28 +1,8 @@
 package sh.hnet.comfychair.ui.components
 
-import sh.hnet.comfychair.workflow.InputDefinition
-import sh.hnet.comfychair.ui.components.settings.groupShapes
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.SegmentedListItem
-import androidx.compose.runtime.key
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Arrangement
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,13 +11,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -49,27 +32,42 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FilterAltOff
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -80,6 +78,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.storage.NodeBrowserPrefs
+import sh.hnet.comfychair.ui.components.settings.groupShapes
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
 import sh.hnet.comfychair.ui.components.shared.SearchCountLine
 import sh.hnet.comfychair.ui.components.shared.SearchEmptyState
@@ -89,6 +88,7 @@ import sh.hnet.comfychair.ui.components.shared.SearchFilterChips
 import sh.hnet.comfychair.ui.components.shared.highlighted
 import sh.hnet.comfychair.util.ConnectionValidator
 import sh.hnet.comfychair.workflow.GraphColors
+import sh.hnet.comfychair.workflow.InputDefinition
 import sh.hnet.comfychair.workflow.NodeBrowserTree
 import sh.hnet.comfychair.workflow.NodeTypeDefinition
 import sh.hnet.comfychair.workflow.nodeCategoryOf
@@ -372,7 +372,7 @@ fun NodeBrowserBottomSheet(
                     }
                 }
                 }
-                // The open folders above the top, pinned (on the sheet's own colour, the list passing under)
+                // The open folders above the top, pinned (on the sheet's own color, the list passing under)
                 if (pinned.isNotEmpty()) {
                     Column(
                         Modifier
@@ -476,7 +476,7 @@ private fun FolderRow(folder: NodeBrowserTree.Folder, depth: Int, open: Boolean,
 }
 
 /**
- * A node type: a swatch in its category colour (the graph's colours, the one exception to theme roles), its name (the
+ * A node type: a swatch in its category color (the graph's colors, the one exception to theme roles), its name (the
  * search's match in bold), "category (inputs: n, outputs: n)" with "– deprecated" / "– experimental" in italics, and
  * the class name under it when it differs. Extension nodes carry the extension icon. The description is read out only.
  */

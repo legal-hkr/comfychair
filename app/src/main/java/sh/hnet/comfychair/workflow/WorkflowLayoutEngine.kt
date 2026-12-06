@@ -1,5 +1,11 @@
 package sh.hnet.comfychair.workflow
 
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.ln
+import kotlin.math.round
+import kotlin.math.sqrt
+
 /**
  * Computes layout positions for workflow graph nodes using a layered approach
  *
@@ -19,23 +25,23 @@ class WorkflowLayoutEngine(private val targetAspect: Float? = null) {
         // Above the first row and below the last (the node height adds both)
         const val NODE_BODY_PADDING = 8f
 
-        /** Vertical centre of a node's row (inputs in order, then outputs beside the connection inputs), from its top. */
+        /** Vertical center of a node's row (inputs in order, then outputs beside the connection inputs), from its top. */
         fun rowCenterY(rowIndex: Int): Float =
             NODE_HEADER_HEIGHT + NODE_BODY_PADDING + rowIndex * INPUT_ROW_HEIGHT + INPUT_ROW_HEIGHT / 2
 
-        /** An input socket's centre from the node's top (inputs are sorted: literals first, then connections). */
+        /** An input socket's center from the node's top (inputs are sorted: literals first, then connections). */
         fun inputSlotY(node: WorkflowNode, inputName: String): Float {
             val index = node.inputs.keys.indexOf(inputName)
             return if (index >= 0) rowCenterY(index) else node.height / 2
         }
 
-        /** An output socket's centre from the node's top: outputs start beside the first connection input. */
+        /** An output socket's center from the node's top: outputs start beside the first connection input. */
         fun outputSlotY(node: WorkflowNode, outputIndex: Int): Float =
             rowCenterY(node.inputs.count { (_, value) -> value is InputValue.Literal } + outputIndex)
 
         // A subgraph instance's foot, holding its Open button (spec §19.1: a 36 dp button 6 dp inside a 4 dp bezel)
         const val SUBGRAPH_FOOTER_HEIGHT = 96f
-        // Inside a subgraph: the Inputs and Outputs strips' width, and the gap from the content to their centre lines
+        // Inside a subgraph: the Inputs and Outputs strips' width, and the gap from the content to their center lines
         const val PORT_STRIP_WIDTH = 48f
         const val PORT_STRIP_GAP = 160f
 
@@ -56,8 +62,8 @@ class WorkflowLayoutEngine(private val targetAspect: Float? = null) {
          * Returns a pair of (snappedX, snappedY).
          */
         fun snapToGrid(x: Float, y: Float): Pair<Float, Float> {
-            val snappedX = (kotlin.math.round(x / GRID_CELL_SIZE) * GRID_CELL_SIZE).coerceAtLeast(NODE_PADDING)
-            val snappedY = (kotlin.math.round(y / GRID_CELL_SIZE) * GRID_CELL_SIZE).coerceAtLeast(NODE_PADDING)
+            val snappedX = (round(x / GRID_CELL_SIZE) * GRID_CELL_SIZE).coerceAtLeast(NODE_PADDING)
+            val snappedY = (round(y / GRID_CELL_SIZE) * GRID_CELL_SIZE).coerceAtLeast(NODE_PADDING)
             return Pair(snappedX, snappedY)
         }
 
@@ -65,7 +71,7 @@ class WorkflowLayoutEngine(private val targetAspect: Float? = null) {
          * Snap a height value up to the nearest grid cell.
          */
         fun snapHeightToGrid(height: Float): Float {
-            return (kotlin.math.ceil(height / GRID_CELL_SIZE) * GRID_CELL_SIZE).toFloat()
+            return (ceil(height / GRID_CELL_SIZE) * GRID_CELL_SIZE)
         }
 
         // Group constants
@@ -530,10 +536,10 @@ class WorkflowLayoutEngine(private val targetAspect: Float? = null) {
         // Calculate grid dimensions: prefer vertical (more rows than columns) for portrait screens, horizontal for a
         // wide target
         val totalCount = allMembers.size
-        val side = kotlin.math.ceil(kotlin.math.sqrt(totalCount.toDouble())).toInt().coerceAtLeast(1)
+        val side = ceil(sqrt(totalCount.toDouble())).toInt().coerceAtLeast(1)
         val wide = (targetAspect ?: 0f) > 1f
-        val rows = if (wide) kotlin.math.ceil(totalCount.toDouble() / side).toInt().coerceAtLeast(1) else side
-        val columns = kotlin.math.ceil(totalCount.toDouble() / rows).toInt().coerceAtLeast(1)
+        val rows = if (wide) ceil(totalCount.toDouble() / side).toInt().coerceAtLeast(1) else side
+        val columns = ceil(totalCount.toDouble() / rows).toInt().coerceAtLeast(1)
 
         // Calculate row heights (max height of members in each row)
         val rowHeights = (0 until rows).map { row ->
@@ -626,10 +632,10 @@ class WorkflowLayoutEngine(private val targetAspect: Float? = null) {
     }
 
     /**
-     * A subgraph's Inputs and Outputs strips (spec §19.2.4) around a level's laid out [content]: their centre lines
-     * [PORT_STRIP_GAP] left of the leftmost and right of the rightmost member, vertically centred on the content
+     * A subgraph's Inputs and Outputs strips (spec §19.2.4) around a level's laid out [content]: their center lines
+     * [PORT_STRIP_GAP] left of the leftmost and right of the rightmost member, vertically centered on the content
      * (around the origin when it's empty). Each is half a strip wide, so its sockets (outputs at the right edge of the
-     * Inputs node, inputs at the left edge of the Outputs node) sit on the strip's centre line.
+     * Inputs node, inputs at the left edge of the Outputs node) sit on the strip's center line.
      */
     private fun placePorts(content: WorkflowGraph, ports: List<WorkflowNode>): List<WorkflowNode> {
         val boxes = content.nodes.map { floatArrayOf(it.x, it.y, it.x + it.width, it.y + it.height) } +
@@ -852,7 +858,7 @@ class WorkflowLayoutEngine(private val targetAspect: Float? = null) {
      * Ensures no more than MAX_NODES_PER_COLUMN nodes per column for readability.
      */
     private fun calculateColumnsForNodeCount(nodeCount: Int): Int {
-        val calculated = kotlin.math.ceil(nodeCount / MAX_NODES_PER_COLUMN.toFloat()).toInt()
+        val calculated = ceil(nodeCount / MAX_NODES_PER_COLUMN.toFloat()).toInt()
         return maxOf(MIN_COLUMNS, calculated)
     }
 
@@ -869,7 +875,7 @@ class WorkflowLayoutEngine(private val targetAspect: Float? = null) {
             val rows = layers.chunked(columns)
             val width = rows.maxOf { row -> row.sumOf { layerWidth(it).toDouble() }.toFloat() + (row.size - 1) * HORIZONTAL_SPACING }
             val height = rows.sumOf { row -> row.maxOf { layerHeight(it) }.toDouble() }.toFloat() + (rows.size - 1) * ROW_SPACING
-            kotlin.math.abs(kotlin.math.ln((width / height) / aspect))
+            abs(ln((width / height) / aspect))
         } ?: 1
     }
 
@@ -983,7 +989,7 @@ class WorkflowLayoutEngine(private val targetAspect: Float? = null) {
         val footer = if (node.isSubgraphInstance) SUBGRAPH_FOOTER_HEIGHT else 0f
         val rawHeight = maxOf(NODE_MIN_HEIGHT, NODE_HEADER_HEIGHT + contentHeight + 2 * NODE_BODY_PADDING + footer)
         // Snap to grid (round up to nearest GRID_CELL_SIZE)
-        return (kotlin.math.ceil(rawHeight / GRID_CELL_SIZE) * GRID_CELL_SIZE).toFloat()
+        return (ceil(rawHeight / GRID_CELL_SIZE) * GRID_CELL_SIZE)
     }
 
     /**
@@ -995,7 +1001,7 @@ class WorkflowLayoutEngine(private val targetAspect: Float? = null) {
         val lines = note.content.lines().size.coerceAtLeast(1)
         val rawHeight = lines * NOTE_LINE_HEIGHT + NODE_HEADER_HEIGHT + NOTE_BODY_PADDING
         // Snap to grid (round up to nearest GRID_CELL_SIZE)
-        return (kotlin.math.ceil(rawHeight / GRID_CELL_SIZE) * GRID_CELL_SIZE).toFloat()
+        return (ceil(rawHeight / GRID_CELL_SIZE) * GRID_CELL_SIZE)
     }
 
     /**

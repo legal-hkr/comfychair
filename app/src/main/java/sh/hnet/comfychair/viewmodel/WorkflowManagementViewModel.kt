@@ -1,6 +1,5 @@
 package sh.hnet.comfychair.viewmodel
 
-import sh.hnet.comfychair.model.CustomField
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -22,6 +21,7 @@ import sh.hnet.comfychair.WorkflowManager
 import sh.hnet.comfychair.WorkflowType
 import sh.hnet.comfychair.WorkflowValidationResult
 import sh.hnet.comfychair.connection.ConnectionManager
+import sh.hnet.comfychair.model.CustomField
 import sh.hnet.comfychair.util.AppError
 import sh.hnet.comfychair.util.AppErrors
 import sh.hnet.comfychair.util.DebugLogger
@@ -32,9 +32,9 @@ import sh.hnet.comfychair.util.ValidationUtils
 import sh.hnet.comfychair.util.WorkflowJsonAnalyzer
 import sh.hnet.comfychair.workflow.PendingWorkflowUpload
 import sh.hnet.comfychair.workflow.Subgraphs
+import sh.hnet.comfychair.workflow.WorkflowGraphPreparation
 import sh.hnet.comfychair.workflow.WorkflowMappingState
 import sh.hnet.comfychair.workflow.WorkflowParser
-import sh.hnet.comfychair.workflow.WorkflowGraphPreparation
 
 /**
  * Export format options

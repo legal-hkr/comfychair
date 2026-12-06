@@ -1,8 +1,8 @@
 package sh.hnet.comfychair.workflow
 
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.UUID
 
 /**
  * Changing a workflow's subgraphs (spec §19.4, §19.5), on a level in its stored form: `nodes` (instances with their

@@ -1,6 +1,7 @@
 package sh.hnet.comfychair.ui.components.config
 
 import sh.hnet.comfychair.R
+import sh.hnet.comfychair.model.LoraSelection
 import sh.hnet.comfychair.model.SamplerOptions
 
 /**
@@ -275,7 +276,7 @@ internal fun buildCommonLoraConfig(
  */
 internal fun buildVideoLoraChain(
     titleResId: Int,
-    chain: List<sh.hnet.comfychair.model.LoraSelection>,
+    chain: List<LoraSelection>,
     availableLoras: List<String>,
     isVisible: Boolean,
     onAdd: (() -> Unit)?,

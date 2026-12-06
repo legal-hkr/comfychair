@@ -184,7 +184,7 @@ class ComfyUiExporterTest {
                 val a = before.getJSONObject(id); val b = after.getJSONObject(id)
                 assertEquals(a.getString("class_type"), b.getString("class_type"))
                 val ai = a.getJSONObject("inputs"); val bi = b.getJSONObject("inputs")
-                for (key in ai.keys()) assertEquals("$id.$key", ai.get(key).toString(), bi.opt(key).toString())
+                for (key in ai.keys()) assertEquals("$id.$key", ai.get(key).toString(), "${bi.opt(key)}")
                 assertEquals(a.optInt("mode"), b.optInt("mode"))
             }
             assertFalse(after.keys().asSequence().any { it !in before.keys().asSequence().toSet() })

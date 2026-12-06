@@ -5,9 +5,9 @@ import org.json.JSONObject
 import sh.hnet.comfychair.workflow.InputDefinition
 import sh.hnet.comfychair.workflow.NodeTypeDefinition
 import sh.hnet.comfychair.workflow.Subgraphs
-import sh.hnet.comfychair.workflow.objects
 import sh.hnet.comfychair.workflow.getEffectiveDefault
 import sh.hnet.comfychair.workflow.isWidget
+import sh.hnet.comfychair.workflow.objects
 
 /**
  * Converts a workflow in ComfyUI's UI format (what its "Save" and "Export" write) to ComfyChair's format: nodes keyed
@@ -470,7 +470,7 @@ class LiteGraphConverter(
      */
     private fun mapWidgetValues(node: JSONObject, definitions: List<InputDefinition>, inputs: JSONObject) {
         // The frontend's record by name lists its widgets in their order, also those of types only it draws (boxes,
-        // colours…), but it isn't always up to date: the list is what ComfyUI loads, so the names only lay it out
+        // colors…), but it isn't always up to date: the list is what ComfyUI loads, so the names only lay it out
         val named = node.optJSONObject("widgets_values_named")
         val list = node.optJSONArray("widgets_values")
         if (named != null && (list == null || list.length() == named.length())) {

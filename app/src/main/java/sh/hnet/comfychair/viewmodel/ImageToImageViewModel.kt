@@ -9,6 +9,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.net.Uri
 import androidx.lifecycle.viewModelScope
+import java.io.ByteArrayOutputStream
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -727,7 +728,7 @@ class ImageToImageViewModel : BaseGenerationViewModel<ImageToImageUiState>() {
 
         // Convert bitmap to PNG byte array
         val imageBytes = withContext(Dispatchers.IO) {
-            val outputStream = java.io.ByteArrayOutputStream()
+            val outputStream = ByteArrayOutputStream()
             imageWithMask.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
             outputStream.toByteArray()
         }

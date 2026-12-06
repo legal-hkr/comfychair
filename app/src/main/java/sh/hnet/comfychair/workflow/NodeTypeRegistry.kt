@@ -4,10 +4,10 @@ import android.util.JsonReader
 import android.util.JsonToken
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import java.io.Reader
 import org.json.JSONArray
 import org.json.JSONObject
 import sh.hnet.comfychair.util.DebugLogger
-import java.io.Reader
 
 /**
  * Full definition of a node input from /object_info
@@ -32,7 +32,7 @@ data class InputDefinition(
      * frontend shows right after the combo as "combo.input" while that option is chosen
      */
     val dynamicOptions: Map<String, List<InputDefinition>>? = null,
-    /** A widget without a socket (an image comparer, a colour, a bounding box editor…): drawn by the frontend only */
+    /** A widget without a socket (an image comparer, a color, a bounding box editor…): drawn by the frontend only */
     val socketless: Boolean = false,
     /** Followed by the frontend's "control after generate" widget (fixed, increment, decrement, randomize) */
     val controlAfterGenerate: Boolean = false,
@@ -506,10 +506,9 @@ class NodeTypeRegistry {
         (0 until array.length()).mapNotNull { i -> array.opt(i)?.takeIf { it is String || it is Number || it is Boolean } }
 
     /** The "control after generate" flag: true, or the control's starting value ("fixed", as primitive nodes give it). */
-    private fun JSONObject.hasControlAfterGenerate(): Boolean = when (val flag = opt("control_after_generate")) {
-        is Boolean -> flag
-        is String -> flag.isNotEmpty()
-        else -> false
+    private fun JSONObject.hasControlAfterGenerate(): Boolean {
+        val flag = opt("control_after_generate")
+        return flag == true || (flag is String && flag.isNotEmpty())
     }
 
     private fun JSONObject.uploadKind(): String? =

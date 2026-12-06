@@ -1,8 +1,8 @@
 package sh.hnet.comfychair
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.File
 
 /** The built-in workflows are listed by hand (R8 and the resource shrinker don't see reflection): the list must match res/raw. */
 class BuiltInWorkflowsTest {

@@ -1,5 +1,6 @@
 package sh.hnet.comfychair.workflow
 
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -44,7 +45,7 @@ class MarkdownParserTest {
         assertEquals("📂 ComfyUI/\n├── 📂 models/\n│   └── a.safetensors", (result[1] as MarkdownParser.Block.Code).text)
         // Text blocks don't end with the newline that separated them from the code
         assertEquals("Intro", (result[0] as MarkdownParser.Block.Text).text.text)
-        assertEquals(MarkdownParser.Block.Heading(androidx.compose.ui.text.AnnotatedString("Next"), 1.3f), result[2])
+        assertEquals(MarkdownParser.Block.Heading(AnnotatedString("Next"), 1.3f), result[2])
     }
 
     @Test

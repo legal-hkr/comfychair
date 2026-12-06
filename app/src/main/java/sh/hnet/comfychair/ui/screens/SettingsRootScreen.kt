@@ -1,11 +1,7 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 package sh.hnet.comfychair.ui.screens
 
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.filter
-import sh.hnet.comfychair.navigation.MainRoute
-import sh.hnet.comfychair.ui.navigation.LocalTabReselects
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -19,20 +15,26 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.connection.ConnectionManager
+import sh.hnet.comfychair.navigation.MainRoute
 import sh.hnet.comfychair.navigation.SettingsRoute
 import sh.hnet.comfychair.storage.MediaStorageMode
 import sh.hnet.comfychair.storage.ServerStorage
 import sh.hnet.comfychair.ui.components.settings.SettingsGroup
 import sh.hnet.comfychair.ui.components.settings.SettingsNavigationRow
 import sh.hnet.comfychair.ui.components.settings.SettingsPage
+import sh.hnet.comfychair.ui.navigation.LocalTabReselects
 import sh.hnet.comfychair.ui.screens.settings.appLanguages
 import sh.hnet.comfychair.ui.screens.settings.currentLanguageTag
 import sh.hnet.comfychair.ui.screens.settings.edgeRouters

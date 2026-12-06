@@ -8,9 +8,9 @@ import sh.hnet.comfychair.ui.components.shared.WorkflowItemBase
 import sh.hnet.comfychair.viewmodel.ImageToImageMode
 import sh.hnet.comfychair.viewmodel.ImageToImageUiState
 import sh.hnet.comfychair.viewmodel.ImageToVideoUiState
-import sh.hnet.comfychair.viewmodel.VideoToVideoUiState
 import sh.hnet.comfychair.viewmodel.TextToImageUiState
 import sh.hnet.comfychair.viewmodel.TextToVideoUiState
+import sh.hnet.comfychair.viewmodel.VideoToVideoUiState
 
 /**
  * Options sheet configuration from a screen's generation parameters.

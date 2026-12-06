@@ -1,13 +1,5 @@
 package sh.hnet.comfychair.ui.screens
 
-import sh.hnet.comfychair.ui.components.shared.highlighted
-import sh.hnet.comfychair.ui.components.shared.SearchEmptyState
-import sh.hnet.comfychair.ui.components.shared.SearchCountLine
-import sh.hnet.comfychair.ui.components.shared.SearchField
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import android.content.Context
 import android.text.format.DateUtils
 import android.text.format.Formatter
@@ -33,6 +25,7 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountTree
@@ -57,11 +50,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,7 +83,11 @@ import sh.hnet.comfychair.storage.ServerStorage
 import sh.hnet.comfychair.ui.components.ErrorDetailsDialog
 import sh.hnet.comfychair.ui.components.settings.groupShapes
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
+import sh.hnet.comfychair.ui.components.shared.SearchCountLine
+import sh.hnet.comfychair.ui.components.shared.SearchEmptyState
+import sh.hnet.comfychair.ui.components.shared.SearchField
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
+import sh.hnet.comfychair.ui.components.shared.highlighted
 import sh.hnet.comfychair.ui.components.workflow.WorkflowImportHost
 import sh.hnet.comfychair.util.AppError
 import sh.hnet.comfychair.viewmodel.ServerImportViewModel
@@ -299,7 +299,7 @@ private fun ServerWorkflowRow(
         },
         supportingContent = supporting.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         // The default moves the icon and the mark to the top on tall rows (a wrapped name): in this list they would
-        // jump between rows, so they stay centred
+        // jump between rows, so they stay centered
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.semantics { if (downloading) stateDescription = downloadingLabel }
     ) {
@@ -307,7 +307,7 @@ private fun ServerWorkflowRow(
     }
 }
 
-/** A centred state in place of the list: icon, title, a sentence, buttons. */
+/** A centered state in place of the list: icon, title, a sentence, buttons. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StatePanel(icon: ImageVector, title: String, body: String, buttons: @Composable () -> Unit) {

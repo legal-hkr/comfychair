@@ -81,7 +81,7 @@ fun ConnectionSplitButton(
     val content: @Composable () -> Unit = {
         val iconSize = SplitButtonDefaults.leadingButtonIconSizeFor(ButtonHeight)
         if (connectionState == ConnectionState.CONNECTING) {
-            // Drawn in the button's content colour, so it shows on the filled container
+            // Drawn in the button's content color, so it shows on the filled container
             LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(iconSize))
         } else {
             Icon(

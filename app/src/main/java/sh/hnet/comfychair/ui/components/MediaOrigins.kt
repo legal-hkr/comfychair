@@ -73,7 +73,7 @@ fun Modifier.mediaOrigin(key: String?, corner: Dp, still: Bitmap? = null): Modif
     }.graphicsLayer { alpha = if (origins.hiddenKey == key) 0f else 1f }
 }
 
-/** This rect's largest centred sub-rect of [aspect] (width / height). */
+/** This rect's largest centered sub-rect of [aspect] (width / height). */
 internal fun Rect.fitted(aspect: Float): Rect {
     if (aspect <= 0f || width <= 0f || height <= 0f) return this
     val size = if (width / height > aspect) Size(height * aspect, height) else Size(width, width / aspect)

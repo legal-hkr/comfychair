@@ -40,7 +40,7 @@ object UuidUtils {
      * @return A name like "editing_source_3f2a…c41d.png"
      */
     fun contentUploadFilename(prefix: String, bytes: ByteArray, extension: String = "png"): String {
-        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
         val hex = digest.take(16).joinToString("") { "%02x".format(it) }
         return "${prefix}_$hex.$extension"
     }

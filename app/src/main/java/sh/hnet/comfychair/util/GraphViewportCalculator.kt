@@ -69,38 +69,38 @@ object GraphViewportCalculator {
         val valid get() = width > 0 && height > 0
     }
 
-    /** The whole graph in the free area, centred in both directions. */
+    /** The whole graph in the free area, centered in both directions. */
     fun fitToScreen(bounds: GraphBounds, area: FreeArea): ViewportTransform? {
         if (bounds.width <= 0 || bounds.height <= 0 || !area.valid) return null
         val scale = minOf(area.width / bounds.width, area.height / bounds.height, MAX_FIT_SCALE)
-        return centred(bounds, area, scale)
+        return centered(bounds, area, scale)
     }
 
     /**
-     * The graph's width in the free area: centred when its height fits too, otherwise its top at the top of the free
+     * The graph's width in the free area: centered when its height fits too, otherwise its top at the top of the free
      * area.
      */
     fun fitToWidth(bounds: GraphBounds, area: FreeArea): ViewportTransform? {
         if (bounds.width <= 0 || bounds.height <= 0 || !area.valid) return null
         val scale = minOf(area.width / bounds.width, MAX_FIT_SCALE)
-        val transform = centred(bounds, area, scale)
+        val transform = centered(bounds, area, scale)
         return if (bounds.height * scale <= area.height) transform
         else transform.copy(offset = Offset(transform.offset.x, area.top - bounds.minY * scale))
     }
 
     /**
-     * The graph's height in the free area: centred when its width fits too, otherwise its left side at the left of
+     * The graph's height in the free area: centered when its width fits too, otherwise its left side at the left of
      * the free area.
      */
     fun fitToHeight(bounds: GraphBounds, area: FreeArea): ViewportTransform? {
         if (bounds.width <= 0 || bounds.height <= 0 || !area.valid) return null
         val scale = minOf(area.height / bounds.height, MAX_FIT_SCALE)
-        val transform = centred(bounds, area, scale)
+        val transform = centered(bounds, area, scale)
         return if (bounds.width * scale <= area.width) transform
         else transform.copy(offset = Offset(area.left - bounds.minX * scale, transform.offset.y))
     }
 
-    private fun centred(bounds: GraphBounds, area: FreeArea, scale: Float): ViewportTransform = ViewportTransform(
+    private fun centered(bounds: GraphBounds, area: FreeArea, scale: Float): ViewportTransform = ViewportTransform(
         scale,
         Offset(
             x = area.left + (area.width - bounds.width * scale) / 2 - bounds.minX * scale,

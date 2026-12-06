@@ -3,9 +3,9 @@ package sh.hnet.comfychair.ui.components.shared
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import java.util.Locale
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.workflow.WorkflowConstraintsProvider
-import java.util.Locale
 
 /** A numeric generation parameter: the input name its range is read from, and its label. */
 enum class NumberParameter(val inputName: String, val labelRes: Int) {

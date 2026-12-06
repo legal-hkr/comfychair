@@ -24,7 +24,7 @@ import org.commonmark.parser.Parser
 
 /**
  * A note's Markdown as blocks for drawing on the canvas: runs of styled text, code blocks (kept line by line, drawn
- * on their own background) and GitHub tables (drawn as tables). Base text colour and size come from the TextStyle
+ * on their own background) and GitHub tables (drawn as tables). Base text color and size come from the TextStyle
  * the text is measured with.
  */
 object MarkdownParser {

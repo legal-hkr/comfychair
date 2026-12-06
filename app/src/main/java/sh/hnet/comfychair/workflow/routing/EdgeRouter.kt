@@ -23,7 +23,7 @@ interface EdgeRouter {
      * @param start Output socket position (right side of source node)
      * @param end Input socket position (left side of target node)
      * @param backAtStart Whether the curve may swing back behind [start] (hidden under a node's body); not from a
-     * subgraph level's narrow Inputs strip, whose sockets are on its centre line
+     * subgraph level's narrow Inputs strip, whose sockets are on its center line
      * @param backAtEnd The same behind [end] (not into the Outputs strip)
      * @return RoutedPath containing the path and metadata
      */

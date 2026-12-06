@@ -8,7 +8,7 @@ import sh.hnet.comfychair.WorkflowType
 import sh.hnet.comfychair.WorkflowValidationResult
 import sh.hnet.comfychair.workflow.TemplateKeyRegistry
 
-/** Video to Video workflows are recognised on import, whichever node loads the video, and pass the required fields. */
+/** Video to Video workflows are recognized on import, whichever node loads the video, and pass the required fields. */
 class VideoToVideoDetectionTest {
 
     // ComfyUI's own nodes: the video file is LoadVideo's "file"; "video" is also the name of the VIDEO links

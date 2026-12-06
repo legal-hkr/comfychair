@@ -3,6 +3,7 @@ package sh.hnet.comfychair.viewmodel.base
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -404,7 +405,7 @@ abstract class BaseGenerationViewModel<UiState> : ViewModel() {
     }
 
     fun onRandomizeSeed() {
-        val seed = kotlin.random.Random.nextLong(0, Long.MAX_VALUE).toString()
+        val seed = Random.nextLong(0, Long.MAX_VALUE).toString()
         updateParams { it.copy(seed = seed, seedError = null) }
     }
 

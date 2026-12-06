@@ -74,7 +74,7 @@ sealed class GenerationEvent {
     data class ImageGenerated(val promptId: String) : GenerationEvent()
     data class VideoGenerated(val promptId: String) : GenerationEvent()
     data class PreviewImage(val bitmap: Bitmap) : GenerationEvent()
-    data object GenerationCancelled : GenerationEvent()
+    data object GenerationCanceled : GenerationEvent()
     data object ConnectionLostDuringGeneration : GenerationEvent()
     data object ClearPreviewForResume : GenerationEvent()
 }
@@ -284,7 +284,7 @@ class GenerationViewModel : ViewModel() {
                     }
                     // Not known as ours yet: a job can fail before /prompt's answer registers it. Kept until the
                     // registration claims it; another client's error is never shown and soon drops out.
-                    else -> message.promptId?.let { rememberUnclaimedError(it, message) }
+                    else -> rememberUnclaimedError(message.promptId, message)
                 }
             }
             // When a job starts executing, update generation state to track it
@@ -776,12 +776,12 @@ class GenerationViewModel : ViewModel() {
         val mainHandler = Handler(Looper.getMainLooper())
         client.interruptExecution(promptId) { success ->
             if (success) {
-                DebugLogger.i(TAG, "Generation cancelled successfully")
+                DebugLogger.i(TAG, "Generation canceled successfully")
             } else {
                 DebugLogger.w(TAG, "Failed to cancel generation")
             }
             resetGenerationState()
-            dispatchEvent(GenerationEvent.GenerationCancelled)
+            dispatchEvent(GenerationEvent.GenerationCanceled)
             mainHandler.post { onResult(success) }
         }
     }
@@ -883,7 +883,7 @@ class GenerationViewModel : ViewModel() {
         applicationContext?.let { JobRegistry.saveState(it) }
         if (_generationState.value.promptId == promptId) {
             resetGenerationState()
-            dispatchEvent(GenerationEvent.GenerationCancelled)
+            dispatchEvent(GenerationEvent.GenerationCanceled)
         }
     }
 

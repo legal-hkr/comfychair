@@ -70,9 +70,9 @@
     <!-- SSL certificate warnings -->
     <string name="title_certificate_untrusted">Unverified server certificate</string>
     <string name="title_certificate_changed">Server certificate changed</string>
-    <string name="msg_certificate_untrusted">Android can\'t confirm this server\'s identity. This is expected for a self-signed certificate or one issued by your own certificate authority. Compare the fingerprint with the certificate on the server. Once you trust it, ComfyChair accepts only this certificate for this server.</string>
-    <string name="msg_certificate_changed">The server now presents a different certificate from the one you trusted. If it wasn\'t replaced on the server, someone may be intercepting the connection. Compare the fingerprint with the certificate on the server before trusting it.</string>
-    <string name="msg_certificate_rejected_session">The server\'s certificate is no longer the one you trusted. Return to the login screen to review it.</string>
+    <string name="msg_certificate_untrusted">Android can’t confirm this server’s identity. This is expected for a self-signed certificate or one issued by your own certificate authority. Compare the fingerprint with the certificate on the server. Once you trust it, ComfyChair accepts only this certificate for this server.</string>
+    <string name="msg_certificate_changed">The server now presents a different certificate from the one you trusted. If it wasn’t replaced on the server, someone may be intercepting the connection. Compare the fingerprint with the certificate on the server before trusting it.</string>
+    <string name="msg_certificate_rejected_session">The server’s certificate is no longer the one you trusted. Return to the login screen to review it.</string>
     <string name="label_certificate_subject">Issued to</string>
     <string name="label_certificate_issuer">Issued by</string>
     <string name="label_certificate_valid_until">Valid until</string>
@@ -117,7 +117,7 @@
     <string name="title_clear_queue">Clear the whole queue?</string>
     <string name="msg_clear_queue_own">This removes all waiting jobs. Running jobs are not stopped.</string>
     <string name="button_clear">Clear</string>
-    <string name="error_queue_action">The queue couldn\'t be changed</string>
+    <string name="error_queue_action">The queue couldn’t be changed</string>
     <string name="content_description_open_queue">Open queue</string>
     <plurals name="msg_clear_queue_others">
         <item quantity="one">This also removes %d job from another client.</item>
@@ -308,8 +308,8 @@
     <string name="msg_image_saved_to_gallery">Image saved to gallery</string>
     <string name="msg_video_saved_to_gallery">Video saved to gallery</string>
     <string name="error_save_image">Failed to save image</string>
-    <string name="error_upload_source_video">The video couldn\'t be sent to the server</string>
-    <string name="error_source_video_unreadable">The video couldn\'t be read</string>
+    <string name="error_upload_source_video">The video couldn’t be sent to the server</string>
+    <string name="error_source_video_unreadable">The video couldn’t be read</string>
     <string name="error_source_video_too_large">The video is larger than 100 MB</string>
     <string name="error_save_video">Failed to save video</string>
     <string name="error_share_image">Failed to share image</string>
@@ -723,9 +723,9 @@
     <string name="source_from_device">From device</string>
     <string name="source_empty_images">No images on the server yet</string>
     <string name="source_empty_videos">No videos on the server yet</string>
-    <string name="source_offline_title">The server\'s files aren\'t available offline</string>
-    <string name="source_offline_body">A file from the device can still be picked; it\'s uploaded when generating.</string>
-    <string name="source_load_failed">Couldn\'t load the server\'s files</string>
+    <string name="source_offline_title">The server’s files aren’t available offline</string>
+    <string name="source_offline_body">A file from the device can still be picked; it’s uploaded when generating.</string>
+    <string name="source_load_failed">Couldn’t load the server’s files</string>
     <string name="button_pick_source_video">Pick source video</string>
     <string name="content_description_replace_source">Replace source image</string>
     <string name="content_description_replace_source_video">Replace source video</string>
@@ -1130,7 +1130,7 @@
     <string name="error_field_needs_value">A field needs at least one value</string>
     <string name="button_delete_field">Delete field</string>
     <string name="title_delete_field">Delete %1$s?</string>
-    <string name="msg_delete_field_last">&lt;b>%1$s&lt;/b> is its only value. It keeps the field\'s value as its own.</string>
+    <string name="msg_delete_field_last">&lt;b>%1$s&lt;/b> is its only value. It keeps the field’s value as its own.</string>
     <string name="msg_editor_link_deletes_field">&lt;b>%1$s&lt;/b> has no other value and will be deleted.</string>
     <string name="button_link_delete_field">Link and delete field</string>
     <string name="section_custom_fields">Custom</string>

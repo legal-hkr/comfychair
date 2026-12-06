@@ -20,7 +20,7 @@ import sh.hnet.comfychair.workflow.MarkdownParser
 
 /**
  * A note's content laid out for the canvas: its Markdown blocks one below another (text, code blocks on their own
- * background, tables), with the height they take. Laid out once per content, width and colours ([NoteLayouts]), not
+ * background, tables), with the height they take. Laid out once per content, width and colors ([NoteLayouts]), not
  * every frame.
  */
 internal class NoteLayout(val width: Float, val height: Float, val parts: List<Part>) {
@@ -82,7 +82,7 @@ private fun DrawScope.drawLaidText(text: LaidText, origin: Offset, codeBackgroun
     drawText(text.layout, topLeft = origin, alpha = alpha)
 }
 
-/** The colours a note's content is laid out and drawn in: theme roles, and two tones between the note and its text. */
+/** The colors a note's content is laid out and drawn in: theme roles, and two tones between the note and its text. */
 internal data class NoteColors(val text: Color, val codeBackground: Color, val rule: Color)
 
 /** Laid-out notes by what decides their layout; the canvas keeps one. */

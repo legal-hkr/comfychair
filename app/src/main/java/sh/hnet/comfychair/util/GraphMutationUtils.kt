@@ -4,7 +4,6 @@ import androidx.compose.ui.geometry.Offset
 import sh.hnet.comfychair.workflow.GroupManager
 import sh.hnet.comfychair.workflow.MutableWorkflowGraph
 import sh.hnet.comfychair.workflow.WorkflowGraph
-import sh.hnet.comfychair.workflow.WorkflowNode
 
 /**
  * Result of a node duplication operation.

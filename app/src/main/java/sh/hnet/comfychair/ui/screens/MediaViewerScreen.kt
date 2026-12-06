@@ -1,9 +1,10 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package sh.hnet.comfychair.ui.screens
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -70,6 +71,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -396,7 +398,7 @@ fun MediaViewerScreen(
             }
         }
 
-        // Back at the top start, centred with the counter chip
+        // Back at the top start, centered with the counter chip
         AnimatedVisibility(
             visible = overlaysShown,
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
@@ -628,8 +630,8 @@ private fun MediaViewerFloatingToolbar(
 @Composable
 private fun MediaContent(
     isVideo: Boolean,
-    bitmap: android.graphics.Bitmap?,
-    videoUri: android.net.Uri?,
+    bitmap: Bitmap?,
+    videoUri: Uri?,
     isLoading: Boolean,
     onSingleTap: () -> Unit,
     cacheKey: MediaCacheKey? = null
@@ -696,6 +698,6 @@ private const val AUTO_HIDE_MS = 3000
 private data class SourceChoice(
     val target: SourceTarget,
     val label: Int,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val icon: ImageVector,
     val currentFrame: Boolean = false
 )

@@ -1,13 +1,11 @@
 package sh.hnet.comfychair.ui.components
 
-import kotlin.math.roundToInt
-import sh.hnet.comfychair.workflow.NodeTypeDefinition
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,10 +22,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import sh.hnet.comfychair.connection.ConnectionManager
 import sh.hnet.comfychair.workflow.GraphBounds
+import sh.hnet.comfychair.workflow.NodeTypeDefinition
 import sh.hnet.comfychair.workflow.WorkflowGraph
 import sh.hnet.comfychair.workflow.WorkflowGraphPreparation
 import sh.hnet.comfychair.workflow.WorkflowLayoutEngine
@@ -42,8 +42,8 @@ private class PreparedGraph(
 }
 
 /**
- * The whole workflow graph as the workflow editor's overview draws it (blocks in their colours, connections),
- * arranged for the element's proportions, fitted into it and centred, without gestures. A tap anywhere calls
+ * The whole workflow graph as the workflow editor's overview draws it (blocks in their colors, connections),
+ * arranged for the element's proportions, fitted into it and centered, without gestures. A tap anywhere calls
  * [onClick]. Workflows the user placed by hand keep their own arrangement.
  *
  * @param description What a tap does, for TalkBack
@@ -84,7 +84,7 @@ fun WorkflowGraphPreview(
         if (current == null) {
             LoadingIndicator(Modifier.align(Alignment.Center))
         } else if (size != IntSize.Zero && current.bounds.width > 0 && current.bounds.height > 0) {
-            // The whole graph, as large as fits, centred
+            // The whole graph, as large as fits, centered
             val bounds = current.bounds
             val availableWidth = size.width - 2 * padding
             val availableHeight = size.height - 2 * padding

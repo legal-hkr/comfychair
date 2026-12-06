@@ -257,7 +257,7 @@ class BackupManager(private val context: Context) {
             put("viewerLoop", prefs.getBoolean("viewer_loop", true))
             val storageMode = AppSettings.getMediaStorageMode(context)
             put("mediaStorageMode", storageMode.key)
-            // Equivalent former switches, so older app versions restore the same behaviour
+            // Equivalent former switches, so older app versions restore the same behavior
             put("memoryFirstCache", storageMode != MediaStorageMode.DEVICE)
             put("mediaCacheDisabled", storageMode == MediaStorageMode.MEMORY_ONLY)
             put("debugLoggingEnabled", prefs.getBoolean("debug_logging_enabled", false))

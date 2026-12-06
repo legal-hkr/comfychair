@@ -1,10 +1,10 @@
 package sh.hnet.comfychair.workflow
 
-import sh.hnet.comfychair.model.CustomField
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.geometry.Offset
 import sh.hnet.comfychair.WorkflowType
+import sh.hnet.comfychair.model.CustomField
 
 /**
  * Represents a single node in the workflow graph
@@ -121,7 +121,7 @@ enum class NodeCategory {
     OTHER        // Fallback
 }
 
-/** A node's category by its class type, for its colours (canvas, node browser). */
+/** A node's category by its class type, for its colors (canvas, node browser). */
 fun nodeCategoryOf(classType: String): NodeCategory {
     return when {
         // Loaders

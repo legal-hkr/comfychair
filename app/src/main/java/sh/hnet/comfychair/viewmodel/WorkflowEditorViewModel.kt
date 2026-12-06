@@ -23,6 +23,7 @@ import sh.hnet.comfychair.model.CustomFields
 import sh.hnet.comfychair.model.FieldTarget
 import sh.hnet.comfychair.model.FieldValueType
 import sh.hnet.comfychair.model.NodeAttributeEdits
+import sh.hnet.comfychair.model.WorkflowValues
 import sh.hnet.comfychair.storage.WorkflowValuesStorage
 import sh.hnet.comfychair.util.ConnectionValidator
 import sh.hnet.comfychair.util.DebugLogger
@@ -49,7 +50,6 @@ import sh.hnet.comfychair.workflow.OutputSlot
 import sh.hnet.comfychair.workflow.PendingMappedLink
 import sh.hnet.comfychair.workflow.SlotPosition
 import sh.hnet.comfychair.workflow.SubgraphEditing
-import sh.hnet.comfychair.workflow.uniqueName
 import sh.hnet.comfychair.workflow.SubgraphLevelInfo
 import sh.hnet.comfychair.workflow.SubgraphLevels
 import sh.hnet.comfychair.workflow.Subgraphs
@@ -68,6 +68,7 @@ import sh.hnet.comfychair.workflow.changedInputNames
 import sh.hnet.comfychair.workflow.getEffectiveDefault
 import sh.hnet.comfychair.workflow.nodeCategoryOf
 import sh.hnet.comfychair.workflow.sortInputsForLayout
+import sh.hnet.comfychair.workflow.uniqueName
 import sh.hnet.comfychair.workflow.workflowValueOf
 
 /**
@@ -76,10 +77,10 @@ import sh.hnet.comfychair.workflow.workflowValueOf
 sealed class WorkflowEditorEvent {
     /** [customFieldsJson]: the workflow's custom fields after mapping (made, changed or deleted during import; none is an empty list) */
     data class MappingConfirmed(val mappingsJson: String, val customFieldsJson: String? = null) : WorkflowEditorEvent()
-    object MappingCancelled : WorkflowEditorEvent()
+    object MappingCanceled : WorkflowEditorEvent()
     data class WorkflowCreated(val workflowId: String) : WorkflowEditorEvent()
     data class WorkflowUpdated(val workflowId: String) : WorkflowEditorEvent()
-    object CreateCancelled : WorkflowEditorEvent()
+    object CreateCanceled : WorkflowEditorEvent()
 }
 
 /**
@@ -705,7 +706,7 @@ class WorkflowEditorViewModel : ViewModel() {
      */
     fun cancelMapping() {
         viewModelScope.launch {
-            _events.emit(WorkflowEditorEvent.MappingCancelled)
+            _events.emit(WorkflowEditorEvent.MappingCanceled)
         }
     }
 
@@ -757,7 +758,7 @@ class WorkflowEditorViewModel : ViewModel() {
             DiscardAction.EXIT_EDIT_MODE -> exitEditMode()
             DiscardAction.CLOSE_EDITOR -> {
                 viewModelScope.launch {
-                    _events.emit(WorkflowEditorEvent.CreateCancelled)
+                    _events.emit(WorkflowEditorEvent.CreateCanceled)
                 }
             }
         }
@@ -784,7 +785,7 @@ class WorkflowEditorViewModel : ViewModel() {
             showDiscardConfirmation(DiscardAction.CLOSE_EDITOR)
         } else {
             viewModelScope.launch {
-                _events.emit(WorkflowEditorEvent.CreateCancelled)
+                _events.emit(WorkflowEditorEvent.CreateCanceled)
             }
         }
     }
@@ -798,7 +799,7 @@ class WorkflowEditorViewModel : ViewModel() {
             showDiscardConfirmation(DiscardAction.CLOSE_EDITOR)
         } else {
             viewModelScope.launch {
-                _events.emit(WorkflowEditorEvent.CreateCancelled)
+                _events.emit(WorkflowEditorEvent.CreateCanceled)
             }
         }
     }
@@ -1279,7 +1280,7 @@ class WorkflowEditorViewModel : ViewModel() {
             val error = result.exceptionOrNull()
             DebugLogger.e(TAG, "confirmMappingAndSave: Save failed: ${Obfuscator.error(error)}")
             viewModelScope.launch {
-                _events.emit(WorkflowEditorEvent.CreateCancelled)
+                _events.emit(WorkflowEditorEvent.CreateCanceled)
             }
         }
     }
@@ -1433,7 +1434,7 @@ class WorkflowEditorViewModel : ViewModel() {
     }
 
     /**
-     * Fit the entire graph into the free area, centred
+     * Fit the entire graph into the free area, centered
      */
     private fun fitToScreen() {
         val transform = GraphViewportCalculator.fitToScreen(_uiState.value.graphBounds, freeArea()) ?: return
@@ -1506,7 +1507,7 @@ class WorkflowEditorViewModel : ViewModel() {
             DebugLogger.w(TAG, "loadNodeAttributeEdits: No storage")
             return emptyMap()
         }
-        val serverId = sh.hnet.comfychair.connection.ConnectionManager.currentServerId ?: run {
+        val serverId = ConnectionManager.currentServerId ?: run {
             DebugLogger.w(TAG, "loadNodeAttributeEdits: No serverId (ConnectionManager.currentServerId is null)")
             return emptyMap()
         }
@@ -1867,7 +1868,7 @@ class WorkflowEditorViewModel : ViewModel() {
     /**
      * Get a note by ID.
      */
-    fun getNote(noteId: Int): sh.hnet.comfychair.workflow.WorkflowNote? {
+    fun getNote(noteId: Int): WorkflowNote? {
         return mutableGraph?.let { NoteManager.getNote(it, noteId) }
     }
 
@@ -1932,7 +1933,7 @@ class WorkflowEditorViewModel : ViewModel() {
             DebugLogger.w(TAG, "saveNodeAttributeEdits: No storage, skipping save")
             return
         }
-        val serverId = sh.hnet.comfychair.connection.ConnectionManager.currentServerId ?: run {
+        val serverId = ConnectionManager.currentServerId ?: run {
             DebugLogger.w(TAG, "saveNodeAttributeEdits: No serverId (ConnectionManager.currentServerId is null), skipping save")
             return
         }
@@ -1959,7 +1960,7 @@ class WorkflowEditorViewModel : ViewModel() {
             storage.saveValues(
                 serverId,
                 workflowId,
-                sh.hnet.comfychair.model.WorkflowValues(
+                WorkflowValues(
                     nodeAttributeEdits = editsJson
                 )
             )
@@ -3434,7 +3435,7 @@ class WorkflowEditorViewModel : ViewModel() {
         val isValue = inputDef != null && !inputDef.forceInput && (type?.uppercase() in VALUE_INPUT_TYPES || inputDef.options != null)
         val restored = if (isValue) {
             val kept = keptValues.remove(nodeId to inputName)
-            InputValue.Literal(kept ?: inputDef?.default ?: inputDef?.takeIf { it.options != null }?.getEffectiveDefault() ?: defaultForType(type))
+            InputValue.Literal(kept ?: inputDef.default ?: inputDef.takeIf { it.options != null }?.getEffectiveDefault() ?: defaultForType(type))
         } else {
             InputValue.UnconnectedSlot(type ?: "*")
         }

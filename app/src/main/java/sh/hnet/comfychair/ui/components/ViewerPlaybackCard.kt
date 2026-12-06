@@ -1,6 +1,7 @@
 package sh.hnet.comfychair.ui.components
 
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -16,11 +17,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowRightAlt
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -32,8 +33,8 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,11 +48,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -68,7 +69,7 @@ import sh.hnet.comfychair.R
 
 /**
  * The media viewer's playback card for a video page (spec §14.3): a seek slider over the full width, then the time,
- * previous frame / play-pause / next frame centred, and the sound and loop toggles. It takes every touch inside it, so
+ * previous frame / play-pause / next frame centered, and the sound and loop toggles. It takes every touch inside it, so
  * seeking never swipes the page, closes the viewer or hides the overlays.
  *
  * @param onInteraction Any use of a control (restarts the overlays' auto-hide)
@@ -81,7 +82,7 @@ fun ViewerPlaybackCard(
     onDraggingChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val state by SharedVideoPlayer.state.collectAsState()
     var positionMs by remember { mutableLongStateOf(SharedVideoPlayer.positionMs()) }
     // The position while the slider is dragged, shown instead of the player's until it's let go
@@ -199,7 +200,7 @@ fun ViewerPlaybackCard(
                     }
             )
 
-            // Row 2: time | frame back, play/pause, frame forward | sound, loop – play/pause always centred
+            // Row 2: time | frame back, play/pause, frame forward | sound, loop – play/pause always centered
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier

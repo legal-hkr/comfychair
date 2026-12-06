@@ -1,10 +1,10 @@
 <resources>
     <!-- Language settings -->
     <string name="language_system_default">Par défaut du système</string>
-    <string name="label_language">Langue de l\'application</string>
+    <string name="label_language">Langue de l’application</string>
 
     <!-- Login screen strings -->
-    <string name="hint_hostname">Nom d\'hôte</string>
+    <string name="hint_hostname">Nom d’hôte</string>
     <string name="hint_port">Port</string>
 
     <!-- Server management strings -->
@@ -28,13 +28,13 @@
     <string name="label_auth_username">Utilisateur</string>
     <string name="label_auth_password">Mot de passe</string>
     <string name="label_auth_token">Clé API / jeton</string>
-    <string name="error_auth_unauthorized">Échec de l\'authentification. Veuillez vérifier vos identifiants.</string>
+    <string name="error_auth_unauthorized">Échec de l’authentification. Veuillez vérifier vos identifiants.</string>
     <string name="option_auth_type_browser">Connexion dans le navigateur</string>
     <string name="label_auth_browser_info">Authentification via le navigateur. Vous serez invité à vous connecter lors de la connexion.</string>
     <string name="title_browser_auth">Connexion</string>
     <string name="button_browser_auth_done">Terminé</string>
     <string name="button_reauthenticate">Se reconnecter</string>
-    <string name="error_browser_auth_cancelled">La connexion n\'a pas été effectuée</string>
+    <string name="error_browser_auth_cancelled">La connexion n’a pas été effectuée</string>
 
     <!-- Connection alert dialog -->
     <string name="title_connection_lost">Connexion perdue</string>
@@ -42,7 +42,7 @@
     <string name="title_session_expired">Session expirée</string>
     <string name="msg_session_expired">Votre session a expiré. Veuillez vous reconnecter.</string>
     <string name="title_transfer_stalled">Transfert bloqué</string>
-    <string name="msg_transfer_stalled">Aucune donnée n\'a été transférée pendant 30 secondes. Cela peut indiquer un problème de connexion.</string>
+    <string name="msg_transfer_stalled">Aucune donnée n’a été transférée pendant 30 secondes. Cela peut indiquer un problème de connexion.</string>
     <string name="error_upload_stalled">Téléversement bloqué</string>
     <string name="action_reconnect">Reconnecter</string>
     <string name="error_reconnect_failed">Impossible de se reconnecter</string>
@@ -68,7 +68,7 @@
     <string name="content_description_not_cached">Non disponible hors ligne</string>
     <string name="label_offline_mode">Mode hors ligne</string>
     <string name="desc_offline_mode">Parcourir les données mises en cache sans connexion réseau</string>
-    <string name="msg_offline_mode_requires_disk_cache">Choisissez le stockage \"Sur l\'appareil\" pour activer le mode hors ligne</string>
+    <string name="msg_offline_mode_requires_disk_cache">Choisissez le stockage \"Sur l’appareil\" pour activer le mode hors ligne</string>
     <string name="error_cannot_go_online">Impossible de se connecter – serveur inaccessible</string>
 
     <!-- Settings section titles -->
@@ -81,26 +81,26 @@
     <string name="option_edge_router_hermite">Spline de Hermite</string>
     <string name="desc_settings_cache">Où sont conservées les images et vidéos générées</string>
     <string name="title_settings_reset">Réinitialiser</string>
-    <string name="desc_settings_reset">Réinitialiser les données et paramètres de l\'application</string>
+    <string name="desc_settings_reset">Réinitialiser les données et paramètres de l’application</string>
 
     <!-- Validation error messages -->
     <string name="error_required">Requis</string>
     <string name="error_invalid_port">Numéro de port invalide</string>
-    <string name="error_invalid_hostname">Nom d\'hôte ou adresse IP invalide</string>
+    <string name="error_invalid_hostname">Nom d’hôte ou adresse IP invalide</string>
 
     <!-- SSL certificate warnings -->
     <string name="title_certificate_untrusted">Certificat du serveur non vérifié</string>
     <string name="title_certificate_changed">Certificat du serveur modifié</string>
-    <string name="msg_certificate_untrusted">Android ne peut pas confirmer l\'identité de ce serveur. C\'est normal pour un certificat auto-signé ou émis par votre propre autorité de certification. Comparez l\'empreinte avec le certificat du serveur. Une fois approuvé, ComfyChair n\'acceptera que ce certificat pour ce serveur.</string>
-    <string name="msg_certificate_changed">Le serveur présente un certificat différent de celui que vous avez approuvé. S\'il n\'a pas été remplacé sur le serveur, quelqu\'un intercepte peut-être la connexion. Comparez l\'empreinte avec le certificat du serveur avant de l\'approuver.</string>
-    <string name="msg_certificate_rejected_session">Le certificat du serveur n\'est plus celui que vous avez approuvé. Vérifiez-le sur l\'écran de connexion.</string>
+    <string name="msg_certificate_untrusted">Android ne peut pas confirmer l’identité de ce serveur. C’est normal pour un certificat auto-signé ou émis par votre propre autorité de certification. Comparez l’empreinte avec le certificat du serveur. Une fois approuvé, ComfyChair n’acceptera que ce certificat pour ce serveur.</string>
+    <string name="msg_certificate_changed">Le serveur présente un certificat différent de celui que vous avez approuvé. S’il n’a pas été remplacé sur le serveur, quelqu’un intercepte peut-être la connexion. Comparez l’empreinte avec le certificat du serveur avant de l’approuver.</string>
+    <string name="msg_certificate_rejected_session">Le certificat du serveur n’est plus celui que vous avez approuvé. Vérifiez-le sur l’écran de connexion.</string>
     <string name="label_certificate_subject">Délivré à</string>
     <string name="label_certificate_issuer">Délivré par</string>
-    <string name="label_certificate_valid_until">Valide jusqu\'au</string>
+    <string name="label_certificate_valid_until">Valide jusqu’au</string>
     <string name="label_certificate_fingerprint">Empreinte SHA-256</string>
     <string name="button_trust_certificate">Approuver et se connecter</string>
     <string name="title_insecure_fallback">Connexion non chiffrée</string>
-    <string name="msg_insecure_fallback">Ce serveur acceptait HTTPS, mais il ne répond plus qu\'en HTTP. Sans chiffrement, les prompts, les médias générés et les identifiants peuvent être lus par toute personne sur le réseau. Connectez-vous en HTTP uniquement si vous savez que la configuration du serveur a été modifiée volontairement.</string>
+    <string name="msg_insecure_fallback">Ce serveur acceptait HTTPS, mais il ne répond plus qu’en HTTP. Sans chiffrement, les prompts, les médias générés et les identifiants peuvent être lus par toute personne sur le réseau. Connectez-vous en HTTP uniquement si vous savez que la configuration du serveur a été modifiée volontairement.</string>
     <string name="button_connect_over_http">Se connecter en HTTP</string>
 
     <!-- Query screen strings -->
@@ -114,16 +114,16 @@
     <string name="state_open">Ouvert</string>
     <string name="state_closed">Fermé</string>
     <string name="state_generate_offline">Mode hors ligne – génération désactivée</string>
-    <string name="state_generate_no_source">Choisissez d\'abord une image source</string>
-    <string name="state_generate_no_source_video">Choisissez d\'abord une vidéo source</string>
-    <string name="state_generate_invalid">Vérifiez les options – une valeur manque ou n\'est pas valide</string>
+    <string name="state_generate_no_source">Choisissez d’abord une image source</string>
+    <string name="state_generate_no_source_video">Choisissez d’abord une vidéo source</string>
+    <string name="state_generate_invalid">Vérifiez les options – une valeur manque ou n’est pas valide</string>
     <string name="label_offline">Hors ligne</string>
     <string name="content_description_queue_empty">Aucune tâche dans la file</string>
-    <string name="content_description_queue">File d\'attente : %1$s</string>
+    <string name="content_description_queue">File d’attente : %1$s</string>
     <string name="label_step_of">Étape %1$d sur %2$d</string>
     <string name="label_preparing">Préparation…</string>
     <string name="content_description_cancel_job">Annuler cette tâche</string>
-    <string name="title_queue">File d\'attente</string>
+    <string name="title_queue">File d’attente</string>
     <string name="msg_queue_empty">Aucune tâche dans la file</string>
     <string name="label_queue_running_yours">Tâches en cours</string>
     <string name="label_queue_running_other">Tâches en cours (autre client)</string>
@@ -135,15 +135,15 @@
     <string name="content_description_move_job_to_front">Placer « %1$s » en tête</string>
     <string name="content_description_remove_job">Retirer « %1$s » de la file</string>
     <string name="button_clear_queue_confirm">Vider la file</string>
-    <string name="title_clear_queue">Vider toute la file d\'attente ?</string>
+    <string name="title_clear_queue">Vider toute la file d’attente ?</string>
     <string name="msg_clear_queue_own">Toutes les tâches en attente seront retirées. Les tâches en cours ne sont pas interrompues.</string>
     <string name="button_clear">Vider</string>
-    <string name="error_queue_action">Impossible de modifier la file d\'attente</string>
-    <string name="content_description_open_queue">Ouvrir la file d\'attente</string>
+    <string name="error_queue_action">Impossible de modifier la file d’attente</string>
+    <string name="content_description_open_queue">Ouvrir la file d’attente</string>
     <plurals name="msg_clear_queue_others">
-        <item quantity="one">Cela retire aussi %d tâche d\'un autre client.</item>
-        <item quantity="many">Cela retire aussi %d tâches d\'autres clients.</item>
-        <item quantity="other">Cela retire aussi %d tâches d\'autres clients.</item>
+        <item quantity="one">Cela retire aussi %d tâche d’un autre client.</item>
+        <item quantity="many">Cela retire aussi %d tâches d’autres clients.</item>
+        <item quantity="other">Cela retire aussi %d tâches d’autres clients.</item>
     </plurals>
     <string name="content_description_generating_progress">Génération, %1$d %%</string>
     <plurals name="label_more_queued">
@@ -157,16 +157,16 @@
         <item quantity="other">%d tâches</item>
     </plurals>
     <plurals name="label_queue_other_jobs">
-        <item quantity="one">%d tâche d\'autres clients</item>
-        <item quantity="many">%d tâches d\'autres clients</item>
-        <item quantity="other">%d tâches d\'autres clients</item>
+        <item quantity="one">%d tâche d’autres clients</item>
+        <item quantity="many">%d tâches d’autres clients</item>
+        <item quantity="other">%d tâches d’autres clients</item>
     </plurals>
 
     <!-- Configuration panel strings -->
 
     <!-- Gallery screen strings -->
     <string name="title_gallery">Galerie</string>
-    <string name="content_description_gallery_thumbnail">Miniature de l\'image générée</string>
+    <string name="content_description_gallery_thumbnail">Miniature de l’image générée</string>
 
     <!-- Navigation strings -->
     <string name="nav_text_to_image">Texte vers image</string>
@@ -185,7 +185,7 @@
     <string name="content_description_new_result">Nouveau résultat</string>
 
     <!-- Configuration fragment strings -->
-    <string name="button_clear_history">Effacer l\'historique</string>
+    <string name="button_clear_history">Effacer l’historique</string>
     <string name="button_refresh_models">Actualiser les modèles</string>
     <string name="button_free_memory">Libérer la mémoire</string>
     <string name="button_unload_models">Décharger les modèles</string>
@@ -200,7 +200,7 @@
     <string name="label_operating_system">Système d’exploitation</string>
     <string name="title_server_maintenance">Maintenance</string>
     <string name="msg_models_refreshed_success">Modèles actualisés avec succès</string>
-    <string name="error_models_refresh">Échec de l\'actualisation des modèles</string>
+    <string name="error_models_refresh">Échec de l’actualisation des modèles</string>
 
     <!-- Resource usage strings -->
     <string name="title_ram_usage">RAM</string>
@@ -208,38 +208,38 @@
     <!-- Server info labels -->
 
     <!-- Toast messages -->
-    <string name="msg_queue_cleared_success">File d\'attente vidée avec succès</string>
-    <string name="error_queue_clear">Échec du vidage de la file d\'attente</string>
+    <string name="msg_queue_cleared_success">File d’attente vidée avec succès</string>
+    <string name="error_queue_clear">Échec du vidage de la file d’attente</string>
     <string name="msg_history_cleared_success">Historique effacé avec succès</string>
-    <string name="error_history_clear">Échec de l\'effacement de l\'historique</string>
-    <string name="error_history_item_delete">Échec de la suppression de l\'élément</string>
+    <string name="error_history_clear">Échec de l’effacement de l’historique</string>
+    <string name="error_history_item_delete">Échec de la suppression de l’élément</string>
     <string name="msg_cache_cleared_success">Cache vidé avec succès</string>
     <string name="msg_defaults_restored_success">Paramètres par défaut restaurés avec succès</string>
     <string name="msg_gallery_refresh_success">Galerie actualisée</string>
-    <string name="error_gallery_refresh">Échec de l\'actualisation de la galerie</string>
+    <string name="error_gallery_refresh">Échec de l’actualisation de la galerie</string>
 
     <!-- App settings strings -->
-    <string name="label_live_preview">Afficher l\'aperçu en direct</string>
+    <string name="label_live_preview">Afficher l’aperçu en direct</string>
     <string name="desc_live_preview">Afficher les images intermédiaires pendant la génération</string>
     <string name="label_media_storage_memory_only">En mémoire uniquement</string>
-    <string name="desc_media_storage_memory_only">Rien n\'est écrit sur l\'appareil. Les résultats disparaissent à la fermeture de l\'application.</string>
+    <string name="desc_media_storage_memory_only">Rien n’est écrit sur l’appareil. Les résultats disparaissent à la fermeture de l’application.</string>
     <string name="label_media_storage_memory_persisted">En mémoire, enregistré à la sortie</string>
-    <string name="desc_media_storage_memory_persisted">Accès rapide. Quand l\'application passe en arrière-plan, les résultats sont enregistrés sur l\'appareil pour survivre à sa fermeture.</string>
-    <string name="label_media_storage_device">Sur l\'appareil</string>
+    <string name="desc_media_storage_memory_persisted">Accès rapide. Quand l’application passe en arrière-plan, les résultats sont enregistrés sur l’appareil pour survivre à sa fermeture.</string>
+    <string name="label_media_storage_device">Sur l’appareil</string>
     <string name="desc_media_storage_device">Consommation de mémoire réduite. Requis pour le mode hors ligne.</string>
     <string name="title_media_storage_memory_only_confirm">Supprimer les médias enregistrés ?</string>
-    <string name="msg_media_storage_memory_only_confirm">Les images et vidéos enregistrées sur l\'appareil seront supprimées. Les résultats actuels restent disponibles jusqu\'à la fermeture de l\'application.</string>
+    <string name="msg_media_storage_memory_only_confirm">Les images et vidéos enregistrées sur l’appareil seront supprimées. Les résultats actuels restent disponibles jusqu’à la fermeture de l’application.</string>
     <string name="label_auto_connect">Connexion automatique</string>
-    <string name="desc_auto_connect">Se connecter automatiquement au dernier serveur au lancement de l\'app</string>
+    <string name="desc_auto_connect">Se connecter automatiquement au dernier serveur au lancement de l’app</string>
     <string name="label_prompt_spell_check">Vérification orthographique &amp; autocorrection</string>
-    <string name="desc_prompt_spell_check">Activer la vérification orthographique et l\'autocorrection dans les champs de prompt. Les termes spécifiques à l\'IA peuvent être signalés comme des erreurs.</string>
+    <string name="desc_prompt_spell_check">Activer la vérification orthographique et l’autocorrection dans les champs de prompt. Les termes spécifiques à l’IA peuvent être signalés comme des erreurs.</string>
     <string name="button_reset_prompts_and_library">Réinitialiser les prompts et la bibliothèque</string>
     <string name="msg_reset_prompts_and_library_success">Prompts et bibliothèque réinitialisés</string>
     <string name="button_clear_cache">Vider le cache</string>
     <string name="button_restore_defaults">Restaurer les paramètres par défaut</string>
 
     <!-- Gallery item strings -->
-    <string name="button_delete_history_item">Supprimer de l\'historique</string>
+    <string name="button_delete_history_item">Supprimer de l’historique</string>
     <string name="content_description_gallery_video_thumbnail">Miniature de la vidéo générée</string>
 
     <!-- Text to Video fragment strings -->
@@ -278,7 +278,7 @@
     <string name="msg_disable_manual_placement">Tous les nœuds seront disposés automatiquement et leurs positions perdues.</string>
 
     <!-- Error and status messages -->
-    <string name="error_not_comfyui_server">Ce n\'est pas un serveur ComfyUI</string>
+    <string name="error_not_comfyui_server">Ce n’est pas un serveur ComfyUI</string>
     <string name="error_invalid_server_response">Réponse du serveur invalide</string>
     <string name="error_failed_load_workflow">Échec du chargement du workflow</string>
     <string name="error_connection_failed">Impossible de se connecter au serveur</string>
@@ -287,7 +287,7 @@
     <string name="error_generation_failed">Échec de la génération</string>
     <string name="msg_outputs_skipped">Le serveur a ignoré une partie du workflow : %1$s</string>
     <string name="msg_outputs_skipped_more">Le serveur a ignoré une partie du workflow : %1$s (et %2$d de plus)</string>
-    <string name="msg_connection_lost_generation_may_continue">Connexion perdue. Vérification de l\'achèvement après reconnexion.</string>
+    <string name="msg_connection_lost_generation_may_continue">Connexion perdue. Vérification de l’achèvement après reconnexion.</string>
     <string name="error_no_connection">Pas de connexion au serveur</string>
     <string name="error_workflow_not_found">Workflow introuvable</string>
     <string name="error_no_workflow_specified">Aucun workflow spécifié</string>
@@ -296,21 +296,21 @@
     <!-- Save/share messages -->
     <string name="msg_image_saved_to_gallery">Image enregistrée dans la galerie</string>
     <string name="msg_video_saved_to_gallery">Vidéo enregistrée dans la galerie</string>
-    <string name="error_save_image">Échec de l\'enregistrement de l\'image</string>
-    <string name="error_upload_source_video">La vidéo n\'a pas pu être envoyée au serveur</string>
-    <string name="error_source_video_unreadable">La vidéo n\'a pas pu être lue</string>
+    <string name="error_save_image">Échec de l’enregistrement de l’image</string>
+    <string name="error_upload_source_video">La vidéo n’a pas pu être envoyée au serveur</string>
+    <string name="error_source_video_unreadable">La vidéo n’a pas pu être lue</string>
     <string name="error_source_video_too_large">La vidéo dépasse 100 Mo</string>
-    <string name="error_save_video">Échec de l\'enregistrement de la vidéo</string>
-    <string name="error_share_image">Échec du partage de l\'image</string>
+    <string name="error_save_video">Échec de l’enregistrement de la vidéo</string>
+    <string name="error_share_image">Échec du partage de l’image</string>
     <string name="error_failed_load_image">Impossible de charger l’image</string>
     <string name="error_share_video">Échec du partage de la vidéo</string>
 
     <!-- Share chooser titles -->
-    <string name="share_image">Partager l\'image</string>
+    <string name="share_image">Partager l’image</string>
     <string name="share_video">Partager la vidéo</string>
 
     <!-- Image-to-image messages -->
-    <string name="hint_paint_mask">Veuillez peindre une zone de masque pour l\'inpainting</string>
+    <string name="hint_paint_mask">Veuillez peindre une zone de masque pour l’inpainting</string>
 
     <!-- Image/Video parameters section -->
 
@@ -348,16 +348,16 @@
     <string name="button_cancel_selection">Annuler la sélection</string>
     <string name="label_item_selected">Sélectionné</string>
     <string name="msg_items_saved_to_gallery">Éléments enregistrés dans la galerie</string>
-    <string name="error_some_items_failed_to_save">Certains éléments n\'ont pas pu être enregistrés</string>
+    <string name="error_some_items_failed_to_save">Certains éléments n’ont pas pu être enregistrés</string>
     <string name="error_share_items">Échec du partage des éléments</string>
-    <string name="error_some_items_failed_to_delete">Certains éléments n\'ont pas pu être supprimés</string>
+    <string name="error_some_items_failed_to_delete">Certains éléments n’ont pas pu être supprimés</string>
 
     <!-- Mask editor strings -->
     <string name="button_invert_mask">Inverser le masque</string>
     <string name="option_paint_mode">Peindre</string>
     <string name="option_eraser_mode">Gomme</string>
     <string name="label_brush_size">Taille du pinceau</string>
-    <string name="button_more_options">Plus d\'options</string>
+    <string name="button_more_options">Plus d’options</string>
 
     <!-- Top app bar menu strings -->
     <string name="menu_generation">Génération</string>
@@ -432,8 +432,8 @@
     <string name="label_randomize_seed">Aléatoire</string>
     <string name="label_denoise">Débruitage</string>
     <string name="label_batch_size">Taille du lot</string>
-    <string name="label_upscale_method">Méthode d\'upscale</string>
-    <string name="label_scale_by">Facteur d\'échelle</string>
+    <string name="label_upscale_method">Méthode d’upscale</string>
+    <string name="label_scale_by">Facteur d’échelle</string>
     <string name="label_stop_at_clip_layer">Couche CLIP</string>
 
     <!-- Validation error messages -->
@@ -470,7 +470,7 @@
     <string name="node_editor_no_editable_inputs">Aucune entrée modifiable</string>
     <string name="node_editor_range_min">Min : %1$s</string>
     <string name="node_editor_range_max">Max : %1$s</string>
-    <string name="node_editor_image_load_error">Échec du chargement de l\'image</string>
+    <string name="node_editor_image_load_error">Échec du chargement de l’image</string>
     <string name="button_rename">Renommer</string>
     <string name="hint_node_name_empty">Vide : %1$s</string>
     <string name="button_turn_off">Désactiver</string>
@@ -538,7 +538,7 @@
     <string name="error_cannot_edit_builtin">Les workflows intégrés ne peuvent pas être modifiés</string>
     <string name="error_workflow_invalid_json">Format JSON invalide</string>
     <string name="msg_workflow_import_success">Workflow importé</string>
-    <string name="error_workflow_import">Échec de l\'importation du workflow</string>
+    <string name="error_workflow_import">Échec de l’importation du workflow</string>
     <string name="msg_workflow_delete_success">Workflow supprimé</string>
     <string name="error_workflow_delete">Échec de la suppression du workflow</string>
     <string name="msg_workflow_update_success">Workflow mis à jour</string>
@@ -548,7 +548,7 @@
     <string name="title_duplicate_workflow">Dupliquer le workflow</string>
     <string name="msg_workflow_export_success">Workflow exporté</string>
     <string name="error_workflow_duplicate">Impossible de dupliquer le workflow</string>
-    <string name="error_workflow_export">Échec de l\'exportation du workflow</string>
+    <string name="error_workflow_export">Échec de l’exportation du workflow</string>
     <string name="error_export_needs_definitions">Connectez-vous d’abord au serveur – le format ComfyUI lui emprunte l’ordre des valeurs des nœuds</string>
     <plurals name="msg_litegraph_conversion_notes">
         <item quantity="one">Conversion terminée (%d remarque)</item>
@@ -600,17 +600,17 @@
     <string name="content_description_pause_video">Mettre la vidéo en pause</string>
     <string name="content_description_video_position">%1$s sur %2$s</string>
     <string name="content_description_show_result">Afficher le résultat</string>
-    <string name="content_description_show_source">Afficher l\'image source</string>
+    <string name="content_description_show_source">Afficher l’image source</string>
     <string name="label_pip_result">Résultat</string>
     <string name="label_pip_source">Source</string>
     <string name="msg_results_appear_here">Vos résultats apparaîtront ici</string>
-    <string name="button_pick_source_image">Choisir l\'image source</string>
+    <string name="button_pick_source_image">Choisir l’image source</string>
     <!-- Source sheet (spec §21): From device, then the server's input files -->
     <string name="source_sheet_title_image">Image source</string>
     <string name="source_sheet_title_video">Vidéo source</string>
     <plurals name="source_count_images">
         <item quantity="one">%d image</item>
-        <item quantity="many">%d d\'images</item>
+        <item quantity="many">%d d’images</item>
         <item quantity="other">%d images</item>
     </plurals>
     <plurals name="source_count_videos">
@@ -619,16 +619,16 @@
         <item quantity="other">%d vidéos</item>
     </plurals>
     <string name="source_offline">hors ligne</string>
-    <string name="source_from_device">Depuis l\'appareil</string>
-    <string name="source_empty_images">Aucune image sur le serveur pour l\'instant</string>
-    <string name="source_empty_videos">Aucune vidéo sur le serveur pour l\'instant</string>
+    <string name="source_from_device">Depuis l’appareil</string>
+    <string name="source_empty_images">Aucune image sur le serveur pour l’instant</string>
+    <string name="source_empty_videos">Aucune vidéo sur le serveur pour l’instant</string>
     <string name="source_offline_title">Les fichiers du serveur ne sont pas disponibles hors ligne</string>
-    <string name="source_offline_body">Un fichier de l\'appareil peut toujours être choisi ; il est envoyé lors de la génération.</string>
+    <string name="source_offline_body">Un fichier de l’appareil peut toujours être choisi ; il est envoyé lors de la génération.</string>
     <string name="source_load_failed">Impossible de charger les fichiers du serveur</string>
     <string name="button_pick_source_video">Choisir la vidéo source</string>
-    <string name="content_description_replace_source">Remplacer l\'image source</string>
+    <string name="content_description_replace_source">Remplacer l’image source</string>
     <string name="content_description_replace_source_video">Remplacer la vidéo source</string>
-    <string name="content_description_remove_source">Retirer l\'image source</string>
+    <string name="content_description_remove_source">Retirer l’image source</string>
     <string name="content_description_remove_source_video">Retirer la vidéo source</string>
     <string name="content_description_show_mask">Afficher le masque</string>
     <string name="content_description_hide_mask">Cacher le masque</string>
@@ -636,7 +636,7 @@
     <string name="label_reference_count">Réf. %1$d/%2$d</string>
     <string name="button_replace">Remplacer</string>
     <string name="button_remove">Retirer</string>
-    <string name="content_description_add_reference">Ajouter l\'image de référence %1$d</string>
+    <string name="content_description_add_reference">Ajouter l’image de référence %1$d</string>
     <string name="content_description_result_actions_numbered">Actions pour le résultat %1$d</string>
     <plurals name="label_duration_seconds">
         <item quantity="one">%d seconde</item>
@@ -797,7 +797,7 @@
 
     <!-- Backup and restore strings -->
     <string name="title_backup_restore">Sauvegarde et restauration</string>
-    <string name="desc_backup_restore">Exporter ou importer la configuration de l\'application</string>
+    <string name="desc_backup_restore">Exporter ou importer la configuration de l’application</string>
     <string name="button_backup_create">Créer une sauvegarde</string>
     <string name="button_backup_restore">Restaurer depuis une sauvegarde</string>
     <string name="msg_backup_created_success">Sauvegarde créée avec succès</string>
@@ -836,7 +836,7 @@
     <string name="button_copy">Copier</string>
     <string name="debug_log_follow">Suivre</string>
     <string name="msg_debug_log_saved">Journal enregistré avec succès</string>
-    <string name="error_debug_log_save">Échec de l\'enregistrement du journal</string>
+    <string name="error_debug_log_save">Échec de l’enregistrement du journal</string>
 
     <!-- Missing translations -->
     <string name="button_discard">Abandonner</string>
@@ -888,7 +888,7 @@
     <string name="workflow_editor_delete_node">Supprimer la sélection</string>
     <string name="workflow_editor_duplicate_node">Dupliquer la sélection</string>
     <string name="workflow_editor_add_node">Ajouter un nœud</string>
-    <string name="workflow_editor_more">Plus d\'actions</string>
+    <string name="workflow_editor_more">Plus d’actions</string>
     <string name="workflow_editor_cleanup">Nettoyer</string>
     <string name="workflow_editor_group">Grouper</string>
     <string name="workflow_editor_ungroup">Dégrouper</string>
@@ -909,28 +909,28 @@
     <string name="field_negative_prompt">Prompt négatif</string>
     <string name="field_cfg_scale">Échelle CFG</string>
     <string name="field_unet_model">Modèle UNET</string>
-    <string name="field_input_image">Image d\'entrée</string>
-    <string name="field_input_video">Vidéo d\'entrée</string>
-    <string name="field_frame_rate">Fréquence d\'images</string>
+    <string name="field_input_image">Image d’entrée</string>
+    <string name="field_input_video">Vidéo d’entrée</string>
+    <string name="field_frame_rate">Fréquence d’images</string>
 
     <!-- Field descriptions for workflow editor -->
     <string name="field_desc_positive_prompt">Le prompt texte pour la génération</string>
-    <string name="field_desc_negative_prompt">Texte décrivant ce qu\'il faut éviter</string>
+    <string name="field_desc_negative_prompt">Texte décrivant ce qu’il faut éviter</string>
     <string name="field_desc_checkpoint">Le modèle checkpoint à utiliser</string>
     <string name="field_desc_unet">Le modèle de diffusion</string>
     <string name="label_audio_vae">VAE audio</string>
     <string name="field_desc_audio_vae">Le VAE qui décode le son</string>
-    <string name="field_desc_vae">L\'encodeur/décodeur VAE</string>
-    <string name="field_desc_clip">L\'encodeur de texte CLIP</string>
+    <string name="field_desc_vae">L’encodeur/décodeur VAE</string>
+    <string name="field_desc_clip">L’encodeur de texte CLIP</string>
     <string name="field_desc_clip1">Premier encodeur de texte CLIP</string>
     <string name="field_desc_clip2">Deuxième encodeur de texte CLIP</string>
     <string name="field_desc_clip3">Troisième encodeur de texte CLIP</string>
     <string name="field_desc_clip4">Quatrième encodeur de texte CLIP</string>
-    <string name="field_desc_width">Largeur de l\'image de sortie</string>
-    <string name="field_desc_height">Hauteur de l\'image de sortie</string>
-    <string name="field_desc_steps">Nombre d\'étapes d\'échantillonnage</string>
+    <string name="field_desc_width">Largeur de l’image de sortie</string>
+    <string name="field_desc_height">Hauteur de l’image de sortie</string>
+    <string name="field_desc_steps">Nombre d’étapes d’échantillonnage</string>
     <string name="field_desc_cfg">Échelle de guidage sans classificateur</string>
-    <string name="field_desc_sampler">Algorithme d\'échantillonnage</string>
+    <string name="field_desc_sampler">Algorithme d’échantillonnage</string>
     <string name="field_desc_scheduler">Méthode de planification du bruit</string>
     <string name="field_desc_megapixels">Taille cible en mégapixels</string>
     <string name="field_desc_lora">Modèle adaptateur LoRA</string>
@@ -940,16 +940,16 @@
     <string name="field_desc_video">Vidéo source pour la génération</string>
     <string name="field_desc_seed">Seed aléatoire pour la génération</string>
     <string name="field_desc_denoise">Force de débruitage (0,0–1,0)</string>
-    <string name="field_desc_batch_size">Nombre d\'images par lot</string>
-    <string name="field_desc_upscale_method">Méthode d\'interpolation pour l\'upscale</string>
-    <string name="field_desc_scale_by">Facteur d\'échelle pour l\'upscale</string>
-    <string name="field_desc_stop_at_clip_layer">Couche CLIP où s\'arrêter (négative)</string>
+    <string name="field_desc_batch_size">Nombre d’images par lot</string>
+    <string name="field_desc_upscale_method">Méthode d’interpolation pour l’upscale</string>
+    <string name="field_desc_scale_by">Facteur d’échelle pour l’upscale</string>
+    <string name="field_desc_stop_at_clip_layer">Couche CLIP où s’arrêter (négative)</string>
     <string name="field_text_encoder">Encodeur de texte</string>
-    <string name="field_desc_text_encoder">Modèle d\'encodeur de texte pour le traitement des prompts</string>
-    <string name="field_latent_upscale_model">Modèle d\'upscale latent</string>
-    <string name="field_desc_latent_upscale_model">Modèle pour l\'upscale dans l\'espace latent</string>
+    <string name="field_desc_text_encoder">Modèle d’encodeur de texte pour le traitement des prompts</string>
+    <string name="field_latent_upscale_model">Modèle d’upscale latent</string>
+    <string name="field_desc_latent_upscale_model">Modèle pour l’upscale dans l’espace latent</string>
     <string name="field_desc_fallback">Champ requis : %1$s</string>
-    <string name="content_description_show_help">Afficher l\'aide</string>
+    <string name="content_description_show_help">Afficher l’aide</string>
 
     <!-- Prompt Presets -->
     <string name="button_prompt_presets">Modèles de prompt</string>

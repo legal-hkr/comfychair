@@ -11,14 +11,14 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The graph's only colours that aren't theme roles (spec §12.2): ComfyUI's colours, with ComfyUI's hue and a tone set
- * per theme, so nodes and wires stay recognisable but sit calmly on the canvas in both themes. Computed in CIELAB LCh:
+ * The graph's only colors that aren't theme roles (spec §12.2): ComfyUI's colors, with ComfyUI's hue and a tone set
+ * per theme, so nodes and wires stay recognizable but sit calmly on the canvas in both themes. Computed in CIELAB LCh:
  * L* is the same tone HCT uses, so the tones (and with them the contrast) are the spec's; hue and chroma differ from
  * HCT slightly.
  */
 object GraphColors {
 
-    /** ComfyUI's node colours (LGraphCanvas.node_colors, the body colour) by category; OTHER has none. */
+    /** ComfyUI's node colors (LGraphCanvas.node_colors, the body color) by category; OTHER has none. */
     private val categorySources = mapOf(
         NodeCategory.LOADER to 0xFF333355.toInt(),    // blue
         NodeCategory.ENCODER to 0xFF593930.toInt(),   // brown
@@ -31,7 +31,7 @@ object GraphColors {
     private const val POSITIVE_SOURCE = 0xFF335533.toInt()  // green
     private const val NEGATIVE_SOURCE = 0xFF553333.toInt()  // red
 
-    /** ComfyUI's link colours by slot type (its dark palette, the most saturated). */
+    /** ComfyUI's link colors by slot type (its dark palette, the most saturated). */
     private val slotSources = mapOf(
         "MODEL" to 0xFFB39DDB.toInt(),
         "CLIP" to 0xFFFFD500.toInt(),
@@ -56,12 +56,12 @@ object GraphColors {
         "BOOLEAN" to 0xFFA1A100.toInt()
     )
 
-    /** Below this chroma a source counts as grey: no tint (the caller uses a neutral role). */
+    /** Below this chroma a source counts as gray: no tint (the caller uses a neutral role). */
     private const val GREY_CHROMA = 8.0
 
     private val palettes = ConcurrentHashMap<Boolean, Palette>()
 
-    /** The colours for a theme, computed once per theme and cached. */
+    /** The colors for a theme, computed once per theme and cached. */
     fun palette(dark: Boolean): Palette = palettes.getOrPut(dark) { Palette(dark) }
 
     class Palette internal constructor(private val dark: Boolean) {
@@ -86,7 +86,7 @@ object GraphColors {
 
         /**
          * Sockets, wires and port labels of a slot type; an unknown type gets a stable hue from its name. Null for a
-         * grey source or no type (use `onSurfaceVariant`).
+         * gray source or no type (use `onSurfaceVariant`).
          */
         fun slot(type: String?): Color? {
             if (type.isNullOrEmpty()) return null
@@ -133,7 +133,7 @@ object GraphColors {
 
     private fun fInverse(t: Double): Double = if (t * t * t > 216.0 / 24389) t * t * t else (116 * t - 16) / (24389.0 / 27)
 
-    /** L*, chroma and hue (degrees) of an ARGB colour. */
+    /** L*, chroma and hue (degrees) of an ARGB color. */
     internal fun toLch(argb: Int): Triple<Double, Double, Double> {
         val r = linear((argb shr 16) and 0xFF)
         val g = linear((argb shr 8) and 0xFF)
@@ -148,7 +148,7 @@ object GraphColors {
         return Triple(l, hypot(a, bb), hue)
     }
 
-    /** sRGB channels of an LCh colour, or null when it's outside sRGB. */
+    /** sRGB channels of an LCh color, or null when it's outside sRGB. */
     private fun toRgb(l: Double, c: Double, h: Double): DoubleArray? {
         val a = c * cos(Math.toRadians(h))
         val b = c * sin(Math.toRadians(h))
@@ -165,7 +165,7 @@ object GraphColors {
         return DoubleArray(3) { gamma(rgb[it].coerceIn(0.0, 1.0)) }
     }
 
-    /** The colour of a tone and hue with the highest chroma up to [chroma] that sRGB can show (tone kept exact). */
+    /** The color of a tone and hue with the highest chroma up to [chroma] that sRGB can show (tone kept exact). */
     internal fun fromLch(tone: Double, chroma: Double, hue: Double): Color {
         var rgb = toRgb(tone, chroma, hue)
         if (rgb == null) {

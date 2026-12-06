@@ -170,8 +170,8 @@ class WorkflowEditorActivity : ComponentActivity() {
                                 })
                                 finish()
                             }
-                            is WorkflowEditorEvent.MappingCancelled -> {
-                                DebugLogger.i(TAG, "Mapping cancelled")
+                            is WorkflowEditorEvent.MappingCanceled -> {
+                                DebugLogger.i(TAG, "Mapping canceled")
                                 setResult(Activity.RESULT_CANCELED)
                                 finish()
                             }
@@ -189,8 +189,8 @@ class WorkflowEditorActivity : ComponentActivity() {
                                 })
                                 finish()
                             }
-                            is WorkflowEditorEvent.CreateCancelled -> {
-                                DebugLogger.i(TAG, "Create cancelled")
+                            is WorkflowEditorEvent.CreateCanceled -> {
+                                DebugLogger.i(TAG, "Create canceled")
                                 setResult(Activity.RESULT_CANCELED)
                                 finish()
                             }

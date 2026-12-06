@@ -1,22 +1,5 @@
 package sh.hnet.comfychair.ui.components
 
-import sh.hnet.comfychair.ui.components.settings.groupShapes
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.SegmentedListItem
-import androidx.compose.ui.platform.LocalResources
-import sh.hnet.comfychair.ui.components.shared.highlighted
-import sh.hnet.comfychair.ui.components.shared.SearchFilterChips
-import sh.hnet.comfychair.ui.components.shared.SearchFilter
-import sh.hnet.comfychair.ui.components.shared.SearchField
-import sh.hnet.comfychair.ui.components.shared.SearchEmptyState
-import sh.hnet.comfychair.ui.components.shared.SearchCountLine
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material.icons.rounded.FilterAltOff
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -44,9 +28,11 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FilterAltOff
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -57,18 +43,25 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,10 +70,17 @@ import androidx.compose.ui.window.DialogProperties
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.model.PromptPreset
 import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
+import sh.hnet.comfychair.ui.components.settings.groupShapes
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
+import sh.hnet.comfychair.ui.components.shared.SearchCountLine
+import sh.hnet.comfychair.ui.components.shared.SearchEmptyState
+import sh.hnet.comfychair.ui.components.shared.SearchField
+import sh.hnet.comfychair.ui.components.shared.SearchFilter
+import sh.hnet.comfychair.ui.components.shared.SearchFilterChips
+import sh.hnet.comfychair.ui.components.shared.highlighted
 
 /**
- * The prompt library, full screen: search, a Favourites chip and tag chips, then the prompts as segmented rows. Tapping
+ * The prompt library, full screen: search, a Favorites chip and tag chips, then the prompts as segmented rows. Tapping
  * a prompt uses it and closes; holding it opens Edit, Duplicate and Delete (confirmed). Empty, it offers to save the
  * screen's current prompt.
  *
@@ -115,11 +115,11 @@ fun PromptLibraryDialog(
     val search = rememberTextFieldState(searchQuery)
     val currentOnQuery by rememberUpdatedState(onSearchQueryChange)
     LaunchedEffect(search) { snapshotFlow { search.text.toString() }.collect { currentOnQuery(it) } }
-    // Favourites first, then the tags, most used first
+    // Favorites first, then the tags, most used first
     val resources = LocalResources.current
-    val favouritesLabel = stringResource(R.string.prompt_library_filter_favorites)
+    val favoritesLabel = stringResource(R.string.prompt_library_filter_favorites)
     val filters = buildList {
-        add(SearchFilter("favourites", favouritesLabel, filterFavoritesOnly, onToggleFavoritesFilter) {
+        add(SearchFilter("favorites", favoritesLabel, filterFavoritesOnly, onToggleFavoritesFilter) {
             Icon(Icons.Rounded.StarOutline, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
         })
         availableTags.sortedWith(compareByDescending<String> { tagCounts[it] ?: 0 }.thenBy { it.lowercase() }).forEach { tag ->
@@ -247,7 +247,7 @@ private fun LibraryEmptyState(filtering: Boolean, onSaveCurrent: (() -> Unit)?, 
 }
 
 /**
- * A prompt: its name and one line of it, and a star for favourites. Tap uses it; holding it opens its menu.
+ * A prompt: its name and one line of it, and a star for favorites. Tap uses it; holding it opens its menu.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 package sh.hnet.comfychair.ui.screens
 
@@ -13,6 +13,8 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,13 +33,13 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import sh.hnet.comfychair.BuildConfig
 import sh.hnet.comfychair.R
-import sh.hnet.comfychair.util.AppErrors
 import sh.hnet.comfychair.ui.components.WhatsNew
 import sh.hnet.comfychair.ui.components.settings.SettingsGroup
 import sh.hnet.comfychair.ui.components.settings.SettingsLinkRow
 import sh.hnet.comfychair.ui.components.settings.SettingsNavigationRow
 import sh.hnet.comfychair.ui.components.settings.SettingsNote
 import sh.hnet.comfychair.ui.components.settings.SettingsPage
+import sh.hnet.comfychair.util.AppErrors
 
 /**
  * Settings › About, as in the family's other apps: the app's mark, name and version, then What's new (badge New until

@@ -1,5 +1,6 @@
 package sh.hnet.comfychair.queue
 
+import java.util.Collections
 import org.json.JSONObject
 import sh.hnet.comfychair.connection.ConnectionManager
 import sh.hnet.comfychair.util.FieldMappingAnalyzer
@@ -16,7 +17,7 @@ internal object JobPrompts {
     private const val MAX_KEPT = 200
 
     // Job id -> prompt ("" for none found)
-    private val cache = java.util.Collections.synchronizedMap(object : LinkedHashMap<String, String>(64, 0.75f, true) {
+    private val cache = Collections.synchronizedMap(object : LinkedHashMap<String, String>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > MAX_KEPT
     })
 

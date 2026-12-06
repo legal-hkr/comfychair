@@ -1,8 +1,8 @@
 package sh.hnet.comfychair.workflow
 
-import sh.hnet.comfychair.model.CustomFields
 import org.json.JSONArray
 import org.json.JSONObject
+import sh.hnet.comfychair.model.CustomFields
 import sh.hnet.comfychair.util.DebugLogger
 import sh.hnet.comfychair.util.Obfuscator
 
@@ -118,8 +118,8 @@ class WorkflowParser(private val logDetails: Boolean = true) {
             // Parse manual position from _meta.position array [x, y]
             val positionArray = meta?.optJSONArray("position")
             val hasManualPosition = positionArray != null && positionArray.length() >= 2
-            val manualX = if (hasManualPosition) positionArray!!.optDouble(0, 0.0).toFloat() else 0f
-            val manualY = if (hasManualPosition) positionArray!!.optDouble(1, 0.0).toFloat() else 0f
+            val manualX = if (hasManualPosition) positionArray.optDouble(0, 0.0).toFloat() else 0f
+            val manualY = if (hasManualPosition) positionArray.optDouble(1, 0.0).toFloat() else 0f
             if (hasManualPosition) {
                 logD("Parsed node $nodeId with manual position: ($manualX, $manualY)")
             }
@@ -290,8 +290,8 @@ class WorkflowParser(private val logDetails: Boolean = true) {
             // Parse manual position from position array [x, y]
             val positionArray = noteJson.optJSONArray("position")
             val hasManualPosition = positionArray != null && positionArray.length() >= 2
-            val manualX = if (hasManualPosition) positionArray!!.optDouble(0, 0.0).toFloat() else 0f
-            val manualY = if (hasManualPosition) positionArray!!.optDouble(1, 0.0).toFloat() else 0f
+            val manualX = if (hasManualPosition) positionArray.optDouble(0, 0.0).toFloat() else 0f
+            val manualY = if (hasManualPosition) positionArray.optDouble(1, 0.0).toFloat() else 0f
 
             result.add(
                 WorkflowNote(

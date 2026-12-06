@@ -12,31 +12,31 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.HideImage
-import androidx.compose.material.icons.rounded.VideocamOff
-import androidx.compose.material.icons.rounded.VideoCall
 import androidx.compose.material.icons.rounded.LayersClear
+import androidx.compose.material.icons.rounded.VideoCall
+import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,7 +84,7 @@ class MaskTools(
 )
 
 /**
- * Tools for the source shown full size: a floating toolbar centred near the bottom of the preview. Replace and remove
+ * Tools for the source shown full size: a floating toolbar centered near the bottom of the preview. Replace and remove
  * the source; in Inpainting also clear the mask and show or hide it, with Edit mask as the toolbar's FAB (the step that
  * can't be skipped).
  */
@@ -132,7 +132,7 @@ fun BoxScope.SourceToolbar(
             colors = colors,
             floatingActionButton = {
                 val editMask = stringResource(R.string.button_edit_mask)
-                // Same colours as the result action FAB (primary container), so it reads as the main action
+                // Same colors as the result action FAB (primary container), so it reads as the main action
                 FloatingToolbarDefaults.VibrantFloatingActionButton(
                     onClick = maskTools.onEditMask,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -248,7 +248,7 @@ fun BoxScope.ReferenceSlots(slots: List<ReferenceSlot>) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         slots.forEachIndexed { index, slot -> ReferenceSlotItem(slot, index + 1) }
-        // Centred under the slots, even when wider than they are (then reaching out equally on both sides)
+        // Centered under the slots, even when wider than they are (then reaching out equally on both sides)
         Box(Modifier.width(ReferenceSlotSize), contentAlignment = Alignment.Center) {
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -278,7 +278,7 @@ private fun ReferenceSlotItem(slot: ReferenceSlot, number: Int) {
         Box(
             Modifier
                 .size(ReferenceSlotSize)
-                // Set apart from the image under it; empty, filled with the same colour (that of the source toolbar)
+                // Set apart from the image under it; empty, filled with the same color (that of the source toolbar)
                 .thumbnailFrame(ReferenceSlotCorner, MaterialTheme.colorScheme.surfaceContainer)
                 .clip(ReferenceSlotShape)
                 .background(MaterialTheme.colorScheme.surfaceContainer)

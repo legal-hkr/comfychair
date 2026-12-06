@@ -1,8 +1,8 @@
 package sh.hnet.comfychair.workflow
 
-import sh.hnet.comfychair.model.CustomFields
 import org.json.JSONArray
 import org.json.JSONObject
+import sh.hnet.comfychair.model.CustomFields
 import sh.hnet.comfychair.util.DebugLogger
 import sh.hnet.comfychair.util.Obfuscator
 

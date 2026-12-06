@@ -23,8 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconToggleButton
@@ -33,8 +31,10 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -277,7 +277,7 @@ fun BoxScope.ScreenJobStatus(ownerId: String, generationViewModel: GenerationVie
  * The screen's preview area: takes the space left by the controls, inset 12 dp from the sides with 28 dp corners,
 .
  *
- * The corners are painted over in the screen's background colour instead of clipping: overlays such as the result
+ * The corners are painted over in the screen's background color instead of clipping: overlays such as the result
  * action menu may grow past the area's top edge, and a video surface ignores clipping anyway.
  */
 @Composable

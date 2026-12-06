@@ -1,5 +1,6 @@
 package sh.hnet.comfychair.ui.components
 
+import android.view.ViewConfiguration
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -20,9 +21,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalContext
+import kotlin.math.abs
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 
 /** M3 standard easing: no spring, so nothing overshoots. */
 internal val StandardEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -136,7 +137,7 @@ fun Modifier.viewerSwipeToDismiss(
     val currentOnClose by rememberUpdatedState(onClose)
     val currentOnSettle by rememberUpdatedState(onSettle)
     val minFlingVelocity = remember(context) {
-        android.view.ViewConfiguration.get(context).scaledMinimumFlingVelocity.toFloat()
+        ViewConfiguration.get(context).scaledMinimumFlingVelocity.toFloat()
     }
 
     return pointerInput(state) {

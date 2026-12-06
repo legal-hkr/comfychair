@@ -1,9 +1,10 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package sh.hnet.comfychair.ui.components
 
-import sh.hnet.comfychair.workflow.optionValue
+import android.content.Context
 import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,9 +43,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -91,6 +92,7 @@ import sh.hnet.comfychair.workflow.appManagedInputs
 import sh.hnet.comfychair.workflow.changedInputNames
 import sh.hnet.comfychair.workflow.editableInputNames
 import sh.hnet.comfychair.workflow.nodeValuesEqual
+import sh.hnet.comfychair.workflow.optionValue
 import sh.hnet.comfychair.workflow.workflowValueOf
 
 /**
@@ -296,7 +298,7 @@ private fun LinkedInputs(inputs: List<Pair<String, String>>, fieldNames: Map<Str
 }
 
 /** The app's field behind a placeholder ("{{seed}}") or an uploaded image marker. */
-private fun appFieldLabel(context: android.content.Context, value: String, fieldNames: Map<String, String> = emptyMap()): String = when {
+private fun appFieldLabel(context: Context, value: String, fieldNames: Map<String, String> = emptyMap()): String = when {
     value.startsWith("uploaded_image") -> context.getString(R.string.label_pip_source)
     value.startsWith("reference_image_1") -> context.getString(R.string.content_description_reference_image_1)
     value.startsWith("reference_image_2") -> context.getString(R.string.content_description_reference_image_2)
@@ -312,7 +314,7 @@ private fun InputEditor(
     input: EditableInput,
     onValueChange: (Any) -> Unit,
     onReset: () -> Unit,
-    context: android.content.Context
+    context: Context
 ) {
     val definition = input.definition
     val type = definition?.type ?: guessType(input.currentValue)
@@ -556,7 +558,7 @@ private fun IntEditor(
     step: Long?,
     tooltip: String?,
     onValueChange: (Number) -> Unit,
-    context: android.content.Context
+    context: Context
 ) {
     var textValue by rememberTypedNumber(value)
     val error = ValidationUtils.validateWholeNumber(textValue, context, min, max)
@@ -600,7 +602,7 @@ private fun FloatEditor(
     step: Double?,
     tooltip: String?,
     onValueChange: (Float) -> Unit,
-    context: android.content.Context
+    context: Context
 ) {
     var textValue by rememberTypedNumber(value)
     val error = ValidationUtils.validateFloat(textValue, context, min?.toFloat(), max?.toFloat())
@@ -642,7 +644,7 @@ private fun StringEditor(
     multiline: Boolean,
     tooltip: String?,
     onValueChange: (String) -> Unit,
-    context: android.content.Context
+    context: Context
 ) {
     var textValue by remember(value) { mutableStateOf(value) }
     var tooltipExpanded by remember { mutableStateOf(false) }
@@ -829,7 +831,7 @@ private fun ImagePreview(
                 LoadingIndicator(modifier = Modifier.size(40.dp))
             }
             is ImageLoadState.Success -> {
-                androidx.compose.foundation.Image(
+                Image(
                     bitmap = state.bitmap.asImageBitmap(),
                     contentDescription = contentDescription,
                     contentScale = ContentScale.Crop,

@@ -1,11 +1,11 @@
 package sh.hnet.comfychair.util
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
 
 /** The file's own size read from its header, shown in the details next to the size generated at. */
 class MediaSizeTest {

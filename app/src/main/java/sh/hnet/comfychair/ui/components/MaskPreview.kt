@@ -1,6 +1,11 @@
 package sh.hnet.comfychair.ui.components
 
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -78,29 +83,29 @@ fun MaskPreview(
 
         // Draw mask paths using native canvas for proper transformation
         if (sourceImage != null && imgRect.width > 0 && imgRect.height > 0) {
-            val maskPaint = android.graphics.Paint().apply {
+            val maskPaint = Paint().apply {
                 // Full red: the transparency is the layer's, as in the mask editor, so overlapping strokes don't add up
-                color = android.graphics.Color.argb(255, 255, 0, 0)
-                style = android.graphics.Paint.Style.STROKE
-                strokeJoin = android.graphics.Paint.Join.ROUND
-                strokeCap = android.graphics.Paint.Cap.ROUND
+                color = Color.argb(255, 255, 0, 0)
+                style = Paint.Style.STROKE
+                strokeJoin = Paint.Join.ROUND
+                strokeCap = Paint.Cap.ROUND
                 isAntiAlias = true
             }
 
             // Paint for erasing (cuts through the layer)
-            val clearPaint = android.graphics.Paint().apply {
-                color = android.graphics.Color.TRANSPARENT
-                style = android.graphics.Paint.Style.STROKE
-                strokeJoin = android.graphics.Paint.Join.ROUND
-                strokeCap = android.graphics.Paint.Cap.ROUND
+            val clearPaint = Paint().apply {
+                color = Color.TRANSPARENT
+                style = Paint.Style.STROKE
+                strokeJoin = Paint.Join.ROUND
+                strokeCap = Paint.Cap.ROUND
                 isAntiAlias = true
-                xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
+                xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
             }
 
             // Save layer for the mask overlay - this allows CLEAR mode to work; the whole mask composited back at
             // one transparency
-            val layerBounds = android.graphics.RectF(0f, 0f, size.width, size.height)
-            val layerPaint = android.graphics.Paint().apply { alpha = 180 }
+            val layerBounds = RectF(0f, 0f, size.width, size.height)
+            val layerPaint = Paint().apply { alpha = 180 }
             drawContext.canvas.nativeCanvas.saveLayer(layerBounds, layerPaint)
 
             // Clip to canvas bounds

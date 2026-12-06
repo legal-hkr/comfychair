@@ -1,8 +1,8 @@
 package sh.hnet.comfychair.viewmodel.base
 
-import sh.hnet.comfychair.model.CustomField
 import androidx.compose.runtime.Immutable
 import sh.hnet.comfychair.connection.ModelCache
+import sh.hnet.comfychair.model.CustomField
 import sh.hnet.comfychair.model.LoraSelection
 import sh.hnet.comfychair.model.WorkflowCapabilities
 import sh.hnet.comfychair.model.WorkflowDefaults

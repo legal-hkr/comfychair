@@ -1,6 +1,5 @@
 package sh.hnet.comfychair.ui.components
 
-import sh.hnet.comfychair.ui.navigation.sources
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Movie
@@ -36,6 +35,7 @@ import sh.hnet.comfychair.ui.navigation.isSettingsRoute
 import sh.hnet.comfychair.ui.navigation.mainRouteOf
 import sh.hnet.comfychair.ui.navigation.navigateToScreen
 import sh.hnet.comfychair.ui.navigation.outputTab
+import sh.hnet.comfychair.ui.navigation.sources
 
 /**
  * Main navigation: Image, Video, Gallery and Settings, each with icon and label. Image and Video open the screen of

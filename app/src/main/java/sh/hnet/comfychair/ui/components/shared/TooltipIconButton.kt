@@ -27,7 +27,7 @@ fun TooltipIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    // A role colour for the icon (e.g. error for Delete); the disabled colour still applies when disabled
+    // A role color for the icon (e.g. error for Delete); the disabled color still applies when disabled
     tint: Color = Color.Unspecified
 ) {
     TooltipBox(

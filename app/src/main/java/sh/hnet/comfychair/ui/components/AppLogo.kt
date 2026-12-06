@@ -8,8 +8,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import sh.hnet.comfychair.R
 import kotlin.math.roundToInt
+import sh.hnet.comfychair.R
 
 /**
  * The app's logo above its title (login screen, welcome wizard). Decorative.

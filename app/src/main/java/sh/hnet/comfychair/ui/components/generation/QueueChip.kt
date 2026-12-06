@@ -25,6 +25,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -104,7 +105,7 @@ fun QueueChip(state: QueueChipState, modifier: Modifier = Modifier, onClick: (()
 }
 
 @Composable
-private fun CountGroup(icon: androidx.compose.ui.graphics.vector.ImageVector, count: Int) {
+private fun CountGroup(icon: ImageVector, count: Int) {
     Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
     Text(
         text = count.toString(),

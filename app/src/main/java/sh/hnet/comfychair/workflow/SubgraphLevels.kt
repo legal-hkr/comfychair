@@ -207,7 +207,7 @@ object SubgraphLevels {
         definitions.optJSONObject(definitionId)?.optString("name")?.takeIf { it.isNotEmpty() } ?: definitionId
 
     /**
-     * How the values an instance shows from inside are labelled (decided by the owner over spec §19.1): a primitive
+     * How the values an instance shows from inside are labeled (decided by the owner over spec §19.1): a primitive
      * node's value by that node's title, any other by the input's name; labels that repeat get the node's
      * title in parentheses. [keys] are the instance's input keys; only paths get a label.
      */

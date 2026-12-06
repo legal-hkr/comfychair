@@ -1,9 +1,5 @@
 package sh.hnet.comfychair.ui.navigation
 
-import kotlinx.coroutines.flow.MutableSharedFlow
-import sh.hnet.comfychair.ui.components.generation.SourceSwitchOverlay
-import sh.hnet.comfychair.ui.components.generation.SourceSwitchAnchors
-import sh.hnet.comfychair.ui.components.generation.LocalSourceSwitchAnchors
 import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -56,6 +52,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import sh.hnet.comfychair.R
@@ -76,20 +73,23 @@ import sh.hnet.comfychair.ui.components.SourceMedia
 import sh.hnet.comfychair.ui.components.SourceTarget
 import sh.hnet.comfychair.ui.components.UseAsSource
 import sh.hnet.comfychair.ui.components.WhatsNew
+import sh.hnet.comfychair.ui.components.generation.LocalSourceSwitchAnchors
+import sh.hnet.comfychair.ui.components.generation.SourceSwitchAnchors
+import sh.hnet.comfychair.ui.components.generation.SourceSwitchOverlay
 import sh.hnet.comfychair.ui.screens.AboutSettingsScreen
 import sh.hnet.comfychair.ui.screens.GalleryScreen
 import sh.hnet.comfychair.ui.screens.ImageToImageScreen
 import sh.hnet.comfychair.ui.screens.ImageToVideoScreen
+import sh.hnet.comfychair.ui.screens.LicenseSettingsScreen
+import sh.hnet.comfychair.ui.screens.LicensesSettingsScreen
+import sh.hnet.comfychair.ui.screens.ServerImportScreen
 import sh.hnet.comfychair.ui.screens.ServerSettingsScreen
 import sh.hnet.comfychair.ui.screens.SettingsRootScreen
 import sh.hnet.comfychair.ui.screens.TextToImageScreen
 import sh.hnet.comfychair.ui.screens.TextToVideoScreen
 import sh.hnet.comfychair.ui.screens.VideoToVideoScreen
-import sh.hnet.comfychair.ui.screens.LicenseSettingsScreen
-import sh.hnet.comfychair.ui.screens.LicensesSettingsScreen
 import sh.hnet.comfychair.ui.screens.WhatsNewSettingsScreen
 import sh.hnet.comfychair.ui.screens.WorkflowDetailPage
-import sh.hnet.comfychair.ui.screens.ServerImportScreen
 import sh.hnet.comfychair.ui.screens.WorkflowsSettingsScreen
 import sh.hnet.comfychair.ui.screens.settings.BackupSettingsPage
 import sh.hnet.comfychair.ui.screens.settings.CacheSettingsPage
@@ -315,7 +315,7 @@ fun MainNavHost(
                     snackbarHost = {
                         // Above the generation screens' controls (prompt and Generate), so it doesn't cover them
                         SnackbarHost(snackbarHostState) { data ->
-                            // Rounded and inset like the preview; standard snackbar colours
+                            // Rounded and inset like the preview; standard snackbar colors
                             Snackbar(data, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.padding(horizontal = 12.dp))
                         }
                     },

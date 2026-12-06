@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 package sh.hnet.comfychair.ui.components.dialogs
 
@@ -39,6 +39,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -86,12 +88,12 @@ import sh.hnet.comfychair.ui.components.shared.rememberMenuScrollModifier
 
 /*
  * One dialog pattern for the whole app (spec §11): the component's own container, 28 dp corners and scrim; a headline
- * (a question for confirmations, the task for forms); text buttons only, labelled with verbs, the confirming one last
- * and in the error colour only when it removes data or lowers security. Variants: A confirmation, B form, C choice,
+ * (a question for confirmations, the task for forms); text buttons only, labeled with verbs, the confirming one last
+ * and in the error color only when it removes data or lowers security. Variants: A confirmation, B form, C choice,
  * D information with a list, E full screen.
  */
 
-/** The confirming text button: in the error colour for removing or risky actions; a loading indicator while busy. */
+/** The confirming text button: in the error color for removing or risky actions; a loading indicator while busy. */
 @Composable
 private fun ConfirmButton(label: String, onClick: () -> Unit, enabled: Boolean = true, destructive: Boolean = false, busy: Boolean = false) {
     TextButton(onClick = onClick, enabled = enabled && !busy) {
@@ -113,7 +115,7 @@ private fun DialogIcon(icon: ImageVector, risky: Boolean) {
  * A · Confirmation: the question, its consequence, Cancel and the verb.
  *
  * @param icon Only for destructive or risky actions
- * @param destructive The verb removes data or lowers security: in the error colour
+ * @param destructive The verb removes data or lowers security: in the error color
  * @param dismissLabel Cancel, or a verb when the choice is two-sided ("Keep editing")
  * @param content What the decision is about, under the text (e.g. a certificate's fingerprint)
  */
@@ -169,7 +171,7 @@ fun ConfirmDialog(
 
 /**
  * B · Form: up to three outlined fields under the task as headline; optionally a destructive action of the form
- * ([destructiveLabel], e.g. Delete field) before Cancel, in the error colour. The verb stays disabled until the form is valid;
+ * ([destructiveLabel], e.g. Delete field) before Cancel, in the error color. The verb stays disabled until the form is valid;
  * while a request runs it shows a loading indicator and the dialog can't be dismissed.
  *
  * @param supportingText One line under the headline (e.g. the file being imported)
@@ -210,7 +212,7 @@ fun FormDialog(
         },
         confirmButton = { ConfirmButton(confirmLabel, onConfirm, enabled = confirmEnabled, busy = busy) },
         dismissButton = {
-            // A destructive action of the form (e.g. Delete field) comes first, in the error colour
+            // A destructive action of the form (e.g. Delete field) comes first, in the error color
             Row {
                 destructiveLabel?.let { label ->
                     TextButton(
@@ -340,7 +342,7 @@ fun <T> DialogDropdownField(
  * D · Information: what happened (icon and headline), what to do (text), optional details as a compact list of
  * selectable identifiers, a dismiss verb and at most one helper.
  *
- * @param error The icon in the error colour (something failed or is risky)
+ * @param error The icon in the error color (something failed or is risky)
  */
 @Composable
 fun InfoDialog(

@@ -191,7 +191,7 @@ fun BoxScope.ResultActionsMenu(
     var detailsLoading by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf<GenerationMetadata?>(null) }
 
-    // Standard M3 scrim (as under modal sheets), over the preview only, so the result stays recognisable behind the menu
+    // Standard M3 scrim (as under modal sheets), over the preview only, so the result stays recognizable behind the menu
     val scrimAlpha by animateFloatAsState(
         targetValue = if (expanded) 0.32f else 0f,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
@@ -227,7 +227,7 @@ fun BoxScope.ResultActionsMenu(
             ToggleFloatingActionButton(
                 checked = expanded,
                 onCheckedChange = { expanded = it },
-                // Standard toggle FAB colours (primary container, primary when open), so it stands out on any image
+                // Standard toggle FAB colors (primary container, primary when open), so it stands out on any image
                 containerSize = { 48.dp },
                 // Circle when closed, rounded square when open
                 containerCornerRadius = { progress -> lerp(24.dp, 14.dp, progress) },

@@ -1,8 +1,7 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package sh.hnet.comfychair.ui.screens
 
-import sh.hnet.comfychair.ui.components.settings.SettingsActionButton
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -66,6 +65,7 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButtonMenu
@@ -130,6 +130,7 @@ import sh.hnet.comfychair.ui.components.WorkflowGraphPreview
 import sh.hnet.comfychair.ui.components.dialogs.DialogTextField
 import sh.hnet.comfychair.ui.components.dialogs.FormDialog
 import sh.hnet.comfychair.ui.components.settings.ConfirmDestructiveDialog
+import sh.hnet.comfychair.ui.components.settings.SettingsActionButton
 import sh.hnet.comfychair.ui.components.settings.SettingsActionRow
 import sh.hnet.comfychair.ui.components.settings.SettingsGroup
 import sh.hnet.comfychair.ui.components.settings.SettingsPage
@@ -406,7 +407,7 @@ private fun WorkflowSection(
     }
 }
 
-/** "n of m on" as a button opening Switch all on / Switch all off; in the error colour when none is on. */
+/** "n of m on" as a button opening Switch all on / Switch all off; in the error color when none is on. */
 @Composable
 private fun SectionCountButton(enabledCount: Int, total: Int, onSectionEnabledChange: (Boolean) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
@@ -486,7 +487,7 @@ private fun WorkflowRow(
     onEnabledChange: (Boolean) -> Unit
 ) {
     val details = stringResource(R.string.content_description_workflow_details, workflow.name)
-    // Just imported: at once in the highlight, then fading back to the list's colour
+    // Just imported: at once in the highlight, then fading back to the list's color
     val container by animateColorAsState(
         targetValue = if (highlighted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
         animationSpec = if (highlighted) snap() else tween(HIGHLIGHT_MS.toInt(), easing = FastOutSlowInEasing),

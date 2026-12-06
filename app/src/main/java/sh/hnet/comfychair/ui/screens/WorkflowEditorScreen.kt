@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package sh.hnet.comfychair.ui.screens
 
@@ -11,6 +11,7 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,26 +36,25 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowRight
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.automirrored.rounded.LabelOff
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.AddLink
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.RemoveCircle
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.automirrored.rounded.ArrowRight
 import androidx.compose.material.icons.rounded.Cable
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.automirrored.rounded.Label
-import androidx.compose.material.icons.automirrored.rounded.LabelOff
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.NewLabel
+import androidx.compose.material.icons.rounded.RemoveCircle
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -72,15 +72,15 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.foundation.Canvas
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -89,22 +89,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.util.lerp
-import org.json.JSONObject
-import sh.hnet.comfychair.ui.components.SubgraphSummary
-import sh.hnet.comfychair.workflow.SubgraphLevels
-import kotlin.coroutines.cancellation.CancellationException
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -112,26 +103,34 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.fromHtml
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.model.CustomFields
 import sh.hnet.comfychair.ui.components.LinkedValue
 import sh.hnet.comfychair.ui.components.NodeBrowserBottomSheet
 import sh.hnet.comfychair.ui.components.NodeValuesSheetContent
+import sh.hnet.comfychair.ui.components.SubgraphSummary
 import sh.hnet.comfychair.ui.components.WorkflowGraphCanvas
 import sh.hnet.comfychair.ui.components.dialogs.ChoiceDialog
 import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
@@ -171,6 +170,7 @@ import sh.hnet.comfychair.workflow.GraphDetailLevel
 import sh.hnet.comfychair.workflow.InputValue
 import sh.hnet.comfychair.workflow.NodeTypeDefinition
 import sh.hnet.comfychair.workflow.SlotPosition
+import sh.hnet.comfychair.workflow.SubgraphLevels
 import sh.hnet.comfychair.workflow.Subgraphs
 import sh.hnet.comfychair.workflow.TemplateKeyRegistry
 import sh.hnet.comfychair.workflow.WorkflowGraph
@@ -240,7 +240,7 @@ fun WorkflowEditorScreen(
     var backProgress by remember { mutableFloatStateOf(0f) }
     val levelScope = rememberCoroutineScope()
     val levelSpatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    // An instance on screen now: its centre, and how many times wider the canvas is
+    // An instance on screen now: its center, and how many times wider the canvas is
     fun instanceOnScreen(instanceId: String): Pair<Offset, Float>? {
         val now = viewModel.uiState.value
         val node = now.graph?.nodes?.find { it.id == instanceId } ?: return null
@@ -305,7 +305,7 @@ fun WorkflowEditorScreen(
     // A built-in field's label being edited (its placeholder key)
     var editBuiltInKey by remember { mutableStateOf<String?>(null) }
     // Map fields: the fields by their labels in this workflow
-    fun labelled(fields: List<FieldMappingState>) = fields.map { m ->
+    fun labeled(fields: List<FieldMappingState>) = fields.map { m ->
         customFieldNames[TemplateKeyRegistry.getPlaceholderForKey(m.field.fieldKey)]?.let { m.copy(field = m.field.copy(displayName = it)) } ?: m
     }
     // Subgraphs (spec §19.4, §19.5): making one of the selection (its numbers), renaming one (definition, the instance
@@ -944,7 +944,7 @@ fun WorkflowEditorScreen(
         // Map fields: the current field on a card above the toolbar
         if (uiState.isFieldMappingMode && uiState.mappingState != null) {
             FieldMappingCard(
-                fields = labelled(viewModel.orderedMappingFields()),
+                fields = labeled(viewModel.orderedMappingFields()),
                 currentKey = uiState.selectedFieldKey,
                 onSelectField = { viewModel.selectFieldForMapping(it) },
                 onAllFields = { showAllFields = true },
@@ -958,7 +958,7 @@ fun WorkflowEditorScreen(
             )
             if (showAllFields) {
                 AllFieldsSheet(
-                    fields = labelled(viewModel.allMappingFields()),
+                    fields = labeled(viewModel.allMappingFields()),
                     onSelectField = {
                         viewModel.selectFieldForMapping(it)
                         showAllFields = false
@@ -1076,7 +1076,7 @@ fun WorkflowEditorScreen(
             )
         }
 
-        // One floating toolbar, centred above the navigation bar; hidden while a node's values are open
+        // One floating toolbar, centered above the navigation bar; hidden while a node's values are open
         AnimatedVisibility(
             visible = !uiState.isEditingNode,
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
@@ -1114,7 +1114,7 @@ fun WorkflowEditorScreen(
                     canUngroup = viewModel.isSelectedNodeInGroup(),
                     placement = uiState.isManualPlacementMode,
                     onAddNode = {
-                        // Centre of the graph in graph coordinates
+                        // Center of the graph in graph coordinates
                         val centerX = (uiState.graphBounds.minX + uiState.graphBounds.maxX) / 2
                         val centerY = (uiState.graphBounds.minY + uiState.graphBounds.maxY) / 2
                         viewModel.showNodeBrowser(Offset(centerX, centerY))
@@ -1736,7 +1736,7 @@ private fun SocketMenu(
             .map { edge -> inNode(edge.targetInputName, graph?.nodes?.find { it.id == edge.targetNodeId }?.title.orEmpty()) }
     } else {
         listOfNotNull(link?.let { l ->
-            val source = graph?.nodes?.find { it.id == l.sourceNodeId }
+            val source = graph.nodes.find { it.id == l.sourceNodeId }
             inNode(source?.outputs?.getOrNull(l.outputIndex)?.name.orEmpty(), source?.title.orEmpty())
         })
     }

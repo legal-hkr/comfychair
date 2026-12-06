@@ -1,6 +1,5 @@
 package sh.hnet.comfychair.ui.components.generation
 
-import sh.hnet.comfychair.queue.JobRegistry
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
@@ -34,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import sh.hnet.comfychair.R
+import sh.hnet.comfychair.queue.JobRegistry
 import sh.hnet.comfychair.ui.components.formatPlaybackTime
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
 

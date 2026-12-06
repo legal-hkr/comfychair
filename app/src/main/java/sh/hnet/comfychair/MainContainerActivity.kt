@@ -96,7 +96,7 @@ class MainContainerActivity : ComponentActivity() {
                 ConnectionManager.retrySingleAttempt(this@MainContainerActivity)
             }
         }
-        // If cancelled or no cookies: leave the user in the current state;
+        // If canceled or no cookies: leave the user in the current state;
         // the session-expired dialog remains dismissible via Return to Login.
     }
 

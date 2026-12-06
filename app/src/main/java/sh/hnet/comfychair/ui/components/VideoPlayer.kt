@@ -356,7 +356,7 @@ fun VideoPlayer(
 /**
  * The preview's playback controls (spec §14.2, without its position line, which the preview had and dropped before): at
  * the top end one connected group – play/pause with the time, and the sound toggle (muted by default; hidden for a
- * video without sound, leaving the round chip). Theme colours only. The position is polled only while the video plays.
+ * video without sound, leaving the round chip). Theme colors only. The position is polled only while the video plays.
  *
  * The state is the shared player's, so a screen handing it to another (switching the source) briefly sees it loading:
  * meanwhile the controls keep what they know of their own video ([videoUri]: its length, [knownDurationMs] from the

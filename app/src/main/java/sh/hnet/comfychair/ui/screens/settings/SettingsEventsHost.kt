@@ -40,7 +40,7 @@ fun SettingsEventsHost(viewModel: SettingsViewModel) {
     }
 
     pendingRestore?.let { uri ->
-        // Replaces the settings and deletes stored results: the error colour
+        // Replaces the settings and deletes stored results: the error color
         ConfirmDialog(
             title = stringResource(R.string.title_backup_restore_confirm),
             text = stringResource(R.string.msg_backup_restore_confirm),

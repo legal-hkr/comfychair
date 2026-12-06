@@ -1,8 +1,7 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 package sh.hnet.comfychair.ui.screens
 
-import sh.hnet.comfychair.ui.components.settings.SettingsActionButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +15,8 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
@@ -39,6 +40,7 @@ import sh.hnet.comfychair.R
 import sh.hnet.comfychair.connection.ConnectionManager
 import sh.hnet.comfychair.storage.ServerStorage
 import sh.hnet.comfychair.ui.components.settings.ConfirmDestructiveDialog
+import sh.hnet.comfychair.ui.components.settings.SettingsActionButton
 import sh.hnet.comfychair.ui.components.settings.SettingsActionRow
 import sh.hnet.comfychair.ui.components.settings.SettingsGroup
 import sh.hnet.comfychair.ui.components.settings.SettingsInfoRow
@@ -122,7 +124,7 @@ fun ServerSettingsScreen(
         }
 
         // Ends the session; the login screen then offers the saved servers (also to switch servers). Apart, at the
-        // end, as the page's way out; nothing is deleted, so not in the error colour
+        // end, as the page's way out; nothing is deleted, so not in the error color
         SettingsActionButton(
             icon = Icons.AutoMirrored.Rounded.Logout,
             title = stringResource(R.string.action_logout),
@@ -187,7 +189,7 @@ private fun UsageCard(
     }
 }
 
-/** A labelled usage meter: used of total, in GB. */
+/** A labeled usage meter: used of total, in GB. */
 @Composable
 private fun Meter(label: String, usedGB: Double, totalGB: Double) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

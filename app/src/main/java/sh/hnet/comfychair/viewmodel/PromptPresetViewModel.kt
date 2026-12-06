@@ -1,15 +1,15 @@
 package sh.hnet.comfychair.viewmodel
 
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.Job
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import sh.hnet.comfychair.R
@@ -128,7 +128,7 @@ class PromptPresetViewModel : ViewModel() {
         _uiState.update { it.copy(selectedTags = emptySet()) }
     }
 
-    /** Lift the tag and favourites filters (the search stays). */
+    /** Lift the tag and favorites filters (the search stays). */
     fun clearFilters() {
         _uiState.update { it.copy(selectedTags = emptySet(), filterFavoritesOnly = false) }
     }

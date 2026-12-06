@@ -1,10 +1,10 @@
 package sh.hnet.comfychair.workflow
 
-import sh.hnet.comfychair.util.ConnectionValidator
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
+import sh.hnet.comfychair.util.ConnectionValidator
 import sh.hnet.comfychair.util.DebugLogger
-import java.util.UUID
 
 /**
  * Writes a stored workflow ([Subgraphs]: nodes, groups, notes, subgraph definitions; app placeholders already replaced

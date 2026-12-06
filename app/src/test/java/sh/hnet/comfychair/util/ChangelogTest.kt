@@ -1,5 +1,6 @@
 package sh.hnet.comfychair.util
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -7,7 +8,6 @@ import org.junit.Test
 import sh.hnet.comfychair.BuildConfig
 import sh.hnet.comfychair.util.Changelog.Block.Item
 import sh.hnet.comfychair.util.Changelog.Block.Paragraph
-import java.io.File
 
 class ChangelogTest {
 

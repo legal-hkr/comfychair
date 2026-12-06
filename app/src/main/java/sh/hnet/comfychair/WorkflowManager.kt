@@ -1,16 +1,18 @@
 package sh.hnet.comfychair
 
-import sh.hnet.comfychair.model.CustomFields
-import sh.hnet.comfychair.model.CustomField
 import android.content.Context
 import java.io.File
 import java.io.InputStream
+import java.util.Collections
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import sh.hnet.comfychair.connection.ConnectionManager
+import sh.hnet.comfychair.model.CustomField
+import sh.hnet.comfychair.model.CustomFields
+import sh.hnet.comfychair.model.LoraSelection
 import sh.hnet.comfychair.model.NodeAttributeEdits
 import sh.hnet.comfychair.model.WorkflowDefaults
 import sh.hnet.comfychair.model.WorkflowValues
@@ -639,7 +641,7 @@ object WorkflowManager {
     }
 
     /** Placeholder index per workflow JSON; screens query it for many fields right after loading a workflow. */
-    private val placeholderIndexCache = java.util.Collections.synchronizedMap(
+    private val placeholderIndexCache = Collections.synchronizedMap(
         object : LinkedHashMap<String, Map<String, Pair<String, String>>>(16, 0.75f, true) {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Map<String, Pair<String, String>>>?) =
                 size > 16
@@ -1646,7 +1648,7 @@ object WorkflowManager {
      */
     fun injectLoraChain(
         workflowJson: String,
-        loraChain: List<sh.hnet.comfychair.model.LoraSelection>,
+        loraChain: List<LoraSelection>,
         workflowType: WorkflowType
     ): String = LoraInjectionUtils.injectLoraChain(workflowJson, loraChain, workflowType)
 
@@ -1656,7 +1658,7 @@ object WorkflowManager {
      */
     fun injectAdditionalVideoLoras(
         workflowJson: String,
-        additionalLoraChain: List<sh.hnet.comfychair.model.LoraSelection>,
+        additionalLoraChain: List<LoraSelection>,
         isHighNoise: Boolean
     ): String = LoraInjectionUtils.injectAdditionalVideoLoras(workflowJson, additionalLoraChain, isHighNoise)
 
@@ -1671,7 +1673,7 @@ object WorkflowManager {
      */
     private fun applyNodeAttributeEdits(processedJson: String, workflowId: String): String {
         // Load edits from storage
-        val serverId = sh.hnet.comfychair.connection.ConnectionManager.currentServerId ?: run {
+        val serverId = ConnectionManager.currentServerId ?: run {
             DebugLogger.w(TAG, "applyNodeAttributeEdits: No serverId (ConnectionManager.currentServerId is null)")
             return processedJson
         }

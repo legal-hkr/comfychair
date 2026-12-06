@@ -1,16 +1,17 @@
 package sh.hnet.comfychair.connection
 
 import android.content.Context
-import okhttp3.OkHttpClient
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
+import java.util.Locale
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
+import okhttp3.OkHttpClient
 
 /**
  * Result of the certificate check of the last HTTPS attempt.
@@ -79,7 +80,7 @@ class ServerTrustStore(context: Context) {
         fun fingerprint(certificate: X509Certificate): String =
             MessageDigest.getInstance("SHA-256")
                 .digest(certificate.encoded)
-                .joinToString(":") { "%02X".format(java.util.Locale.ROOT, it) }
+                .joinToString(":") { "%02X".format(Locale.ROOT, it) }
     }
 }
 
