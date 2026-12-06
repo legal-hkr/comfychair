@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.ui.components.settings.groupShapes
 import sh.hnet.comfychair.ui.components.shared.WorkflowItemBase
-import sh.hnet.comfychair.ui.components.shared.rememberMenuScrollModifier
+import sh.hnet.comfychair.ui.components.shared.menuScroll
 
 /**
  * A group of the workflow menu. Image to Image has one per mode, so choosing a workflow of the other group switches
@@ -84,34 +84,42 @@ fun WorkflowMenu(
 ) {
     val visibleGroups = groups.filter { it.workflows.isNotEmpty() }
     val count = visibleGroups.size
-    DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismiss, modifier = rememberMenuScrollModifier()) {
+    // The longest group scrolls in what the others leave (Image to Image's modes are groups of their own)
+    val longest = visibleGroups.indices.maxByOrNull { visibleGroups[it].workflows.size }
+    DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismiss) {
         visibleGroups.forEachIndexed { groupIndex, group ->
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(groupIndex, count)) {
-                group.titleRes?.let {
-                    Text(
-                        text = stringResource(it),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp)
-                    )
-                }
-                group.workflows.forEachIndexed { index, workflow ->
-                    val selected = group.isCurrent && workflow.name == selectedWorkflow
-                    DropdownMenuItem(
-                        text = { Text(workflow.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        shape = MenuDefaults.itemShape(index, group.workflows.size).shape,
-                        leadingIcon = {
-                            if (selected) Icon(Icons.Rounded.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
-                        },
-                        onClick = {
-                            onDismiss()
-                            if (!selected) group.onSelect(workflow.name)
-                        },
-                        modifier = Modifier.semantics {
-                            role = Role.RadioButton
-                            this.selected = selected
-                        }
-                    )
+            // The weight on a box around the group: the group puts its modifier on its inner column, out of the menu's sight
+            Box(if (groupIndex == longest) Modifier.weight(1f, fill = false) else Modifier) {
+                DropdownMenuGroup(
+                    shapes = MenuDefaults.groupShape(groupIndex, count),
+                    modifier = if (groupIndex == longest) Modifier.menuScroll() else Modifier
+                ) {
+                    group.titleRes?.let {
+                        Text(
+                            text = stringResource(it),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp)
+                        )
+                    }
+                    group.workflows.forEachIndexed { index, workflow ->
+                        val selected = group.isCurrent && workflow.name == selectedWorkflow
+                        DropdownMenuItem(
+                            text = { Text(workflow.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            shape = MenuDefaults.itemShape(index, group.workflows.size).shape,
+                            leadingIcon = {
+                                if (selected) Icon(Icons.Rounded.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
+                            },
+                            onClick = {
+                                onDismiss()
+                                if (!selected) group.onSelect(workflow.name)
+                            },
+                            modifier = Modifier.semantics {
+                                role = Role.RadioButton
+                                this.selected = selected
+                            }
+                        )
+                    }
                 }
             }
             if (groupIndex < count - 1) Spacer(Modifier.height(MenuDefaults.GroupSpacing))

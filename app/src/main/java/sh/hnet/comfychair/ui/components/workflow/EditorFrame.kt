@@ -86,7 +86,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
-import sh.hnet.comfychair.ui.components.shared.rememberMenuScrollModifier
+import sh.hnet.comfychair.ui.components.shared.menuScroll
 import sh.hnet.comfychair.workflow.SubgraphLevelInfo
 
 /*
@@ -305,10 +305,10 @@ private fun TitlePill(
         DropdownMenuPopup(
             expanded = menuOpen && level != null,
             onDismissRequest = { menuOpen = false },
-            modifier = rememberMenuScrollModifier().widthIn(min = with(density) { pillWidth.toDp() })
+            modifier = Modifier.widthIn(min = with(density) { pillWidth.toDp() })
         ) {
             val names = listOf(workflowName.ifEmpty { stringResource(R.string.label_new_workflow) }) + path.map { it.name }
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1), modifier = Modifier.menuScroll()) {
                 names.forEachIndexed { index, name ->
                     val current = index == names.lastIndex
                     DropdownMenuItem(

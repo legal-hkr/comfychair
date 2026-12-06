@@ -141,7 +141,7 @@ import sh.hnet.comfychair.ui.components.graphCanvasColor
 import sh.hnet.comfychair.ui.components.rememberGraphDetailLevel
 import sh.hnet.comfychair.ui.components.settings.groupShapes
 import sh.hnet.comfychair.ui.components.shared.boldNamesResource
-import sh.hnet.comfychair.ui.components.shared.rememberMenuScrollModifier
+import sh.hnet.comfychair.ui.components.shared.menuScroll
 import sh.hnet.comfychair.ui.components.workflow.AllFieldsSheet
 import sh.hnet.comfychair.ui.components.workflow.BuiltInFieldDialog
 import sh.hnet.comfychair.ui.components.workflow.EditFieldDialog
@@ -1798,10 +1798,9 @@ private fun SocketMenu(
         DropdownMenuPopup(
             expanded = addToOpen,
             onDismissRequest = { addToOpen = false },
-            popupPositionProvider = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Below, DpOffset(32.dp, 24.dp)),
-            modifier = rememberMenuScrollModifier()
+            popupPositionProvider = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Below, DpOffset(32.dp, 24.dp))
         ) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1), modifier = Modifier.menuScroll()) {
                 Text(
                     boldNamesResource(R.string.label_editor_add_to_field_header, slot.slotName),
                     style = MaterialTheme.typography.labelMedium,

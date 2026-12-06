@@ -192,8 +192,8 @@ private fun MoreChip(label: String, hidden: List<SearchFilter>) {
             label = { Text(label, maxLines = 1) },
             trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
         )
-        DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }, modifier = rememberMenuScrollModifier()) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+        DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1), modifier = Modifier.menuScroll()) {
                 hidden.forEachIndexed { index, filter ->
                     DropdownMenuItem(
                         text = { Text(filter.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },

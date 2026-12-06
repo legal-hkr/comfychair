@@ -70,46 +70,50 @@ fun PromptPresetDropdown(
         }
 
         val groupCount = if (favorites.isNotEmpty()) 3 else 2
-        DropdownMenuPopup(expanded = expanded, onDismissRequest = close, modifier = rememberMenuScrollModifier()) {
+        DropdownMenuPopup(expanded = expanded, onDismissRequest = close) {
             var group = 0
             if (favorites.isNotEmpty()) {
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(group++, groupCount)) {
-                    Text(
-                        text = stringResource(R.string.prompt_library_filter_favorites),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp)
-                    )
-                    favorites.forEachIndexed { index, preset ->
-                        val selected = preset.id == activePresetId
-                        DropdownMenuItem(
-                            text = {
-                                Column {
-                                    Text(preset.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(
-                                        preset.prompt,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            },
-                            shape = MenuDefaults.itemShape(index, favorites.size).shape,
-                            leadingIcon = {
-                                if (selected) Icon(Icons.Rounded.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
-                            },
-                            onClick = {
-                                close()
-                                onPresetSelected(preset.id)
-                            },
-                            modifier = Modifier
-                                .widthIn(max = 280.dp)
-                                .semantics {
-                                    role = Role.RadioButton
-                                    this.selected = selected
-                                }
+                // The favorites can be many: they scroll in what the actions below leave. The weight goes on a box around the
+                // group, as the group puts its modifier on its inner column, where the menu's column can't see it
+                Box(Modifier.weight(1f, fill = false)) {
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(group++, groupCount), modifier = Modifier.menuScroll()) {
+                        Text(
+                            text = stringResource(R.string.prompt_library_filter_favorites),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp)
                         )
+                        favorites.forEachIndexed { index, preset ->
+                            val selected = preset.id == activePresetId
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(preset.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(
+                                            preset.prompt,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                },
+                                shape = MenuDefaults.itemShape(index, favorites.size).shape,
+                                leadingIcon = {
+                                    if (selected) Icon(Icons.Rounded.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
+                                },
+                                onClick = {
+                                    close()
+                                    onPresetSelected(preset.id)
+                                },
+                                modifier = Modifier
+                                    .widthIn(max = 280.dp)
+                                    .semantics {
+                                        role = Role.RadioButton
+                                        this.selected = selected
+                                    }
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(MenuDefaults.GroupSpacing))

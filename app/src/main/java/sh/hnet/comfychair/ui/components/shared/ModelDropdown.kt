@@ -151,8 +151,8 @@ fun ChoiceMenu(
     val expandedLabel = stringResource(R.string.state_expanded)
     val collapsedLabel = stringResource(R.string.state_collapsed)
     // The Expressive menu doesn't scroll by itself (the plain one did): long model lists need it
-    DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismiss, modifier = rememberMenuScrollModifier()) {
-        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+    DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1), modifier = Modifier.menuScroll()) {
             rows.forEachIndexed { index, (node, depth) ->
                 val indent = Modifier.padding(start = (depth * 16).dp)
                 when (node) {

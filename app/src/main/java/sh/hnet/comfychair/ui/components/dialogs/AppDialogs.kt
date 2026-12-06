@@ -84,7 +84,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import sh.hnet.comfychair.R
-import sh.hnet.comfychair.ui.components.shared.rememberMenuScrollModifier
+import sh.hnet.comfychair.ui.components.shared.menuScroll
 
 /*
  * One dialog pattern for the whole app (spec §11): the component's own container, 28 dp corners and scrim; a headline
@@ -312,8 +312,8 @@ fun <T> DialogDropdownField(
         )
         // The items carry the width (the group has no side padding of its own); the menu fits around them
         val sized = fieldWidth?.let { Modifier.width(it) } ?: Modifier
-        DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }, modifier = rememberMenuScrollModifier()) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+        DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1), modifier = Modifier.menuScroll()) {
                 options.forEachIndexed { index, (value, text) ->
                     val isSelected = value == selected
                     DropdownMenuItem(

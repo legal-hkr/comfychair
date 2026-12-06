@@ -18,8 +18,9 @@ import androidx.compose.material.icons.filled.InvertColors
 import androidx.compose.material.icons.filled.LineWeight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
@@ -28,6 +29,7 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
@@ -142,24 +144,26 @@ fun MaskEditorScreen(
                         )
                     }
 
-                    DropdownMenu(
+                    DropdownMenuPopup(
                         expanded = showBrushSizePopup,
                         onDismissRequest = { showBrushSizePopup = false }
                     ) {
-                        Column(modifier = Modifier.padding(16.dp).width(200.dp)) {
-                            Text(
-                                text = "${stringResource(R.string.label_brush_size)}: ${brushSize.toInt()}",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            val brushState = remember { SliderState(trackRange = 20f..200f) }
-                            brushState.value = brushSize
-                            Slider(
-                                state = brushState,
-                                onValueChange = {
-                                    MaskEditorStateHolder.updateBrushSize(it)
-                                    MaskEditorStateHolder.onBrushSizeChange?.invoke(it)
-                                }
-                            )
+                        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                            Column(modifier = Modifier.padding(16.dp).width(200.dp)) {
+                                Text(
+                                    text = "${stringResource(R.string.label_brush_size)}: ${brushSize.toInt()}",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                val brushState = remember { SliderState(trackRange = 20f..200f) }
+                                brushState.value = brushSize
+                                Slider(
+                                    state = brushState,
+                                    onValueChange = {
+                                        MaskEditorStateHolder.updateBrushSize(it)
+                                        MaskEditorStateHolder.onBrushSizeChange?.invoke(it)
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -173,36 +177,40 @@ fun MaskEditorScreen(
                         )
                     }
 
-                    DropdownMenu(
+                    DropdownMenuPopup(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false }
                     ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.button_clear_mask)) },
-                            onClick = {
-                                MaskEditorStateHolder.onClearMask?.invoke()
-                                showMoreMenu = false
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Clear,
-                                    contentDescription = null
-                                )
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.button_invert_mask)) },
-                            onClick = {
-                                MaskEditorStateHolder.onInvertMask?.invoke()
-                                showMoreMenu = false
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.InvertColors,
-                                    contentDescription = null
-                                )
-                            }
-                        )
+                        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.button_clear_mask)) },
+                                shape = MenuDefaults.itemShape(0, 2).shape,
+                                onClick = {
+                                    MaskEditorStateHolder.onClearMask?.invoke()
+                                    showMoreMenu = false
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Clear,
+                                        contentDescription = null
+                                    )
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.button_invert_mask)) },
+                                shape = MenuDefaults.itemShape(1, 2).shape,
+                                onClick = {
+                                    MaskEditorStateHolder.onInvertMask?.invoke()
+                                    showMoreMenu = false
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.InvertColors,
+                                        contentDescription = null
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             }
