@@ -58,6 +58,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import sh.hnet.comfychair.R
+import sh.hnet.comfychair.ui.components.shared.LocalFormPages
 import sh.hnet.comfychair.ui.components.shared.menuScroll
 
 /*
@@ -606,6 +608,12 @@ fun FormPage(
     contentSpacing: Dp = 22.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // Counted while on screen, so the activity's snackbars stand above the button (LocalFormPages)
+    val pages = LocalFormPages.current
+    DisposableEffect(pages) {
+        pages?.let { it.intValue += 1 }
+        onDispose { pages?.let { it.intValue -= 1 } }
+    }
     Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize().semantics { title?.let { paneTitle = it } }) {
         // Safe drawing includes the keyboard, so the button stays above it
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {

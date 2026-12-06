@@ -99,6 +99,7 @@ import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
 import sh.hnet.comfychair.ui.components.mediaOrigin
 import sh.hnet.comfychair.ui.components.mediaOriginKey
 import sh.hnet.comfychair.ui.components.rememberLazyBitmap
+import sh.hnet.comfychair.ui.components.shared.LocalSnackbarLift
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
 import sh.hnet.comfychair.ui.navigation.LocalTabReselects
@@ -386,14 +387,16 @@ fun GalleryScreen(
             }
         }
 
-        // Selection actions, where the navigation bar was: Delete apart from Save and Share
+        // Selection actions, where the navigation bar was: Delete apart from Save and Share; above a showing snackbar
+        // (the family's decision of 28 Nov 2026), which stands where the navigation bar was too
+        val lift by animateDpAsState(LocalSnackbarLift.current, MaterialTheme.motionScheme.defaultSpatialSpec())
         AnimatedVisibility(
             visible = uiState.isSelectionMode,
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp)
+                .padding(bottom = 16.dp + lift.coerceAtLeast(0.dp))
         ) {
             val hasSelection = uiState.selectedItems.isNotEmpty()
             HorizontalFloatingToolbar(expanded = true) {

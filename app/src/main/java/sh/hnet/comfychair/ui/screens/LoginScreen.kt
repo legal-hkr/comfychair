@@ -86,6 +86,7 @@ import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
 import sh.hnet.comfychair.ui.components.settings.ConfirmDestructiveDialog
 import sh.hnet.comfychair.ui.components.settings.SettingsGroup
 import sh.hnet.comfychair.ui.components.settings.SettingsRadioRow
+import sh.hnet.comfychair.ui.components.shared.LocalFormPages
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
 import sh.hnet.comfychair.util.AppErrors
 import sh.hnet.comfychair.util.ServerUrlUtils
@@ -527,6 +528,14 @@ fun LoginScreen() {
             selectedServer?.let { ConnectionManager.hasOfflineCache(context, it.id) } == true
     }
     val busy = connectionState != ConnectionState.IDLE
+
+    // Connect is a full-width button at the bottom as a form page's: the activity's snackbars stand above it (LocalFormPages,
+    // the family's decision of 28 Nov 2026; 16 dp under it, its 56 dp, 16 dp above)
+    val formPages = LocalFormPages.current
+    DisposableEffect(formPages) {
+        formPages?.let { it.intValue += 1 }
+        onDispose { formPages?.let { it.intValue -= 1 } }
+    }
 
     // UI: the app and the servers above, Connect at the bottom in thumb reach
     Column(

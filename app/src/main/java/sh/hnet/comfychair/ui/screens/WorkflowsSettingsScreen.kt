@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -126,6 +127,7 @@ import sh.hnet.comfychair.WorkflowManager
 import sh.hnet.comfychair.WorkflowType
 import sh.hnet.comfychair.storage.AppSettings
 import sh.hnet.comfychair.ui.components.LocalAppSnackbarHostState
+import sh.hnet.comfychair.ui.components.LocalAppSnackbarScope
 import sh.hnet.comfychair.ui.components.WorkflowGraphPreview
 import sh.hnet.comfychair.ui.components.dialogs.DialogTextField
 import sh.hnet.comfychair.ui.components.dialogs.FormDialog
@@ -135,6 +137,7 @@ import sh.hnet.comfychair.ui.components.settings.SettingsActionRow
 import sh.hnet.comfychair.ui.components.settings.SettingsGroup
 import sh.hnet.comfychair.ui.components.settings.SettingsPage
 import sh.hnet.comfychair.ui.components.settings.SettingsSwitchRow
+import sh.hnet.comfychair.ui.components.shared.LocalSnackbarLift
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
 import sh.hnet.comfychair.ui.components.workflow.WorkflowImportHost
@@ -563,12 +566,14 @@ private fun BoxScope.AddWorkflowMenu(offline: Boolean, onCreate: () -> Unit, onI
     }
 
     val description = stringResource(R.string.content_description_add_workflow)
+    // Above a showing snackbar, as M3's Scaffold places its own FAB (the family's decision of 28 Nov 2026)
+    val lift by animateDpAsState(LocalSnackbarLift.current, MaterialTheme.motionScheme.defaultSpatialSpec())
     FloatingActionButtonMenu(
         expanded = expanded,
         horizontalAlignment = Alignment.End,
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(16.dp),
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + lift.coerceAtLeast(0.dp)),
         button = {
             ToggleFloatingActionButton(
                 checked = expanded,
@@ -645,6 +650,7 @@ fun WorkflowDetailPage(
     val resources = LocalResources.current
     val uiState by viewModel.uiState.collectAsState()
     val snackbar = LocalAppSnackbarHostState.current
+    val appScope = LocalAppSnackbarScope.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { viewModel.initialize(context) }
     val current = remember(uiState, workflowId) {
@@ -680,13 +686,14 @@ fun WorkflowDetailPage(
                 when (event) {
                     is WorkflowManagementEvent.ShowToast -> AppErrors.notify(context, event.messageResId)
                     is WorkflowManagementEvent.LaunchExportFilePicker -> exportLauncher.launch(event.suggestedFilename)
+                    // Shown in the activity's scope: this page leaves the composition after its transition
                     is WorkflowManagementEvent.DuplicateCreated -> {
                         onOpenDetails(event.workflowId)
-                        scope.launch { snackbar?.showSnackbar(resources.getString(R.string.msg_workflow_duplicate_success)) }
+                        appScope?.launch { snackbar?.showSnackbar(resources.getString(R.string.msg_workflow_duplicate_success)) }
                     }
                     is WorkflowManagementEvent.WorkflowDeleted -> {
                         onNavigateBack()
-                        scope.launch { snackbar?.showSnackbar(resources.getString(R.string.msg_workflow_delete_success)) }
+                        appScope?.launch { snackbar?.showSnackbar(resources.getString(R.string.msg_workflow_delete_success)) }
                     }
                     is WorkflowManagementEvent.LaunchEditor,
                     is WorkflowManagementEvent.WorkflowImported -> Unit
