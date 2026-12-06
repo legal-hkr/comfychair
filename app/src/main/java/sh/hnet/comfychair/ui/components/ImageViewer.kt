@@ -5,7 +5,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,10 +28,10 @@ fun ImageViewer(
     val zoomState = rememberZoomState(IntSize(bitmap.width, bitmap.height), onSingleTap = onSingleTap)
     val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
 
+    // No background of its own: the viewer's backdrop is behind it and fades on its own while a swipe or Back closes the
+    // viewer, so only the picture moves and shrinks then, not a screen-sized black page around it (as the family's Gallery)
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim),
+        modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Image(

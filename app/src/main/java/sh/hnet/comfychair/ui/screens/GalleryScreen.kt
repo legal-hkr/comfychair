@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -67,7 +66,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -76,15 +74,18 @@ import sh.hnet.comfychair.cache.ActiveView
 import sh.hnet.comfychair.cache.MediaCache
 import sh.hnet.comfychair.navigation.MainRoute
 import sh.hnet.comfychair.storage.AppSettings
-import sh.hnet.comfychair.ui.components.DurationBadge
 import sh.hnet.comfychair.ui.components.LocalAppSnackbarHostState
 import sh.hnet.comfychair.ui.components.LocalMediaViewer
 import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
+import sh.hnet.comfychair.ui.components.formatPlaybackTime
 import sh.hnet.comfychair.ui.components.mediaOrigin
 import sh.hnet.comfychair.ui.components.mediaOriginKey
 import sh.hnet.comfychair.ui.components.rememberLazyBitmap
 import sh.hnet.comfychair.ui.components.shared.LocalSnackbarLift
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
+import sh.hnet.comfychair.ui.components.shared.SelectableFrame
+import sh.hnet.comfychair.ui.components.shared.SelectionState
+import sh.hnet.comfychair.ui.components.shared.TileMark
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
 import sh.hnet.comfychair.ui.navigation.LocalTabReselects
 import sh.hnet.comfychair.ui.navigation.expandAnimated
@@ -291,16 +292,14 @@ fun GalleryScreen(
                         state = gridState,
                         // Room under the last row for the selection toolbar
                         contentPadding = PaddingValues(bottom = if (uiState.isSelectionMode) 96.dp else 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        // Edge to edge with 2 dp between the tiles, as the family's Gallery
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                         modifier = Modifier
                             .fillMaxSize()
                             // The top bar sees the grid's scrolling before pull to refresh: at the top, a pull down
                             // first expands the bar, and only then refreshes
                             .nestedScroll(scrollBehavior.nestedScrollConnection)
-                            .padding(horizontal = 12.dp)
-                            // The grid is one block with rounded top corners, as the generation preview
-                            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                     ) {
                         if (uiState.isLoading && uiState.items.isEmpty()) {
                             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -465,9 +464,13 @@ private fun GalleryTopBar(
     )
 }
 
+/** A tile's corners, as the family's Gallery: the viewer flies the medium out of the tile and back with them. */
+private val TILE_CORNER = 6.dp
+
 /**
- * A gallery tile with lazy bitmap loading from MediaCache. While selecting, a selected tile shrinks onto a tonal
- * container with rounder corners and a check; the others show an empty circle.
+ * A gallery tile with lazy bitmap loading from MediaCache, as the family's Gallery draws its tiles (`SelectableFrame`):
+ * the picture cut to the square cell, the empty container before it is there, `broken_image` when it can't be read
+ * (`cloud_off` offline, when it isn't stored); a video's length in a pill at the top end, hidden while selecting.
  */
 @Composable
 private fun GalleryTile(
@@ -488,131 +491,65 @@ private fun GalleryTile(
         subfolder = item.subfolder,
         type = item.type
     )
-    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
-    val marked = isSelected || goesWithSelection
-    val inset by animateDpAsState(if (marked) 10.dp else 0.dp, spec, label = "tile inset")
-    val outerCorner by animateDpAsState(if (marked) 20.dp else 6.dp, spec, label = "tile corner")
-    val innerCorner by animateDpAsState(if (marked) 12.dp else 6.dp, spec, label = "image corner")
+    val state = when {
+        isSelected -> SelectionState.SELECTED
+        goesWithSelection -> SelectionState.WITH_SELECTION
+        else -> SelectionState.NONE
+    }
+    val selectedLabel = stringResource(R.string.label_item_selected)
     val withSelection = stringResource(R.string.label_deleted_with_selection)
 
-    Box(
+    SelectableFrame(
+        selecting = selecting,
+        state = state,
+        corner = TILE_CORNER,
+        // The ripple keeps the tile's corners; the viewer flies the medium out of the tile and back
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            // The viewer flies the medium out of the tile and back
-            .mediaOrigin(mediaOriginKey(item.promptId, item.filename), corner = 6.dp, still = bitmap)
-            .clip(RoundedCornerShape(outerCorner.coerceAtLeast(0.dp)))
-            .background(if (marked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+            .mediaOrigin(mediaOriginKey(item.promptId, item.filename), corner = TILE_CORNER, still = bitmap)
+            .clip(RoundedCornerShape(TILE_CORNER))
             .combinedClickable(onClick = onTap, onLongClick = onLongPress)
             .then(
                 if (selecting) Modifier.semantics {
                     selected = isSelected
-                    if (goesWithSelection) stateDescription = withSelection
+                    when (state) {
+                        SelectionState.SELECTED -> stateDescription = selectedLabel
+                        SelectionState.WITH_SELECTION -> stateDescription = withSelection
+                        SelectionState.NONE -> Unit
+                    }
                 } else Modifier
             )
-            // The spring overshoots a little: on the way back to 0 it would go negative
-            .padding(inset.coerceAtLeast(0.dp))
-            .clip(RoundedCornerShape(innerCorner.coerceAtLeast(0.dp)))
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            // Thumbnail from cache
-            when {
-                bitmap != null -> {
-                    Image(
-                        bitmap = bitmap.asImageBitmap(),
-                        contentDescription = if (item.isVideo) {
-                            stringResource(R.string.content_description_gallery_video_thumbnail)
-                        } else {
-                            stringResource(R.string.content_description_gallery_thumbnail)
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                isLoading -> {
-                    // Loading placeholder
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        LoadingIndicator(modifier = Modifier.size(32.dp))
-                    }
-                }
-                else -> {
-                    // Fallback placeholder - show CloudOff for offline mode, otherwise normal icon
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (isOfflineMode) {
-                                ImageVector.vectorResource(R.drawable.ic_cloud_off)
-                            } else if (item.isVideo) {
-                                ImageVector.vectorResource(R.drawable.ic_play_arrow)
-                            } else {
-                                ImageVector.vectorResource(R.drawable.ic_image)
-                            },
-                            contentDescription = if (isOfflineMode) {
-                                stringResource(R.string.content_description_not_cached)
-                            } else {
-                                null
-                            },
-                            modifier = Modifier.size(32.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+        when {
+            bitmap != null -> Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = stringResource(
+                    if (item.isVideo) R.string.content_description_gallery_video_thumbnail else R.string.content_description_gallery_thumbnail
+                ),
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            // Before the picture is there: the empty container, no indicator over every tile
+            isLoading -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer))
+            else -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                Icon(
+                    ImageVector.vectorResource(if (isOfflineMode) R.drawable.ic_cloud_off else R.drawable.ic_broken_image),
+                    contentDescription = if (isOfflineMode) stringResource(R.string.content_description_not_cached) else null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-
-            // Selection mark: a check when selected, a link when deleted with a selected item, an empty circle otherwise
-            if (selecting) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .size(24.dp)
-                        .background(
-                            when {
-                                isSelected -> MaterialTheme.colorScheme.primary
-                                goesWithSelection -> MaterialTheme.colorScheme.secondary
-                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                            },
-                            CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = when {
-                            isSelected -> ImageVector.vectorResource(R.drawable.ic_check)
-                            goesWithSelection -> ImageVector.vectorResource(R.drawable.ic_link)
-                            else -> ImageVector.vectorResource(R.drawable.ic_radio_button_unchecked)
-                        },
-                        contentDescription = if (isSelected) stringResource(R.string.label_item_selected) else null,
-                        tint = when {
-                            isSelected -> MaterialTheme.colorScheme.onPrimary
-                            goesWithSelection -> MaterialTheme.colorScheme.onSecondary
-                            else -> MaterialTheme.colorScheme.onSurface
-                        },
-                        modifier = Modifier.size(if (isSelected || goesWithSelection) 18.dp else 22.dp)
-                    )
-                }
-            }
-
-            // A video's length at the bottom end once its thumbnail is there (made from the file, which gives the
-            // length too); it marks the tile as a video
-            val durationMs = if (item.isVideo && bitmap != null) MediaCache.getVideoDurationMs(cacheKey) else null
-            if (durationMs != null) {
-                val videoDescription = stringResource(R.string.content_description_video)
-                DurationBadge(
-                    durationMs,
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(6.dp)
-                        .semantics { contentDescription = videoDescription }
+        }
+        // A video's length once its thumbnail is there (made from the file, which gives the length too); it marks the
+        // tile as a video. Hidden while selecting: the mark takes the corner's attention
+        val durationMs = if (item.isVideo && bitmap != null) MediaCache.getVideoDurationMs(cacheKey) else null
+        if (durationMs != null && !selecting) {
+            val videoDescription = stringResource(R.string.content_description_video)
+            TileMark(Modifier.align(Alignment.TopEnd).semantics { contentDescription = videoDescription }) {
+                Text(
+                    formatPlaybackTime(durationMs, roundUp = true),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }

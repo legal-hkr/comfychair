@@ -379,7 +379,7 @@ private fun ThumbnailPlaceholder(isVideo: Boolean, failed: Boolean) {
 }
 
 /**
- * A video's length on its thumbnail ("0:05"), placed in a corner by the caller: the Gallery's tiles, the source sheet.
+ * A video's length on its thumbnail ("0:05"), placed in a corner by the caller: the source sheet (the Gallery's tiles have the family's `TileMark`).
  */
 @Composable
 fun DurationBadge(durationMs: Long, modifier: Modifier = Modifier) {
