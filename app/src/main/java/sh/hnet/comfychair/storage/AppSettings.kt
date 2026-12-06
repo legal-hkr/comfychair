@@ -1,6 +1,7 @@
 package sh.hnet.comfychair.storage
 
 import android.content.Context
+import sh.hnet.comfychair.util.GridStep
 
 /**
  * Global app settings singleton.
@@ -23,6 +24,7 @@ object AppSettings {
     private const val KEY_EDGE_ROUTER = "edge_router"
     private const val DEFAULT_EDGE_ROUTER = "hermite"
     private const val KEY_PROMPT_SPELL_CHECK = "prompt_spell_check"
+    private const val KEY_GALLERY_STEP = "gallery_step"
 
     /** Whether any app setting was ever stored (a fresh install, or one whose data was cleared, has none). */
     fun hasAnyValue(context: Context): Boolean =
@@ -212,6 +214,14 @@ object AppSettings {
             .edit()
             .putBoolean(KEY_PROMPT_SPELL_CHECK, enabled)
             .apply()
+    }
+
+    /** The Gallery's step (its columns), as the pinch last left it. */
+    fun getGalleryStep(context: Context): GridStep =
+        GridStep.of(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_GALLERY_STEP, null))
+
+    fun setGalleryStep(context: Context, step: GridStep) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_GALLERY_STEP, step.name).apply()
     }
 
     /** Every app setting back to its default (restoring defaults); servers are stored elsewhere and stay. */

@@ -4,6 +4,7 @@ package sh.hnet.comfychair.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,6 +13,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,6 +26,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -48,17 +54,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -70,7 +85,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import sh.hnet.comfychair.R
@@ -95,6 +113,10 @@ import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
 import sh.hnet.comfychair.ui.navigation.LocalTabReselects
 import sh.hnet.comfychair.ui.navigation.expandAnimated
 import sh.hnet.comfychair.util.AppErrors
+import sh.hnet.comfychair.util.GridGeometry
+import sh.hnet.comfychair.util.GridStep
+import sh.hnet.comfychair.util.Morphs
+import sh.hnet.comfychair.util.PinchSteps
 import sh.hnet.comfychair.viewmodel.ConnectionStatus
 import sh.hnet.comfychair.viewmodel.GalleryEvent
 import sh.hnet.comfychair.viewmodel.GalleryItem
@@ -206,6 +228,8 @@ fun GalleryScreen(
     // Columns and the tiles' size in pixels, set where the grid knows its width: thumbnails are read at that size
     var gridColumns by remember { mutableIntStateOf(1) }
     var tilePx by remember { mutableIntStateOf(0) }
+    // The grid's step, changed by a pinch and remembered
+    var step by remember { mutableStateOf(AppSettings.getGalleryStep(context)) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var confirmDelete by remember { mutableStateOf(false) }
     // Gallery tapped again: back to the top of the grid, as when first opened
@@ -293,22 +317,101 @@ fun GalleryScreen(
                 // Always use LazyVerticalGrid for consistent nested scroll behavior with pull-to-refresh
                 NoOverscrollContainer(modifier = Modifier.fillMaxSize()) {
                   BoxWithConstraints(Modifier.fillMaxSize()) {
-                    // As many columns of at least 160 dp as fit (as GridCells.Adaptive counts them), the tiles' size known
-                    // before they are composed
+                    // The step's columns, the tiles' size known before they are composed. Tablets get more columns at
+                    // every step, as the family's Gallery
+                    val widthFactor = when {
+                        maxWidth >= 840.dp -> 2f
+                        maxWidth >= 600.dp -> 1.5f
+                        else -> 1f
+                    }
+                    val columnsOf = { s: GridStep -> (s.columns * widthFactor).toInt() }
                     val density = LocalDensity.current
                     val width = constraints.maxWidth
+                    val heightPx = constraints.maxHeight.toFloat()
                     val gapPx = with(density) { TILE_GAP.roundToPx() }
-                    val columns = ((width + gapPx) / (with(density) { 160.dp.roundToPx() } + gapPx)).coerceAtLeast(1)
+                    val columns = columnsOf(step)
                     val cellPx = ((width - gapPx * (columns - 1)) / columns).coerceAtLeast(1)
                     SideEffect {
                         gridColumns = columns
                         tilePx = cellPx
                     }
+                    val bottomPadding = if (uiState.isSelectionMode) 96.dp else 12.dp
+
+                    // The pinch between steps (as the family's Gallery): past a threshold the step changes, every tile
+                    // visible in either step moving from its place in one to its place in the other in a layer over
+                    // the grid, the tile under the fingers staying under them; the grid then takes over where the
+                    // layer left it. There is no standard component for it: a gesture over the grid, taking two
+                    // fingers before the grid scrolls with them
+                    val scope = rememberCoroutineScope()
+                    val motion = MaterialTheme.motionScheme
+                    var morph by remember { mutableStateOf<GridMorph?>(null) }
+                    var settle by remember { mutableStateOf<GridSettle?>(null) }
+                    val itemsByKey = remember(uiState.items) { uiState.items.associateBy { it.gridKey() } }
+                    val bottomPx = with(density) { bottomPadding.roundToPx() }
+                    // Each step's layout, made when a pinch first needs it. Lambdas rather than local functions, here and
+                    // below: the gesture takes them through rememberUpdatedState, and a reference to a local function
+                    // (::tileAt) was kept by the Compose compiler from the first composition with what it held then, the
+                    // grid's items before they had loaded (the pinch found no tile under the fingers, owner's test)
+                    val geometries = remember(uiState.items, width, widthFactor, gapPx, bottomPx) { HashMap<GridStep, GridGeometry>() }
+                    val items = uiState.items
+                    val geometry = { s: GridStep ->
+                        geometries.getOrPut(s) { GridGeometry.of(items.map { it.gridKey() }, columnsOf(s), width, gapPx, bottomPx) }
+                    }
+
+                    // The new step's thumbnails read while the change runs, so the grid shows them sharp when it takes over
+                    val prefetch: suspend (GridMorph) -> Unit = { change ->
+                        val to = geometry(change.to)
+                        val px = to.cell.toInt()
+                        coroutineScope {
+                            for (piece in Morphs.pieces(geometry(change.from), to, change.anchor, change.pivot.y, change.fy, heightPx, 1f)) {
+                                val item = itemsByKey[piece.key] ?: continue
+                                launch { GalleryThumbnails.load(GalleryThumbnails.Source(item.toCacheKey(), item.isVideo, item.subfolder, item.type), px) }
+                            }
+                        }
+                    }
+
+                    // The tile under a point of the grid, or the nearest one, and how far down in it the point is (0–1)
+                    val tileAt = { point: Offset ->
+                        gridState.layoutInfo.visibleItemsInfo
+                            .filter { (it.key as? String) in itemsByKey }
+                            .minByOrNull { info ->
+                                abs(info.offset.x + info.size.width / 2f - point.x) + abs(info.offset.y + info.size.height / 2f - point.y)
+                            }?.let { info ->
+                                (info.key as String) to ((point.y - info.offset.y) / info.size.height).coerceIn(0f, 1f)
+                            }
+                    }
+
+                    // The gesture lives as long as the grid: it reaches what is current, not what the first composition had
+                    val stepNow by rememberUpdatedState(step)
+                    // The grid's height follows the top bar collapsing and expanding
+                    val heightNow by rememberUpdatedState(heightPx)
+                    val geometryNow by rememberUpdatedState(geometry)
+                    val prefetchNow by rememberUpdatedState(prefetch)
+                    val tileAtNow by rememberUpdatedState(tileAt)
+
+                    // After a pinch: the grid at its new step with the anchor tile where the layer left it, then the layer goes.
+                    // Requested rather than scrolled: scrolling waits for no finger and can't be refused (a drag holding
+                    // the grid's scrolling refused it, and the grid stayed hidden under the layer)
+                    LaunchedEffect(settle, columns) {
+                        val target = settle ?: return@LaunchedEffect
+                        if (step != target.step) return@LaunchedEffect
+                        val (index, offset) = geometry(target.step).scrollTo(target.y)
+                        gridState.requestScrollToItem(index, offset)
+                        withFrameNanos { }
+                        morph = null
+                        settle = null
+                    }
+                    // The tile under the fingers gone meanwhile (deleted, refreshed away): the change ends at once, the
+                    // grid stays at its step
+                    LaunchedEffect(morph, itemsByKey) {
+                        val change = morph ?: return@LaunchedEffect
+                        if (change.anchor !in itemsByKey && settle == null) morph = null
+                    }
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(columns),
                         state = gridState,
                         // Room under the last row for the selection toolbar
-                        contentPadding = PaddingValues(bottom = if (uiState.isSelectionMode) 96.dp else 12.dp),
+                        contentPadding = PaddingValues(bottom = bottomPadding),
                         // Edge to edge with 2 dp between the tiles, as the family's Gallery
                         horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
                         verticalArrangement = Arrangement.spacedBy(TILE_GAP),
@@ -317,6 +420,59 @@ fun GalleryScreen(
                             // The top bar sees the grid's scrolling before pull to refresh: at the top, a pull down
                             // first expands the bar, and only then refreshes
                             .nestedScroll(scrollBehavior.nestedScrollConnection)
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                    var zoom = 1f
+                                    var pinching = false
+                                    while (true) {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                        val pressed = event.changes.count { it.pressed }
+                                        if (pressed == 0) break
+                                        if (pressed >= 2) {
+                                            pinching = true
+                                            zoom *= event.calculateZoom()
+                                            // A change under way (until the grid shows its result) runs through first; the
+                                            // zoom goes on counting, so a pinch already past the next threshold starts the
+                                            // next change after it
+                                            if (morph == null) {
+                                                val (target, rest) = PinchSteps.track(stepNow, zoom)
+                                                zoom = rest
+                                                if (target != null) {
+                                                    val centroid = event.calculateCentroid(useCurrent = true)
+                                                    tileAtNow(centroid)?.let { (key, fy) ->
+                                                        val change = GridMorph(key, fy, centroid, stepNow, target)
+                                                        morph = change
+                                                        scope.launch {
+                                                            // Not canceled when the change ends: the new step's tiles want
+                                                            // the same thumbnails, and a download canceled midway is lost
+                                                            launch { prefetchNow(change) }
+                                                            change.progress.animateTo(1f, motion.defaultSpatialSpec())
+                                                            // Ended meanwhile (its tile gone): the grid stays as it is
+                                                            if (morph !== change) return@launch
+                                                            val geo = geometryNow(target)
+                                                            val index = geo.index(change.anchor) ?: run {
+                                                                morph = null
+                                                                return@launch
+                                                            }
+                                                            val y = -Morphs.offset(geo, index, change.pivot.y, change.fy, heightNow)
+                                                            settle = GridSettle(target, y)
+                                                            step = target
+                                                            AppSettings.setGalleryStep(context, target)
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        // Two fingers belong to the pinch, also while one of them lifts first: the grid
+                                        // doesn't scroll with them. While the layer shows a change, the grid hidden under
+                                        // it takes nothing (a tap there opened another picture than the one seen)
+                                        if (pinching || morph != null) event.changes.forEach { it.consume() }
+                                    }
+                                }
+                            }
+                            // The layer draws the grid while a change of step is under way
+                            .graphicsLayer { alpha = if (morph != null) 0f else 1f }
                     ) {
                         if (uiState.isLoading && uiState.items.isEmpty()) {
                             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -357,7 +513,7 @@ fun GalleryScreen(
                             val selectedJobs = uiState.items
                                 .filter { "${it.promptId}_${it.filename}" in uiState.selectedItems }
                                 .mapTo(HashSet()) { it.promptId }
-                            items(uiState.items, key = { item -> "${item.promptId}_${item.filename}" }) { item ->
+                            items(uiState.items, key = { item -> item.gridKey() }) { item ->
                                 val selected = "${item.promptId}_${item.filename}" in uiState.selectedItems
                                 GalleryTile(
                                     item = item,
@@ -384,6 +540,7 @@ fun GalleryScreen(
                             }
                         }
                     }
+                    morph?.let { change -> GridMorphLayer(change, geometry(change.from), geometry(change.to), itemsByKey, heightPx) }
                   }
                 }
             }
@@ -488,6 +645,49 @@ private val TILE_CORNER = 6.dp
 
 /** Between the tiles, as the family's Gallery. */
 private val TILE_GAP = 2.dp
+
+/** The grid's key of an item (its tile's, and the pinch's layer's). */
+private fun GalleryItem.gridKey() = "${promptId}_$filename"
+
+/**
+ * A change of step under way, started by a pinch crossing a threshold ([PinchSteps]): the tile under the fingers and
+ * where in it they touched ([fy], 0–1 down the tile), the fingers' place then ([pivot]), and how far from [from] to
+ * [to] ([progress], run through by the motion scheme).
+ */
+private class GridMorph(val anchor: String, val fy: Float, val pivot: Offset, val from: GridStep, val to: GridStep) {
+    val progress = Animatable(0f)
+}
+
+/** What the grid settles on after a change of step: the step, and the content's place at the top of the screen as the layer left it. */
+private data class GridSettle(val step: GridStep, val y: Float)
+
+/**
+ * The change of step's layer: every tile visible at either step, between its place at one and at the other
+ * ([Morphs.pieces]), with the largest thumbnail already in memory (nothing is read for it), else the empty container.
+ */
+@Composable
+private fun GridMorphLayer(change: GridMorph, from: GridGeometry, to: GridGeometry, items: Map<String, GalleryItem>, viewport: Float) {
+    val pieces = Morphs.pieces(from, to, change.anchor, change.pivot.y, change.fy, viewport, change.progress.value)
+    val density = LocalDensity.current
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        for (piece in pieces) {
+            val item = items[piece.key] ?: continue
+            key(piece.key) {
+                val box = piece.box
+                val place = Modifier
+                    .offset { IntOffset(box.left.roundToInt(), box.top.roundToInt()) }
+                    .size(with(density) { box.width.toDp() }, with(density) { box.height.toDp() })
+                    .clip(RoundedCornerShape(TILE_CORNER))
+                val thumb = remember(piece.key) { GalleryThumbnails.peekAny(item.toCacheKey()) as? Thumb.Image }
+                if (thumb != null) {
+                    Image(remember(thumb) { thumb.bitmap.asImageBitmap() }, contentDescription = null, contentScale = ContentScale.Crop, modifier = place)
+                } else {
+                    Box(place.background(MaterialTheme.colorScheme.surfaceContainer))
+                }
+            }
+        }
+    }
+}
 
 /**
  * A gallery tile, as the family's Gallery draws its tiles (`SelectableFrame`): its thumbnail at the tile's size
