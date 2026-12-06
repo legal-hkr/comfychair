@@ -1,16 +1,16 @@
 package sh.hnet.comfychair.ui.screens.settings
 
 import android.net.Uri
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
 import sh.hnet.comfychair.util.AppErrors
@@ -45,7 +45,7 @@ fun SettingsEventsHost(viewModel: SettingsViewModel) {
             title = stringResource(R.string.title_backup_restore_confirm),
             text = stringResource(R.string.msg_backup_restore_confirm),
             confirmLabel = stringResource(R.string.button_restore),
-            icon = Icons.Rounded.SettingsBackupRestore,
+            icon = ImageVector.vectorResource(R.drawable.ic_settings_backup_restore),
             destructive = true,
             onDismiss = { pendingRestore = null },
             onConfirm = {

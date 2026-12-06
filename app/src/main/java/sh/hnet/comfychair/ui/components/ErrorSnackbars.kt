@@ -1,8 +1,6 @@
 package sh.hnet.comfychair.ui.components
 
 import android.widget.Toast
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -12,9 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -66,7 +66,7 @@ fun ErrorSnackbars(hostState: SnackbarHostState, active: Boolean = true) {
 fun ErrorDetailsDialog(error: AppError, onDismiss: () -> Unit) {
     val context = LocalContext.current
     InfoDialog(
-        icon = Icons.Rounded.ErrorOutline,
+        icon = ImageVector.vectorResource(R.drawable.ic_error),
         title = error.message,
         text = error.text.orEmpty(),
         details = error.details,

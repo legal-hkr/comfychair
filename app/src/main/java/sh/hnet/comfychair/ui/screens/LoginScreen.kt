@@ -22,13 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -50,8 +43,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -462,7 +457,7 @@ fun LoginScreen() {
             title = stringResource(R.string.title_delete_named, server.name),
             text = stringResource(R.string.msg_server_delete),
             confirmLabel = stringResource(R.string.button_delete),
-            icon = Icons.Rounded.Delete,
+            icon = ImageVector.vectorResource(R.drawable.ic_delete),
             onConfirm = {
                 serverStorage.deleteServer(server.id)
                 // Also delete credentials for the server
@@ -508,7 +503,7 @@ fun LoginScreen() {
             title = stringResource(R.string.title_offline_prompt),
             text = stringResource(R.string.msg_offline_prompt),
             confirmLabel = stringResource(R.string.button_offline_prompt_confirm),
-            icon = Icons.Rounded.CloudOff,
+            icon = ImageVector.vectorResource(R.drawable.ic_cloud_off),
             onDismiss = { showOfflinePrompt = false },
             onConfirm = {
                 showOfflinePrompt = false
@@ -589,7 +584,7 @@ fun LoginScreen() {
                                         else R.string.label_server_credentials_missing_token
                                     )
                                 } else null,
-                                noteIcon = Icons.Rounded.Key,
+                                noteIcon = ImageVector.vectorResource(R.drawable.ic_key),
                                 selected = server.id == selectedServer?.id,
                                 enabled = !busy,
                                 onSelect = {
@@ -623,7 +618,7 @@ fun LoginScreen() {
                     .fillMaxWidth()
                     .height(56.dp)
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Icon(ImageVector.vectorResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                 Text(stringResource(R.string.button_server_add))
             }
@@ -671,12 +666,12 @@ fun LoginScreen() {
 private fun ServerRowMenu(enabled: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        TooltipIconButton(Icons.Rounded.MoreVert, stringResource(R.string.content_description_server_menu), { expanded = true }, enabled = enabled)
+        TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_more_vert), stringResource(R.string.content_description_server_menu), { expanded = true }, enabled = enabled)
         DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2)) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.button_server_edit)) },
-                    leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
+                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_edit), contentDescription = null) },
                     shape = MenuDefaults.itemShape(0, 1).shape,
                     onClick = {
                         expanded = false
@@ -689,7 +684,7 @@ private fun ServerRowMenu(enabled: Boolean, onEdit: () -> Unit, onDelete: () -> 
                 val error = MaterialTheme.colorScheme.error
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.button_server_delete), color = error) },
-                    leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = error) },
+                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_delete), contentDescription = null, tint = error) },
                     shape = MenuDefaults.itemShape(0, 1).shape,
                     onClick = {
                         expanded = false

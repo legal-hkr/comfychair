@@ -16,16 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AddPhotoAlternate
-import androidx.compose.material.icons.rounded.Brush
-import androidx.compose.material.icons.rounded.HideImage
-import androidx.compose.material.icons.rounded.LayersClear
-import androidx.compose.material.icons.rounded.VideoCall
-import androidx.compose.material.icons.rounded.VideocamOff
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
@@ -54,8 +44,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -102,17 +94,17 @@ fun BoxScope.SourceToolbar(
         .padding(bottom = 12.dp)
     val replace: @Composable () -> Unit = {
         if (isVideo) {
-            TooltipIconButton(Icons.Rounded.VideoCall, stringResource(R.string.content_description_replace_source_video), onReplace)
+            TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_video_call), stringResource(R.string.content_description_replace_source_video), onReplace)
         } else {
-            TooltipIconButton(Icons.Rounded.AddPhotoAlternate, stringResource(R.string.content_description_replace_source), onReplace)
+            TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_add_photo_alternate), stringResource(R.string.content_description_replace_source), onReplace)
         }
     }
 
     val removeSource: @Composable () -> Unit = {
         if (isVideo) {
-            TooltipIconButton(Icons.Rounded.VideocamOff, stringResource(R.string.content_description_remove_source_video), onRemove)
+            TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_videocam_off), stringResource(R.string.content_description_remove_source_video), onRemove)
         } else {
-            TooltipIconButton(Icons.Rounded.HideImage, stringResource(R.string.content_description_remove_source), onRemove)
+            TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_hide_image), stringResource(R.string.content_description_remove_source), onRemove)
         }
     }
 
@@ -139,20 +131,20 @@ fun BoxScope.SourceToolbar(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.semantics { contentDescription = editMask }
                 ) {
-                    Icon(Icons.Rounded.Brush, contentDescription = null)
+                    Icon(ImageVector.vectorResource(R.drawable.ic_brush), contentDescription = null)
                 }
             }
         ) {
             replace()
             removeSource()
             TooltipIconButton(
-                Icons.Rounded.LayersClear,
+                ImageVector.vectorResource(R.drawable.ic_layers_clear),
                 stringResource(R.string.button_clear_mask),
                 maskTools.onClearMask,
                 enabled = maskTools.hasMask
             )
             TooltipIconButton(
-                if (maskTools.maskVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                if (maskTools.maskVisible) ImageVector.vectorResource(R.drawable.ic_visibility_off) else ImageVector.vectorResource(R.drawable.ic_visibility),
                 stringResource(if (maskTools.maskVisible) R.string.content_description_hide_mask else R.string.content_description_show_mask),
                 maskTools.onToggleMaskVisible,
                 enabled = maskTools.hasMask
@@ -186,7 +178,7 @@ fun BoxScope.MaskLabel() {
 @Composable
 fun EmptySourcePicker(onPick: () -> Unit, modifier: Modifier = Modifier, isVideo: Boolean = false) {
     // Video to Video picks a source video
-    val pickIcon = if (isVideo) Icons.Rounded.VideoCall else Icons.Rounded.AddPhotoAlternate
+    val pickIcon = if (isVideo) ImageVector.vectorResource(R.drawable.ic_video_call) else ImageVector.vectorResource(R.drawable.ic_add_photo_alternate)
     val outline = MaterialTheme.colorScheme.outline
     Box(
         modifier
@@ -291,7 +283,7 @@ private fun ReferenceSlotItem(slot: ReferenceSlot, number: Int) {
                 Image(image, contentDescription = slot.description, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
                 Icon(
-                    Icons.Rounded.Add,
+                    ImageVector.vectorResource(R.drawable.ic_add),
                     contentDescription = addLabel,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -301,7 +293,7 @@ private fun ReferenceSlotItem(slot: ReferenceSlot, number: Int) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.button_replace)) },
-                    leadingIcon = { Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null) },
+                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_add_photo_alternate), contentDescription = null) },
                     shape = MenuDefaults.itemShape(0, 2).shape,
                     onClick = {
                         menuOpen = false
@@ -310,7 +302,7 @@ private fun ReferenceSlotItem(slot: ReferenceSlot, number: Int) {
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.button_remove)) },
-                    leadingIcon = { Icon(Icons.Rounded.HideImage, contentDescription = null) },
+                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_hide_image), contentDescription = null) },
                     shape = MenuDefaults.itemShape(1, 2).shape,
                     onClick = {
                         menuOpen = false

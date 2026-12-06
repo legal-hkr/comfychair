@@ -24,20 +24,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Input
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.MovieFilter
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -78,6 +64,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -416,7 +403,7 @@ fun MediaViewerScreen(
                 ),
                 modifier = Modifier.size(48.dp)
             ) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.content_description_back))
+                Icon(ImageVector.vectorResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.content_description_back))
             }
         }
 
@@ -546,7 +533,7 @@ fun MediaViewerScreen(
             title = pluralStringResource(R.plurals.title_delete_job_results, count, count),
             text = stringResource(R.string.msg_delete_job_results),
             confirmLabel = stringResource(R.string.button_delete),
-            icon = Icons.Rounded.Delete,
+            icon = ImageVector.vectorResource(R.drawable.ic_delete),
             destructive = true,
             onConfirm = {
                 confirmJobDeletion = null
@@ -578,11 +565,11 @@ private fun MediaViewerFloatingToolbar(
     var sourceMenuOpen by remember { mutableStateOf(false) }
     LaunchedEffect(sourceMenuOpen) { onMenuOpenChange(sourceMenuOpen) }
     HorizontalFloatingToolbar(expanded = true, modifier = modifier) {
-        TooltipIconButton(Icons.Rounded.Download, stringResource(R.string.media_viewer_save), onSave)
-        TooltipIconButton(Icons.Rounded.Share, stringResource(R.string.media_viewer_share), onShare)
+        TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_download), stringResource(R.string.media_viewer_save), onSave)
+        TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_share), stringResource(R.string.media_viewer_share), onShare)
         Box {
             TooltipIconButton(
-                Icons.AutoMirrored.Rounded.Input,
+                ImageVector.vectorResource(R.drawable.ic_input),
                 stringResource(R.string.button_use_as_source),
                 { sourceMenuOpen = true }
             )
@@ -590,15 +577,15 @@ private fun MediaViewerFloatingToolbar(
                 DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                     val targets = if (isVideo) {
                         listOf(
-                            SourceChoice(SourceTarget.IMAGE_TO_IMAGE, R.string.button_edit_this_frame, Icons.Rounded.Edit, currentFrame = true),
-                            SourceChoice(SourceTarget.VIDEO_TO_VIDEO, R.string.button_edit_this_video, Icons.Rounded.MovieFilter),
-                            SourceChoice(SourceTarget.IMAGE_TO_VIDEO, R.string.button_animate_this_frame, Icons.Rounded.Animation, currentFrame = true),
-                            SourceChoice(SourceTarget.IMAGE_TO_VIDEO, R.string.button_animate_last_frame, Icons.Rounded.Animation)
+                            SourceChoice(SourceTarget.IMAGE_TO_IMAGE, R.string.button_edit_this_frame, ImageVector.vectorResource(R.drawable.ic_edit), currentFrame = true),
+                            SourceChoice(SourceTarget.VIDEO_TO_VIDEO, R.string.button_edit_this_video, ImageVector.vectorResource(R.drawable.ic_movie_filter)),
+                            SourceChoice(SourceTarget.IMAGE_TO_VIDEO, R.string.button_animate_this_frame, ImageVector.vectorResource(R.drawable.ic_animation), currentFrame = true),
+                            SourceChoice(SourceTarget.IMAGE_TO_VIDEO, R.string.button_animate_last_frame, ImageVector.vectorResource(R.drawable.ic_animation))
                         )
                     } else {
                         listOf(
-                            SourceChoice(SourceTarget.IMAGE_TO_IMAGE, R.string.button_edit_this_image, Icons.Rounded.Edit),
-                            SourceChoice(SourceTarget.IMAGE_TO_VIDEO, R.string.button_animate_it, Icons.Rounded.Animation)
+                            SourceChoice(SourceTarget.IMAGE_TO_IMAGE, R.string.button_edit_this_image, ImageVector.vectorResource(R.drawable.ic_edit)),
+                            SourceChoice(SourceTarget.IMAGE_TO_VIDEO, R.string.button_animate_it, ImageVector.vectorResource(R.drawable.ic_animation))
                         )
                     }
                     targets.forEachIndexed { index, (target, label, icon, currentFrame) ->
@@ -615,10 +602,10 @@ private fun MediaViewerFloatingToolbar(
                 }
             }
         }
-        TooltipIconButton(Icons.Outlined.Info, stringResource(R.string.button_show_metadata), onInfo)
+        TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_info), stringResource(R.string.button_show_metadata), onInfo)
         onDelete?.let {
             TooltipIconButton(
-                Icons.Rounded.Delete,
+                ImageVector.vectorResource(R.drawable.ic_delete),
                 stringResource(R.string.media_viewer_delete),
                 it,
                 tint = MaterialTheme.colorScheme.error

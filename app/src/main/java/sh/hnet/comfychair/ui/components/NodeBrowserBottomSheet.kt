@@ -24,14 +24,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Cloud
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.FilterAltOff
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,10 +53,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -324,7 +318,7 @@ fun NodeBrowserBottomSheet(
                     title = if (searching) stringResource(R.string.node_browser_no_match, query.trim()) else stringResource(R.string.node_browser_no_results),
                     body = if (filterOn && slotType != null) stringResource(R.string.node_none_body) else null,
                     liftLabel = if (filterOn && slotType != null) stringResource(R.string.node_search_all) else null,
-                    liftIcon = Icons.Rounded.FilterAltOff,
+                    liftIcon = ImageVector.vectorResource(R.drawable.ic_filter_alt_off),
                     onLift = { filterOn = false }
                 )
             } else {
@@ -436,10 +430,10 @@ private fun FolderRow(folder: NodeBrowserTree.Folder, depth: Int, open: Boolean,
         else -> folder.name
     }
     val icon = when {
-        folder.kind == NodeBrowserTree.Kind.PACK -> Icons.Rounded.Extension
-        folder.kind == NodeBrowserTree.Kind.API -> Icons.Rounded.Cloud
-        open -> Icons.Rounded.FolderOpen
-        else -> Icons.Rounded.Folder
+        folder.kind == NodeBrowserTree.Kind.PACK -> ImageVector.vectorResource(R.drawable.ic_extension)
+        folder.kind == NodeBrowserTree.Kind.API -> ImageVector.vectorResource(R.drawable.ic_cloud)
+        open -> ImageVector.vectorResource(R.drawable.ic_folder_open)
+        else -> ImageVector.vectorResource(R.drawable.ic_folder)
     }
     SegmentedListItem(
         onClick = onClick,
@@ -463,7 +457,7 @@ private fun FolderRow(folder: NodeBrowserTree.Folder, depth: Int, open: Boolean,
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 Icon(
-                    if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    if (open) ImageVector.vectorResource(R.drawable.ic_expand_less) else ImageVector.vectorResource(R.drawable.ic_expand_more),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -524,7 +518,7 @@ private fun NodeTypeRow(
         trailingContent = if (nodeType.isCustom) {
             {
                 Icon(
-                    Icons.Rounded.Extension,
+                    ImageVector.vectorResource(R.drawable.ic_extension),
                     contentDescription = stringResource(R.string.content_description_custom_node),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)

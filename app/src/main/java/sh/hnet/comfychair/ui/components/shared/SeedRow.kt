@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Casino
-import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -18,7 +15,9 @@ import androidx.compose.material3.OutlinedIconToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.workflow.WorkflowConstraintsProvider
@@ -72,7 +71,7 @@ fun SeedRow(
             )
         ) {
             Icon(
-                imageVector = Icons.Filled.Shuffle,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_shuffle),
                 contentDescription = stringResource(R.string.label_random_seed)
             )
         }
@@ -102,7 +101,7 @@ fun SeedRow(
             )
         ) {
             Icon(
-                imageVector = Icons.Filled.Casino,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_casino),
                 contentDescription = stringResource(R.string.label_randomize_seed)
             )
         }

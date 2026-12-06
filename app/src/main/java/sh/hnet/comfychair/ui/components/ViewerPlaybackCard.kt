@@ -13,15 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowRightAlt
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -55,6 +46,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -222,7 +214,7 @@ fun ViewerPlaybackCard(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FrameStepButton(
-                        icon = Icons.Rounded.ChevronLeft,
+                        icon = ImageVector.vectorResource(R.drawable.ic_chevron_left),
                         label = stringResource(R.string.video_previous_frame),
                         enabled = !loading && !atStart,
                         onStep = { act { SharedVideoPlayer.stepFrame(-1) } }
@@ -240,13 +232,13 @@ fun ViewerPlaybackCard(
                             LoadingIndicator(Modifier.size(24.dp))
                         } else {
                             Icon(
-                                imageVector = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                imageVector = if (state.isPlaying) ImageVector.vectorResource(R.drawable.ic_pause) else ImageVector.vectorResource(R.drawable.ic_play_arrow),
                                 contentDescription = playLabel
                             )
                         }
                     }
                     FrameStepButton(
-                        icon = Icons.Rounded.ChevronRight,
+                        icon = ImageVector.vectorResource(R.drawable.ic_chevron_right),
                         label = stringResource(R.string.video_next_frame),
                         enabled = !loading && !atEnd,
                         onStep = { act { SharedVideoPlayer.stepFrame(1) } }
@@ -270,7 +262,7 @@ fun ViewerPlaybackCard(
                         }
                     ) {
                         Icon(
-                            imageVector = if (state.muted || noSound) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                            imageVector = if (state.muted || noSound) ImageVector.vectorResource(R.drawable.ic_volume_off) else ImageVector.vectorResource(R.drawable.ic_volume_up),
                             contentDescription = null
                         )
                     }
@@ -287,7 +279,7 @@ fun ViewerPlaybackCard(
                     ) {
                         Icon(
                             // A straight arrow when it plays once: repeat_on's filled box would read as a container
-                            imageVector = if (state.loop) Icons.Rounded.Repeat else Icons.AutoMirrored.Rounded.ArrowRightAlt,
+                            imageVector = if (state.loop) ImageVector.vectorResource(R.drawable.ic_repeat) else ImageVector.vectorResource(R.drawable.ic_arrow_right_alt),
                             contentDescription = null
                         )
                     }

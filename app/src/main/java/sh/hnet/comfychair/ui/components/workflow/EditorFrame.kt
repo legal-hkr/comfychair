@@ -18,29 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.StickyNote2
-import androidx.compose.material.icons.rounded.AccountTree
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.AutoFixHigh
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.DoNotDisturbOn
-import androidx.compose.material.icons.rounded.DriveFileRenameOutline
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.FitScreen
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.SelectAll
-import androidx.compose.material.icons.rounded.UnfoldMore
-import androidx.compose.material.icons.rounded.ViewModule
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -70,6 +47,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
@@ -163,7 +141,7 @@ fun EditorTopRow(
             ),
             modifier = Modifier.size(48.dp)
         ) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.content_description_back))
+            Icon(ImageVector.vectorResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.content_description_back))
         }
 
         // The pill as wide as its text; the rest of the row stays free, the control sits at the end
@@ -182,7 +160,7 @@ fun EditorTopRow(
                         .heightIn(min = 48.dp)
                         .semantics { contentDescription = "$clear, $selectedCount" }
                 ) {
-                    Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(selectedCount.toString())
                 }
@@ -195,7 +173,7 @@ fun EditorTopRow(
                 ),
                 modifier = Modifier.size(48.dp)
             ) {
-                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.button_edit_structure))
+                Icon(ImageVector.vectorResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.button_edit_structure))
             }
         }
     }
@@ -241,7 +219,7 @@ private fun TitlePill(
                     val (line1, line2) = pillLines(workflowName, current, level)
                     if (level != null && current !is EditorStatus.Connecting) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Layers, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(ImageVector.vectorResource(R.drawable.ic_layers), contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(level.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
@@ -259,11 +237,11 @@ private fun TitlePill(
                 }
                 if (current is EditorStatus.Connecting) {
                     IconButton(onClick = onCancelConnection) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.content_description_cancel_connection))
+                        Icon(ImageVector.vectorResource(R.drawable.ic_close), contentDescription = stringResource(R.string.content_description_cancel_connection))
                     }
                 } else if (level != null) {
                     Icon(
-                        Icons.Rounded.ArrowDropDown,
+                        ImageVector.vectorResource(R.drawable.ic_arrow_drop_down),
                         contentDescription = null,
                         modifier = Modifier
                             .padding(start = 4.dp, end = 12.dp)
@@ -313,8 +291,8 @@ private fun TitlePill(
                     val current = index == names.lastIndex
                     DropdownMenuItem(
                         text = { Text(name, fontWeight = if (current) FontWeight.Bold else null) },
-                        leadingIcon = { Icon(if (index == 0) Icons.Rounded.AccountTree else Icons.Rounded.Layers, contentDescription = null) },
-                        trailingContent = if (current) ({ Icon(Icons.Rounded.Check, contentDescription = null) }) else null,
+                        leadingIcon = { Icon(if (index == 0) ImageVector.vectorResource(R.drawable.ic_account_tree) else ImageVector.vectorResource(R.drawable.ic_layers), contentDescription = null) },
+                        trailingContent = if (current) ({ Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null) }) else null,
                         shape = MenuDefaults.itemShape(index, names.size).shape,
                         onClick = {
                             menuOpen = false
@@ -441,46 +419,46 @@ fun EditorToolbar(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.semantics { contentDescription = save }
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null)
+                    Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null)
                 }
             }
         ) {
             Row(Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()), verticalAlignment = Alignment.CenterVertically) {
                 // The whole graph's actions: in ⋮ with or without a selection, so the menu is always there
                 val graphActions = buildList {
-                    if (!edit.placement) add(MenuAction(R.string.workflow_editor_cleanup, Icons.Rounded.AutoFixHigh, edit.onCleanUp))
+                    if (!edit.placement) add(MenuAction(R.string.workflow_editor_cleanup, ImageVector.vectorResource(R.drawable.ic_auto_fix_high), edit.onCleanUp))
                     add(
                         MenuAction(
                             if (edit.placement) R.string.menu_disable_manual_placement else R.string.menu_enable_manual_placement,
-                            Icons.Rounded.GridView,
+                            ImageVector.vectorResource(R.drawable.ic_grid_view),
                             edit.onTogglePlacement
                         )
                     )
                 }
                 if (edit.selectedItems == 0) {
-                    TooltipIconButton(Icons.Rounded.Add, stringResource(R.string.workflow_editor_add_node), edit.onAddNode)
-                    TooltipIconButton(Icons.AutoMirrored.Rounded.StickyNote2, stringResource(R.string.workflow_editor_add_note), edit.onAddNote)
-                    val subgraph = listOfNotNull(edit.onRenameThisSubgraph?.let { MenuAction(R.string.sg_rename_this, Icons.Rounded.Edit, it) })
+                    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_add), stringResource(R.string.workflow_editor_add_node), edit.onAddNode)
+                    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_sticky_note_2), stringResource(R.string.workflow_editor_add_note), edit.onAddNote)
+                    val subgraph = listOfNotNull(edit.onRenameThisSubgraph?.let { MenuAction(R.string.sg_rename_this, ImageVector.vectorResource(R.drawable.ic_edit), it) })
                     EditMoreMenu(listOf(subgraph, graphActions).filter { it.isNotEmpty() })
                 } else {
                     val nodes = edit.selectedNodes > 0
-                    TooltipIconButton(Icons.Rounded.ContentCopy, stringResource(R.string.workflow_editor_duplicate_node), edit.onDuplicate, enabled = nodes)
-                    TooltipIconButton(Icons.Rounded.DoNotDisturbOn, stringResource(R.string.node_editor_bypass), edit.onBypass, enabled = nodes)
-                    TooltipIconButton(Icons.Rounded.SelectAll, stringResource(R.string.workflow_editor_group), edit.onGroup)
+                    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_content_copy), stringResource(R.string.workflow_editor_duplicate_node), edit.onDuplicate, enabled = nodes)
+                    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_do_not_disturb_on), stringResource(R.string.node_editor_bypass), edit.onBypass, enabled = nodes)
+                    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_select_all), stringResource(R.string.workflow_editor_group), edit.onGroup)
                     val more = listOfNotNull(
-                        edit.onRenameNode?.let { MenuAction(R.string.title_node_editor_rename, Icons.Rounded.DriveFileRenameOutline, it) },
-                        edit.onEditNote?.let { MenuAction(R.string.workflow_editor_edit_note_content, Icons.Rounded.EditNote, it) },
-                        edit.onRenameGroup?.let { MenuAction(R.string.title_workflow_editor_rename_group, Icons.Rounded.DriveFileRenameOutline, it) },
-                        MenuAction(R.string.workflow_editor_ungroup, Icons.Rounded.ViewModule, edit.onUngroup).takeIf { edit.canUngroup }
+                        edit.onRenameNode?.let { MenuAction(R.string.title_node_editor_rename, ImageVector.vectorResource(R.drawable.ic_drive_file_rename_outline), it) },
+                        edit.onEditNote?.let { MenuAction(R.string.workflow_editor_edit_note_content, ImageVector.vectorResource(R.drawable.ic_edit_note), it) },
+                        edit.onRenameGroup?.let { MenuAction(R.string.title_workflow_editor_rename_group, ImageVector.vectorResource(R.drawable.ic_drive_file_rename_outline), it) },
+                        MenuAction(R.string.workflow_editor_ungroup, ImageVector.vectorResource(R.drawable.ic_view_module), edit.onUngroup).takeIf { edit.canUngroup }
                     )
                     val subgraph = listOfNotNull(
-                        edit.onMakeSubgraph?.let { MenuAction(R.string.sg_make, Icons.Rounded.Layers, it) },
-                        edit.onUnpackSubgraph?.let { MenuAction(R.string.sg_unpack, Icons.Rounded.UnfoldMore, it) }
+                        edit.onMakeSubgraph?.let { MenuAction(R.string.sg_make, ImageVector.vectorResource(R.drawable.ic_layers), it) },
+                        edit.onUnpackSubgraph?.let { MenuAction(R.string.sg_unpack, ImageVector.vectorResource(R.drawable.ic_unfold_more), it) }
                     )
                     // Subgraphs first, then the selection's other actions, then the graph's
                     EditMoreMenu(listOf(subgraph, more, graphActions).filter { it.isNotEmpty() })
                     TooltipIconButton(
-                        Icons.Rounded.Delete,
+                        ImageVector.vectorResource(R.drawable.ic_delete),
                         stringResource(R.string.workflow_editor_delete_node),
                         edit.onDelete,
                         tint = MaterialTheme.colorScheme.error
@@ -504,7 +482,7 @@ fun EditorToolbar(
                         if (!canFinishMapping) disabled()
                     }
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null)
+                    Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null)
                 }
             }
         ) {
@@ -521,7 +499,7 @@ fun EditorToolbar(
 @Composable
 private fun ZoomGroup(zoom: EditorToolbarActions) {
     val percent = (zoom.scale * 100).toInt()
-    TooltipIconButton(Icons.Rounded.Remove, stringResource(R.string.workflow_editor_zoom_out), zoom.onZoomOut)
+    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_remove), stringResource(R.string.workflow_editor_zoom_out), zoom.onZoomOut)
     val zoomLabel = stringResource(R.string.content_description_zoom_level, percent)
     TextButton(
         onClick = zoom.onZoom100,
@@ -533,8 +511,8 @@ private fun ZoomGroup(zoom: EditorToolbarActions) {
             Text(stringResource(R.string.workflow_editor_zoom_percentage, percent), maxLines = 1)
         }
     }
-    TooltipIconButton(Icons.Rounded.Add, stringResource(R.string.workflow_editor_zoom_in), zoom.onZoomIn)
-    TooltipIconButton(Icons.Rounded.FitScreen, stringResource(R.string.workflow_editor_reset_zoom), zoom.onFit)
+    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_add), stringResource(R.string.workflow_editor_zoom_in), zoom.onZoomIn)
+    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_fit_screen), stringResource(R.string.workflow_editor_reset_zoom), zoom.onFit)
 }
 
 private class MenuAction(val labelRes: Int, val icon: ImageVector, val onClick: () -> Unit)
@@ -545,7 +523,7 @@ private class MenuAction(val labelRes: Int, val icon: ImageVector, val onClick: 
 private fun EditMoreMenu(groups: List<List<MenuAction>>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TooltipIconButton(Icons.Rounded.MoreVert, stringResource(R.string.workflow_editor_more), { open = true })
+        TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_more_vert), stringResource(R.string.workflow_editor_more), { open = true })
         DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
             groups.forEachIndexed { groupIndex, actions ->
                 if (groupIndex > 0) Spacer(Modifier.height(MenuDefaults.GroupSpacing))

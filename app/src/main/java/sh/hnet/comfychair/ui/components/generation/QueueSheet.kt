@@ -15,11 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ClearAll
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Group
-import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -42,12 +37,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
@@ -170,7 +167,7 @@ fun QueueSheet(generationViewModel: GenerationViewModel, onDismiss: () -> Unit) 
                             }
                         },
                         trailing = {
-                            TooltipIconButton(Icons.Rounded.Close, stringResource(R.string.content_description_cancel_job), {
+                            TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_close), stringResource(R.string.content_description_cancel_job), {
                                 generationViewModel.cancelGeneration(promptId) { reportFailure(it) }
                             })
                         }
@@ -212,13 +209,13 @@ fun QueueSheet(generationViewModel: GenerationViewModel, onDismiss: () -> Unit) 
                             // The first waiting job can't move further forward
                             if (position > 1) {
                                 TooltipIconButton(
-                                    Icons.Rounded.VerticalAlignTop,
+                                    ImageVector.vectorResource(R.drawable.ic_vertical_align_top),
                                     stringResource(R.string.content_description_move_job_to_front, title),
                                     { generationViewModel.moveToFront(promptId) { reportFailure(it) } }
                                 )
                             }
                             TooltipIconButton(
-                                Icons.Rounded.Close,
+                                ImageVector.vectorResource(R.drawable.ic_close),
                                 stringResource(R.string.content_description_remove_job, title),
                                 { generationViewModel.removeFromQueue(promptId) { reportFailure(it) } }
                             )
@@ -248,7 +245,7 @@ fun QueueSheet(generationViewModel: GenerationViewModel, onDismiss: () -> Unit) 
                     Spacer(Modifier.height(16.dp))
                     // Apart, at the end, confirmed: as Delete workflow on a workflow's page
                     SettingsActionButton(
-                        icon = Icons.Rounded.ClearAll,
+                        icon = ImageVector.vectorResource(R.drawable.ic_clear_all),
                         title = stringResource(R.string.button_clear_queue_confirm),
                         destructive = true,
                         onClick = { confirmClear = true }
@@ -265,7 +262,7 @@ fun QueueSheet(generationViewModel: GenerationViewModel, onDismiss: () -> Unit) 
             text = if (others > 0) pluralStringResource(R.plurals.msg_clear_queue_others, others, others)
                 else stringResource(R.string.msg_clear_queue_own),
             confirmLabel = stringResource(R.string.button_clear),
-            icon = Icons.Rounded.ClearAll,
+            icon = ImageVector.vectorResource(R.drawable.ic_clear_all),
             destructive = true,
             onDismiss = { confirmClear = false },
             onConfirm = {
@@ -308,7 +305,7 @@ private fun otherJobTitle(prompt: String?): String =
 private fun OtherClientIcon() {
     // The rows' leading avatar, neutral: not ours
     RowIconCircle(neutral = true) {
-        Icon(Icons.Rounded.Group, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(ImageVector.vectorResource(R.drawable.ic_group), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

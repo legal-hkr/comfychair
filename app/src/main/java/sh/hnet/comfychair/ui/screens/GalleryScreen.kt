@@ -29,24 +29,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.SelectAll
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -73,12 +55,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -339,7 +323,7 @@ fun GalleryScreen(
                                 ) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Icon(
-                                            imageVector = Icons.Default.Image,
+                                            imageVector = ImageVector.vectorResource(R.drawable.ic_image),
                                             contentDescription = null,
                                             modifier = Modifier.size(64.dp),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -401,19 +385,19 @@ fun GalleryScreen(
             val hasSelection = uiState.selectedItems.isNotEmpty()
             HorizontalFloatingToolbar(expanded = true) {
                 TooltipIconButton(
-                    Icons.Rounded.Download,
+                    ImageVector.vectorResource(R.drawable.ic_download),
                     stringResource(R.string.button_save_image),
                     { galleryViewModel.saveSelectedToGallery(context) },
                     enabled = hasSelection
                 )
                 TooltipIconButton(
-                    Icons.Rounded.Share,
+                    ImageVector.vectorResource(R.drawable.ic_share),
                     stringResource(R.string.button_share),
                     { galleryViewModel.shareSelected(context) },
                     enabled = hasSelection
                 )
                 TooltipIconButton(
-                    Icons.Rounded.Delete,
+                    ImageVector.vectorResource(R.drawable.ic_delete),
                     stringResource(R.string.button_delete_history_item),
                     { confirmDelete = true },
                     enabled = hasSelection,
@@ -431,7 +415,7 @@ fun GalleryScreen(
             title = stringResource(R.string.title_delete_selected),
             text = if (deletesMore) message + " " + stringResource(R.string.msg_delete_whole_jobs) else message,
             confirmLabel = stringResource(R.string.button_delete),
-            icon = Icons.Rounded.Delete,
+            icon = ImageVector.vectorResource(R.drawable.ic_delete),
             destructive = true,
             onDismiss = { confirmDelete = false },
             onConfirm = {
@@ -467,13 +451,13 @@ private fun GalleryTopBar(
             { Text(pluralStringResource(R.plurals.label_gallery_subtitle, itemCount, itemCount)) }
         } else null,
         navigationIcon = {
-            if (selecting) TooltipIconButton(Icons.Rounded.Close, stringResource(R.string.button_cancel_selection), onCloseSelection)
+            if (selecting) TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_close), stringResource(R.string.button_cancel_selection), onCloseSelection)
         },
         actions = {
             if (selecting) {
-                TooltipIconButton(Icons.Rounded.SelectAll, stringResource(R.string.button_select_all), onSelectAll)
+                TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_select_all), stringResource(R.string.button_select_all), onSelectAll)
             } else {
-                TooltipIconButton(Icons.Rounded.Checklist, stringResource(R.string.button_gallery_select), onSelect)
+                TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_checklist), stringResource(R.string.button_gallery_select), onSelect)
             }
         },
         windowInsets = WindowInsets(0, 0, 0, 0),
@@ -566,11 +550,11 @@ private fun GalleryTile(
                     ) {
                         Icon(
                             imageVector = if (isOfflineMode) {
-                                Icons.Default.CloudOff
+                                ImageVector.vectorResource(R.drawable.ic_cloud_off)
                             } else if (item.isVideo) {
-                                Icons.Default.PlayArrow
+                                ImageVector.vectorResource(R.drawable.ic_play_arrow)
                             } else {
-                                Icons.Default.Image
+                                ImageVector.vectorResource(R.drawable.ic_image)
                             },
                             contentDescription = if (isOfflineMode) {
                                 stringResource(R.string.content_description_not_cached)
@@ -603,9 +587,9 @@ private fun GalleryTile(
                 ) {
                     Icon(
                         imageVector = when {
-                            isSelected -> Icons.Rounded.Check
-                            goesWithSelection -> Icons.Rounded.Link
-                            else -> Icons.Rounded.RadioButtonUnchecked
+                            isSelected -> ImageVector.vectorResource(R.drawable.ic_check)
+                            goesWithSelection -> ImageVector.vectorResource(R.drawable.ic_link)
+                            else -> ImageVector.vectorResource(R.drawable.ic_radio_button_unchecked)
                         },
                         contentDescription = if (isSelected) stringResource(R.string.label_item_selected) else null,
                         tint = when {

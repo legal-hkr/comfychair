@@ -16,16 +16,6 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Login
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.DoNotDisturbOn
-import androidx.compose.material.icons.rounded.ExtensionOff
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -64,6 +54,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -73,6 +64,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -535,15 +527,15 @@ fun WorkflowGraphCanvas(
     val touchSlotRadiusPx = with(density) { 24.dp.toPx() }
     // State badges at the end of the title bar, and the link icon of pills the generation screen fills
     val icons = GraphIcons(
-        bypassed = rememberVectorPainter(Icons.Rounded.DoNotDisturbOn),
-        muted = rememberVectorPainter(Icons.Rounded.Block),
-        missing = rememberVectorPainter(Icons.Rounded.ExtensionOff),
-        link = rememberVectorPainter(Icons.Rounded.Link),
-        subgraph = rememberVectorPainter(Icons.Rounded.Layers),
-        open = rememberVectorPainter(Icons.Rounded.ChevronRight),
-        inputs = rememberVectorPainter(Icons.AutoMirrored.Rounded.Login),
-        outputs = rememberVectorPainter(Icons.AutoMirrored.Rounded.Logout),
-        shown = rememberVectorPainter(Icons.Rounded.Visibility)
+        bypassed = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_do_not_disturb_on)),
+        muted = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_block)),
+        missing = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_extension_off)),
+        link = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_link)),
+        subgraph = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_layers)),
+        open = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_chevron_right)),
+        inputs = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_login)),
+        outputs = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_logout)),
+        shown = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_visibility))
     )
     fun socketRadius(scale: Float) = (touchSlotRadiusPx / scale).coerceIn(slotHitRadius, 60f)
 

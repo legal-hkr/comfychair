@@ -27,17 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AccountTree
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Dns
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.KeyOff
-import androidx.compose.material.icons.rounded.SettingsBackupRestore
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -243,7 +233,7 @@ private fun WelcomePage(choice: WelcomeChoice?, onChoose: (WelcomeChoice) -> Uni
                         supporting = stringResource(R.string.desc_welcome_add_server),
                         selected = choice == WelcomeChoice.ADD_SERVER,
                         onSelect = { onChoose(WelcomeChoice.ADD_SERVER) },
-                        trailing = { Icon(Icons.Rounded.Dns, contentDescription = null) }
+                        trailing = { Icon(ImageVector.vectorResource(R.drawable.ic_dns), contentDescription = null) }
                     )
                 }
                 row { shapes ->
@@ -253,7 +243,7 @@ private fun WelcomePage(choice: WelcomeChoice?, onChoose: (WelcomeChoice) -> Uni
                         supporting = stringResource(R.string.desc_welcome_restore),
                         selected = choice == WelcomeChoice.RESTORE,
                         onSelect = { onChoose(WelcomeChoice.RESTORE) },
-                        trailing = { Icon(Icons.Rounded.SettingsBackupRestore, contentDescription = null) }
+                        trailing = { Icon(ImageVector.vectorResource(R.drawable.ic_settings_backup_restore), contentDescription = null) }
                     )
                 }
             }
@@ -270,7 +260,7 @@ private fun AddServerPage(state: ServerFormState, onBack: () -> Unit, onSaved: (
     val serverStorage = remember { ServerStorage(context.applicationContext) }
     FormPage(
         title = stringResource(R.string.title_welcome_add_server),
-        navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
+        navigationIcon = ImageVector.vectorResource(R.drawable.ic_arrow_back),
         navigationLabel = stringResource(R.string.content_description_back),
         onNavigate = onBack,
         confirmLabel = stringResource(R.string.button_save),
@@ -334,7 +324,7 @@ private fun RestorePage(onBack: () -> Unit, onRestored: () -> Unit) {
     val ready = step as? RestoreStep.Ready
     FormPage(
         title = stringResource(R.string.title_welcome_restore),
-        navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
+        navigationIcon = ImageVector.vectorResource(R.drawable.ic_arrow_back),
         navigationLabel = stringResource(R.string.content_description_back),
         onNavigate = onBack,
         confirmLabel = stringResource(
@@ -344,7 +334,7 @@ private fun RestorePage(onBack: () -> Unit, onRestored: () -> Unit) {
                 else -> R.string.button_backup_choose_another
             }
         ),
-        confirmIcon = if (ready != null) Icons.Rounded.SettingsBackupRestore else Icons.Rounded.FolderOpen,
+        confirmIcon = if (ready != null) ImageVector.vectorResource(R.drawable.ic_settings_backup_restore) else ImageVector.vectorResource(R.drawable.ic_folder_open),
         busy = busy,
         contentSpacing = 16.dp,
         onConfirm = {
@@ -421,10 +411,10 @@ private fun BackupContentsCard() {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(vertical = 6.dp)) {
-            BackupContentsRow(Icons.Rounded.Dns, stringResource(R.string.label_backup_item_servers), stringResource(R.string.desc_backup_item_servers))
-            BackupContentsRow(Icons.Rounded.AccountTree, stringResource(R.string.label_backup_item_workflows))
-            BackupContentsRow(Icons.Rounded.Bookmark, stringResource(R.string.label_backup_item_prompts))
-            BackupContentsRow(Icons.Rounded.Tune, stringResource(R.string.label_backup_item_settings))
+            BackupContentsRow(ImageVector.vectorResource(R.drawable.ic_dns), stringResource(R.string.label_backup_item_servers), stringResource(R.string.desc_backup_item_servers))
+            BackupContentsRow(ImageVector.vectorResource(R.drawable.ic_account_tree), stringResource(R.string.label_backup_item_workflows))
+            BackupContentsRow(ImageVector.vectorResource(R.drawable.ic_bookmark), stringResource(R.string.label_backup_item_prompts))
+            BackupContentsRow(ImageVector.vectorResource(R.drawable.ic_tune), stringResource(R.string.label_backup_item_settings))
         }
     }
 }
@@ -459,7 +449,7 @@ private fun NoCredentialsNote() {
             .padding(horizontal = 16.dp)
             .semantics(mergeDescendants = true) {}
     ) {
-        Icon(Icons.Rounded.KeyOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(ImageVector.vectorResource(R.drawable.ic_key_off), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             text = buildAnnotatedString {
                 withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)) {
@@ -495,7 +485,7 @@ private fun BackupFileCard(name: String, contents: BackupCheck.Valid, enabled: B
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp)
         ) {
-            RowIcon(Icons.Rounded.Description)
+            RowIcon(ImageVector.vectorResource(R.drawable.ic_description))
             Column(
                 Modifier
                     .weight(1f)
@@ -523,7 +513,7 @@ private fun RestoreErrorCard(title: String, body: String, onShow: (() -> Unit)? 
             .semantics { liveRegion = LiveRegionMode.Assertive }
     ) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Rounded.ErrorOutline, contentDescription = null)
+            Icon(ImageVector.vectorResource(R.drawable.ic_error), contentDescription = null)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(body, style = MaterialTheme.typography.bodyMedium)

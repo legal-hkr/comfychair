@@ -14,14 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -39,7 +31,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -109,7 +103,7 @@ fun FieldMappingCard(
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { onSelectField(fields[(index - 1).mod(fields.size)].field.fieldKey) }) {
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = stringResource(R.string.content_description_previous_field))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_keyboard_arrow_left), contentDescription = stringResource(R.string.content_description_previous_field))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                     Text(
@@ -121,7 +115,7 @@ fun FieldMappingCard(
                     MatchText(current)
                 }
                 IconButton(onClick = { onSelectField(fields[(index + 1).mod(fields.size)].field.fieldKey) }) {
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = stringResource(R.string.content_description_next_field))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_keyboard_arrow_right), contentDescription = stringResource(R.string.content_description_next_field))
                 }
             }
             if (current.candidates.isNotEmpty()) {
@@ -163,7 +157,7 @@ private fun PickCard(fieldName: String?, onCancel: () -> Unit, modifier: Modifie
                 )
                 IconButton(onClick = onCancel) {
                     Icon(
-                        Icons.Rounded.Close,
+                        ImageVector.vectorResource(R.drawable.ic_close),
                         contentDescription = stringResource(
                             if (fieldName == null) R.string.content_description_cancel_new_field else R.string.button_cancel
                         )
@@ -268,7 +262,7 @@ fun AllFieldsSheet(
                                 shapes = groupShapes(index, customFields.size),
                                 colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                                 supportingContent = { Text(field.targets.joinToString(", ", transform = targetLabel)) },
-                                leadingContent = { Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                leadingContent = { Icon(ImageVector.vectorResource(R.drawable.ic_check_circle), contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(field.name)
@@ -289,7 +283,7 @@ fun AllFieldsSheet(
                         .padding(top = if (customFields.isNotEmpty()) 12.dp else 0.dp)
                         .height(56.dp)
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.menu_add_field))
                 }
@@ -314,15 +308,15 @@ private fun FieldRow(
         supportingContent = { MatchText(field) },
         leadingContent = {
             when {
-                field.isMapped -> Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                field.isRequiredField -> Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                else -> Icon(Icons.Rounded.RadioButtonUnchecked, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                field.isMapped -> Icon(ImageVector.vectorResource(R.drawable.ic_check_circle), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                field.isRequiredField -> Icon(ImageVector.vectorResource(R.drawable.ic_error), contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                else -> Icon(ImageVector.vectorResource(R.drawable.ic_radio_button_unchecked), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         trailingContent = if (field.isMapped) {
             {
                 IconButton(onClick = { onClearField(key) }) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.content_description_clear))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_close), contentDescription = stringResource(R.string.content_description_clear))
                 }
             }
         } else null,

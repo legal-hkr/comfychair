@@ -21,12 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Backspace
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
@@ -55,8 +49,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -183,7 +179,7 @@ private fun PromptComposer(
             )
             if (text.isNotEmpty()) {
                 IconButton(onClick = onClear) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.content_description_clear))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_close), contentDescription = stringResource(R.string.content_description_clear))
                 }
             } else {
                 Spacer(Modifier.width(12.dp))
@@ -301,7 +297,7 @@ private fun PromptEditor(
                         )
                     }
                     Spacer(Modifier.weight(1f))
-                    TooltipIconButton(Icons.Rounded.Check, stringResource(R.string.button_done), onDismiss)
+                    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_check), stringResource(R.string.button_done), onDismiss)
                 }
 
                 TextField(
@@ -337,14 +333,14 @@ private fun PromptEditor(
                     if (tab == PromptTab.POSITIVE) {
                         PromptLibraryButton(positive, presetViewModel, presetUiState)
                         TooltipIconButton(
-                            Icons.Rounded.BookmarkAdd,
+                            ImageVector.vectorResource(R.drawable.ic_bookmark_add),
                             stringResource(R.string.metadata_save_prompt),
                             { presetViewModel.showSaveDialog(positive) },
                             enabled = positive.isNotBlank()
                         )
                     }
                     TooltipIconButton(
-                        Icons.AutoMirrored.Rounded.Backspace,
+                        ImageVector.vectorResource(R.drawable.ic_backspace),
                         stringResource(R.string.content_description_clear),
                         { onTextChange("") },
                         enabled = text.isNotEmpty()
@@ -356,7 +352,7 @@ private fun PromptEditor(
                         contentPadding = PaddingValues(horizontal = 20.dp),
                         modifier = Modifier.height(48.dp)
                     ) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Icon(ImageVector.vectorResource(R.drawable.ic_auto_awesome), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                         Text(stringResource(R.string.button_generate))
                     }

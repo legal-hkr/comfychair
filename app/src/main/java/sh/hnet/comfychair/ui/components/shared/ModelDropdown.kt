@@ -9,13 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -35,9 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -96,7 +91,7 @@ fun ChoiceRow(
                     overflow = TextOverflow.Ellipsis
                 )
             },
-            trailingContent = { Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.rotate(arrowRotation)) },
+            trailingContent = { Icon(ImageVector.vectorResource(R.drawable.ic_arrow_drop_down), contentDescription = null, modifier = Modifier.rotate(arrowRotation)) },
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = "$role, $selectedValue" }
@@ -162,10 +157,10 @@ fun ChoiceMenu(
                             text = { Text(node.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             shape = MenuDefaults.itemShape(index, rows.size).shape,
                             leadingIcon = {
-                                Icon(if (open) Icons.Rounded.FolderOpen else Icons.Rounded.Folder, contentDescription = null, modifier = indent)
+                                Icon(if (open) ImageVector.vectorResource(R.drawable.ic_folder_open) else ImageVector.vectorResource(R.drawable.ic_folder), contentDescription = null, modifier = indent)
                             },
                             trailingContent = {
-                                Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null)
+                                Icon(if (open) ImageVector.vectorResource(R.drawable.ic_expand_less) else ImageVector.vectorResource(R.drawable.ic_expand_more), contentDescription = null)
                             },
                             // Open closes back to its parent
                             onClick = { expandedPath = if (open) node.fullPath.substringBeforeLast('/', "") else node.fullPath },
@@ -178,7 +173,7 @@ fun ChoiceMenu(
                             text = { Text(node.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             shape = MenuDefaults.itemShape(index, rows.size).shape,
                             leadingIcon = {
-                                if (selected) Icon(Icons.Rounded.Check, contentDescription = null, modifier = indent)
+                                if (selected) Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null, modifier = indent)
                                 else Spacer(indent.size(24.dp))
                             },
                             onClick = { onSelect(node.fullPath) },

@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Cloud
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
@@ -34,7 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import sh.hnet.comfychair.R
@@ -85,7 +82,7 @@ fun ConnectionSplitButton(
             LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(iconSize))
         } else {
             Icon(
-                if (isOfflineMode) Icons.Rounded.CloudOff else Icons.Rounded.Link,
+                if (isOfflineMode) ImageVector.vectorResource(R.drawable.ic_cloud_off) else ImageVector.vectorResource(R.drawable.ic_link),
                 contentDescription = null,
                 modifier = Modifier.size(iconSize)
             )
@@ -140,7 +137,7 @@ fun ConnectionSplitButton(
                 ) {
                     val rotation = if (showMenu) 180f else 0f
                     Icon(
-                        Icons.Rounded.KeyboardArrowDown,
+                        ImageVector.vectorResource(R.drawable.ic_keyboard_arrow_down),
                         contentDescription = description,
                         modifier = Modifier
                             .size(SplitButtonDefaults.trailingButtonIconSizeFor(ButtonHeight))
@@ -154,7 +151,7 @@ fun ConnectionSplitButton(
                                 Text(stringResource(if (isOfflineMode) R.string.button_go_online else R.string.button_connect_offline))
                             },
                             leadingIcon = {
-                                Icon(if (isOfflineMode) Icons.Rounded.Cloud else Icons.Rounded.CloudOff, contentDescription = null)
+                                Icon(if (isOfflineMode) ImageVector.vectorResource(R.drawable.ic_cloud) else ImageVector.vectorResource(R.drawable.ic_cloud_off), contentDescription = null)
                             },
                             shape = MenuDefaults.itemShape(0, 1).shape,
                             enabled = isOfflineMode || hasSelectedServer,

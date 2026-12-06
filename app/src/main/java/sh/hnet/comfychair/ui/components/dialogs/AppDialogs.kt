@@ -26,13 +26,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,6 +62,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
@@ -290,7 +284,7 @@ fun DialogTextField(
             else -> null
         },
         isError = error != null,
-        trailingIcon = error?.let { { Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) } }
+        trailingIcon = error?.let { { Icon(ImageVector.vectorResource(R.drawable.ic_error), contentDescription = null, tint = MaterialTheme.colorScheme.error) } }
             ?: trailingAction,
         supportingText = (error ?: supporting)?.let { { Text(it) } },
         singleLine = !multiLine,
@@ -347,7 +341,7 @@ fun <T> DialogDropdownField(
                         text = { Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         shape = MenuDefaults.itemShape(index, options.size).shape,
                         leadingIcon = {
-                            if (isSelected) Icon(Icons.Rounded.Check, contentDescription = null)
+                            if (isSelected) Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null)
                             else Spacer(Modifier.size(24.dp))
                         },
                         onClick = {
@@ -499,7 +493,7 @@ fun DialogSecureField(
         trailingIcon = {
             IconButton(onClick = { visible = !visible }) {
                 Icon(
-                    if (visible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                    if (visible) ImageVector.vectorResource(R.drawable.ic_visibility_off) else ImageVector.vectorResource(R.drawable.ic_visibility),
                     contentDescription = stringResource(
                         if (visible) R.string.content_description_hide_password else R.string.content_description_show_password
                     )
@@ -585,7 +579,7 @@ fun FullScreenFormDialog(
     ) {
         FormPage(
             title = title,
-            navigationIcon = Icons.Rounded.Close,
+            navigationIcon = ImageVector.vectorResource(R.drawable.ic_close),
             navigationLabel = stringResource(R.string.content_description_close),
             onNavigate = close,
             confirmLabel = confirmLabel,
@@ -601,7 +595,7 @@ fun FullScreenFormDialog(
             text = stringResource(R.string.msg_discard_changes),
             confirmLabel = stringResource(R.string.button_discard),
             dismissLabel = stringResource(R.string.button_keep_editing),
-            icon = Icons.Rounded.Warning,
+            icon = ImageVector.vectorResource(R.drawable.ic_warning),
             destructive = true,
             onConfirm = onDismiss,
             onDismiss = { confirmDiscard = false }

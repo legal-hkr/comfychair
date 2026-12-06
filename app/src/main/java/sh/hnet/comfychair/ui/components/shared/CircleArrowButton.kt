@@ -3,17 +3,17 @@ package sh.hnet.comfychair.ui.components.shared
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import sh.hnet.comfychair.R
 
 /**
  * Round previous/next button used over media: the results strip and the full-screen viewer.
@@ -41,8 +41,8 @@ fun CircleArrowButton(
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = if (forward) Icons.AutoMirrored.Rounded.KeyboardArrowRight
-                else Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                imageVector = if (forward) ImageVector.vectorResource(R.drawable.ic_keyboard_arrow_right)
+                else ImageVector.vectorResource(R.drawable.ic_keyboard_arrow_left),
                 contentDescription = contentDescription,
                 modifier = Modifier.size(iconSize)
             )

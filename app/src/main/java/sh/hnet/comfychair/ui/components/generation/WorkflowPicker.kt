@@ -2,6 +2,7 @@
 
 package sh.hnet.comfychair.ui.components.generation
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,13 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountTree
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.ArrowDropUp
-import androidx.compose.material.icons.rounded.Brush
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenuGroup
@@ -36,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -59,15 +54,15 @@ class WorkflowGroup(
     val titleRes: Int?,
     val workflows: List<WorkflowItemBase>,
     val isCurrent: Boolean,
-    val icon: ImageVector,
+    @param:DrawableRes val icon: Int,
     val onSelect: (String) -> Unit
 )
 
 /** Icon of a workflow by kind: editing, inpainting, or any other. */
 object WorkflowIcons {
-    val default: ImageVector get() = Icons.Rounded.AccountTree
-    val editing: ImageVector get() = Icons.Rounded.Edit
-    val inpainting: ImageVector get() = Icons.Rounded.Brush
+    @DrawableRes val default = R.drawable.ic_account_tree
+    @DrawableRes val editing = R.drawable.ic_edit
+    @DrawableRes val inpainting = R.drawable.ic_brush
 }
 
 /**
@@ -108,7 +103,7 @@ fun WorkflowMenu(
                             text = { Text(workflow.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             shape = MenuDefaults.itemShape(index, group.workflows.size).shape,
                             leadingIcon = {
-                                if (selected) Icon(Icons.Rounded.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
+                                if (selected) Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null) else Spacer(Modifier.size(24.dp))
                             },
                             onClick = {
                                 onDismiss()
@@ -134,7 +129,7 @@ fun WorkflowMenu(
 @Composable
 fun WorkflowChip(
     workflowName: String,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     groups: List<WorkflowGroup>,
     modifier: Modifier = Modifier
 ) {
@@ -151,10 +146,10 @@ fun WorkflowChip(
                     modifier = Modifier.widthIn(max = 180.dp)
                 )
             },
-            leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+            leadingIcon = { Icon(ImageVector.vectorResource(icon), contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
             trailingIcon = {
                 Icon(
-                    if (expanded) Icons.Rounded.ArrowDropUp else Icons.Rounded.ArrowDropDown,
+                    if (expanded) ImageVector.vectorResource(R.drawable.ic_arrow_drop_up) else ImageVector.vectorResource(R.drawable.ic_arrow_drop_down),
                     contentDescription = null,
                     modifier = Modifier.size(AssistChipDefaults.IconSize)
                 )
@@ -179,7 +174,7 @@ fun WorkflowChip(
 @Composable
 fun WorkflowRow(
     workflowName: String,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     groups: List<WorkflowGroup>,
     modifier: Modifier = Modifier
 ) {
@@ -191,9 +186,9 @@ fun WorkflowRow(
             shapes = groupShapes(0, 1),
             colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
             supportingContent = { Text(role) },
-            leadingContent = { Icon(icon, contentDescription = null) },
+            leadingContent = { Icon(ImageVector.vectorResource(icon), contentDescription = null) },
             trailingContent = {
-                Icon(if (expanded) Icons.Rounded.ArrowDropUp else Icons.Rounded.ArrowDropDown, contentDescription = null)
+                Icon(if (expanded) ImageVector.vectorResource(R.drawable.ic_arrow_drop_up) else ImageVector.vectorResource(R.drawable.ic_arrow_drop_down), contentDescription = null)
             },
             modifier = Modifier
                 .fillMaxWidth()

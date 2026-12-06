@@ -1,6 +1,5 @@
 package sh.hnet.comfychair.ui.components.shared
 
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.runtime.getValue
 
 /**

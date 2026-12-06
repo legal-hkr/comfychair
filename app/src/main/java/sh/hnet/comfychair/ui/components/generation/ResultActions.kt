@@ -4,22 +4,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AddPhotoAlternate
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.MovieFilter
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
@@ -44,6 +35,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -130,7 +122,7 @@ class ResultMedia(
 }
 
 /** An action that sends the result to another screen (the menu's primary group). */
-class ResultSendAction(val labelRes: Int, val icon: ImageVector, val onClick: () -> Unit)
+class ResultSendAction(val labelRes: Int, @param:DrawableRes val icon: Int, val onClick: () -> Unit)
 
 /**
  * Send actions for an image result: edit it in Image to Image, animate it in Image to Video and, where the screen
@@ -145,9 +137,9 @@ fun imageSendActions(
 ): List<ResultSendAction> {
     val loadImage: suspend () -> SourceMedia? = { load()?.let { SourceMedia.Image(it) } }
     return listOfNotNull(
-        ResultSendAction(R.string.button_edit_this_image, Icons.Rounded.Edit) { onUseAsSource(SourceTarget.IMAGE_TO_IMAGE, loadImage) },
-        ResultSendAction(R.string.button_animate_it, Icons.Rounded.Animation) { onUseAsSource(SourceTarget.IMAGE_TO_VIDEO, loadImage) },
-        onUseAsReference?.let { ResultSendAction(R.string.button_use_as_reference, Icons.Rounded.AddPhotoAlternate, it) }
+        ResultSendAction(R.string.button_edit_this_image, R.drawable.ic_edit) { onUseAsSource(SourceTarget.IMAGE_TO_IMAGE, loadImage) },
+        ResultSendAction(R.string.button_animate_it, R.drawable.ic_animation) { onUseAsSource(SourceTarget.IMAGE_TO_VIDEO, loadImage) },
+        onUseAsReference?.let { ResultSendAction(R.string.button_use_as_reference, R.drawable.ic_add_photo_alternate, it) }
     )
 }
 
@@ -157,8 +149,8 @@ fun imageSendActions(
  */
 fun videoSendActions(onUseAsSource: UseAsSource, loadVideo: suspend () -> SourceMedia?): List<ResultSendAction> =
     listOf(
-        ResultSendAction(R.string.button_edit_this_video, Icons.Rounded.MovieFilter) { onUseAsSource(SourceTarget.VIDEO_TO_VIDEO, loadVideo) },
-        ResultSendAction(R.string.button_animate_last_frame, Icons.Rounded.Animation) { onUseAsSource(SourceTarget.IMAGE_TO_VIDEO, loadVideo) }
+        ResultSendAction(R.string.button_edit_this_video, R.drawable.ic_movie_filter) { onUseAsSource(SourceTarget.VIDEO_TO_VIDEO, loadVideo) },
+        ResultSendAction(R.string.button_animate_last_frame, R.drawable.ic_animation) { onUseAsSource(SourceTarget.IMAGE_TO_VIDEO, loadVideo) }
     )
 
 /** Send actions for a result of either kind. */
@@ -234,7 +226,9 @@ fun BoxScope.ResultActionsMenu(
                 // A toggle: TalkBack announces its expanded state itself
                 modifier = Modifier.semantics { contentDescription = description }
             ) {
-                val icon by remember { derivedStateOf { if (checkedProgress > 0.5f) Icons.Rounded.Close else Icons.Rounded.MoreHoriz } }
+                val close = ImageVector.vectorResource(R.drawable.ic_close)
+                val more = ImageVector.vectorResource(R.drawable.ic_more_horiz)
+                val icon by remember(close, more) { derivedStateOf { if (checkedProgress > 0.5f) close else more } }
                 Icon(
                     painter = rememberVectorPainter(icon),
                     contentDescription = null,
@@ -246,7 +240,7 @@ fun BoxScope.ResultActionsMenu(
         sendActions.forEach { action ->
             FloatingActionButtonMenuItem(
                 onClick = { act { action.onClick() } },
-                icon = { Icon(action.icon, contentDescription = null) },
+                icon = { Icon(ImageVector.vectorResource(action.icon), contentDescription = null) },
                 text = { MenuItemText(stringResource(action.labelRes)) },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -266,7 +260,7 @@ fun BoxScope.ResultActionsMenu(
                         detailsLoading = false
                     }
                 },
-                icon = { Icon(Icons.Rounded.Info, contentDescription = null) },
+                icon = { Icon(ImageVector.vectorResource(R.drawable.ic_info), contentDescription = null) },
                 text = { MenuItemText(stringResource(R.string.button_details)) },
                 modifier = gap,
                 containerColor = secondaryContainer,
@@ -287,7 +281,7 @@ fun BoxScope.ResultActionsMenu(
                     }
                 }
             },
-            icon = { Icon(Icons.Rounded.Share, contentDescription = null) },
+            icon = { Icon(ImageVector.vectorResource(R.drawable.ic_share), contentDescription = null) },
             text = { MenuItemText(stringResource(R.string.button_share_result)) },
             modifier = if (media.loadDetails == null) gap else Modifier,
             containerColor = secondaryContainer,
@@ -304,7 +298,7 @@ fun BoxScope.ResultActionsMenu(
                     AppErrors.notify(context, messageRes)
                 }
             },
-            icon = { Icon(Icons.Rounded.Download, contentDescription = null) },
+            icon = { Icon(ImageVector.vectorResource(R.drawable.ic_download), contentDescription = null) },
             text = { MenuItemText(stringResource(R.string.button_save_result)) },
             containerColor = secondaryContainer,
             contentColor = secondaryContent

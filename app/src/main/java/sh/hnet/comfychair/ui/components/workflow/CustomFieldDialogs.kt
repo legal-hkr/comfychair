@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,7 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -197,7 +195,7 @@ fun EditFieldDialog(
                             Text(input, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton(onClick = { kept = kept - target }) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.content_description_remove_field_value, nodeTitle, input))
+                            Icon(ImageVector.vectorResource(R.drawable.ic_close), contentDescription = stringResource(R.string.content_description_remove_field_value, nodeTitle, input))
                         }
                     }
                 }
@@ -207,7 +205,7 @@ fun EditFieldDialog(
                     onClick = { add(name, kept) },
                     shapes = groupShapes(rows - 1, rows),
                     colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
-                    leadingContent = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                    leadingContent = { Icon(ImageVector.vectorResource(R.drawable.ic_add), contentDescription = null) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.button_add_value))
@@ -274,7 +272,7 @@ fun BuiltInFieldDialog(
             trailingAction = if (!isBuiltIn) {
                 {
                     IconButton(onClick = { name = builtInName }) {
-                        Icon(Icons.Rounded.RestartAlt, contentDescription = stringResource(R.string.content_description_use_builtin_name, builtInName))
+                        Icon(ImageVector.vectorResource(R.drawable.ic_restart_alt), contentDescription = stringResource(R.string.content_description_use_builtin_name, builtInName))
                     }
                 }
             } else null

@@ -4,13 +4,12 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Rule
-import androidx.compose.material.icons.rounded.ExtensionOff
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.WorkflowType
 import sh.hnet.comfychair.WorkflowTypeDisplay
@@ -92,7 +91,7 @@ fun MissingNodesDialog(
 ) {
     val context = LocalContext.current
     InfoDialog(
-        icon = Icons.Rounded.ExtensionOff,
+        icon = ImageVector.vectorResource(R.drawable.ic_extension_off),
         title = stringResource(R.string.title_missing_on_server),
         text = pluralStringResource(R.plurals.msg_missing_nodes_count, missingNodes.size, missingNodes.size),
         details = missingNodes,
@@ -121,7 +120,7 @@ fun MissingFieldsDialog(
 ) {
     val typeName = type?.let { stringResource(WorkflowTypeDisplay.getDisplayNameResId(it)) } ?: ""
     InfoDialog(
-        icon = Icons.AutoMirrored.Rounded.Rule,
+        icon = ImageVector.vectorResource(R.drawable.ic_rule),
         title = stringResource(R.string.title_missing_fields),
         text = stringResource(R.string.msg_missing_fields_none, typeName),
         details = missingFields,

@@ -53,7 +53,6 @@ private val COMPONENTS = listOf(
     "Guava" to License.APACHE,
     "JSpecify" to License.APACHE,
     "JetBrains Java Annotations" to License.APACHE,
-    "Material Icons" to License.APACHE,
     "Material Symbols" to License.APACHE,
 )
 

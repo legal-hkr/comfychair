@@ -27,11 +27,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BrokenImage
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -53,10 +48,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -241,7 +238,7 @@ private fun FromDeviceTile(onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(Icons.Rounded.Upload, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(28.dp))
+        Icon(ImageVector.vectorResource(R.drawable.ic_upload), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(28.dp))
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.source_from_device),
@@ -270,7 +267,7 @@ private fun ServerFileTile(file: ServerInputs.File, video: Boolean, selected: Bo
     ) {
         when {
             image != null -> Image(image, contentDescription = file.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            !isLoading -> Icon(Icons.Rounded.BrokenImage, contentDescription = file.name, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            !isLoading -> Icon(ImageVector.vectorResource(R.drawable.ic_broken_image), contentDescription = file.name, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (video && bitmap != null) {
             MediaCache.getVideoDurationMs(key)?.let { DurationBadge(it, Modifier.align(Alignment.BottomEnd).padding(6.dp)) }
@@ -285,7 +282,7 @@ private fun ServerFileTile(file: ServerInputs.File, video: Boolean, selected: Bo
                     .background(MaterialTheme.colorScheme.primary, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
+                Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -294,7 +291,7 @@ private fun ServerFileTile(file: ServerInputs.File, video: Boolean, selected: Bo
 @Composable
 private fun OfflineNote() {
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(Icons.Rounded.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
+        Icon(ImageVector.vectorResource(R.drawable.ic_cloud_off), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
         Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.source_offline_title), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(4.dp))

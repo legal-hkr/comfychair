@@ -1,7 +1,7 @@
 package sh.hnet.comfychair.ui.components.config
 
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Stable
-import androidx.compose.ui.graphics.vector.ImageVector
 import sh.hnet.comfychair.model.LoraSelection
 import sh.hnet.comfychair.ui.components.generation.WorkflowGroup
 import sh.hnet.comfychair.ui.components.shared.WorkflowItemBase
@@ -30,7 +30,7 @@ data class WorkflowConfig(
     val onWorkflowChange: (String) -> Unit,
     /** The workflow menu's groups (Image to Image: one per mode) */
     val groups: List<WorkflowGroup>,
-    val icon: ImageVector
+    @param:DrawableRes val icon: Int
 )
 
 /**

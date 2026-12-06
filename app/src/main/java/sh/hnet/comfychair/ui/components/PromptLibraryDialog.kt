@@ -17,21 +17,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.FilterAltOff
-import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -60,9 +45,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -119,8 +106,9 @@ fun PromptLibraryDialog(
     val resources = LocalResources.current
     val favoritesLabel = stringResource(R.string.prompt_library_filter_favorites)
     val filters = buildList {
+        // The chip shows its star only while the filter is off (a check when on): outlined, as a favorite not set
         add(SearchFilter("favorites", favoritesLabel, filterFavoritesOnly, onToggleFavoritesFilter) {
-            Icon(Icons.Rounded.StarOutline, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+            Icon(ImageVector.vectorResource(R.drawable.ic_star_outlined), contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
         })
         availableTags.sortedWith(compareByDescending<String> { tagCounts[it] ?: 0 }.thenBy { it.lowercase() }).forEach { tag ->
             add(SearchFilter("tag_$tag", tag, tag in selectedTags, { onTagToggle(tag) }))
@@ -138,7 +126,7 @@ fun PromptLibraryDialog(
                     modifier = Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
                 ) {
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.content_description_close))
+                        Icon(ImageVector.vectorResource(R.drawable.ic_close), contentDescription = stringResource(R.string.content_description_close))
                     }
                     Text(
                         stringResource(R.string.title_prompt_library),
@@ -170,7 +158,7 @@ fun PromptLibraryDialog(
                             else stringResource(R.string.msg_prompt_library_no_match),
                         body = if (filtersOn) stringResource(R.string.prompts_none_body) else null,
                         liftLabel = if (filtersOn) stringResource(R.string.prompts_search_all) else null,
-                        liftIcon = Icons.Rounded.FilterAltOff,
+                        liftIcon = ImageVector.vectorResource(R.drawable.ic_filter_alt_off),
                         onLift = onClearFilters
                     )
                 } else if (presets.isEmpty()) {
@@ -209,7 +197,7 @@ fun PromptLibraryDialog(
             title = stringResource(R.string.title_delete_named, preset.name),
             text = stringResource(R.string.msg_delete_prompt),
             confirmLabel = stringResource(R.string.button_delete),
-            icon = Icons.Rounded.Delete,
+            icon = ImageVector.vectorResource(R.drawable.ic_delete),
             destructive = true,
             onConfirm = { onDeletePreset(preset.id) },
             onDismiss = { presetToDelete = null }
@@ -228,7 +216,7 @@ private fun LibraryEmptyState(filtering: Boolean, onSaveCurrent: (() -> Unit)?, 
             .padding(24.dp)
     ) {
         Icon(
-            if (filtering) Icons.Rounded.SearchOff else Icons.Rounded.BookmarkBorder,
+            if (filtering) ImageVector.vectorResource(R.drawable.ic_search_off) else ImageVector.vectorResource(R.drawable.ic_bookmark),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(48.dp)
@@ -274,7 +262,7 @@ private fun PresetRow(
             trailingContent = {
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
-                        if (preset.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                        if (preset.isFavorite) ImageVector.vectorResource(R.drawable.ic_star) else ImageVector.vectorResource(R.drawable.ic_star_outlined),
                         contentDescription = stringResource(R.string.prompt_preset_toggle_favorite),
                         tint = if (preset.isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -287,8 +275,8 @@ private fun PresetRow(
         DropdownMenuPopup(expanded = showMenu, onDismissRequest = { showMenu = false }) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2)) {
                 listOf(
-                    Triple(R.string.prompt_preset_edit, Icons.Rounded.Edit, onEdit),
-                    Triple(R.string.prompt_preset_duplicate, Icons.Rounded.ContentCopy, onDuplicate)
+                    Triple(R.string.prompt_preset_edit, ImageVector.vectorResource(R.drawable.ic_edit), onEdit),
+                    Triple(R.string.prompt_preset_duplicate, ImageVector.vectorResource(R.drawable.ic_content_copy), onDuplicate)
                 ).forEachIndexed { index, (labelRes, icon, action) ->
                     DropdownMenuItem(
                         text = { Text(stringResource(labelRes)) },
@@ -306,7 +294,7 @@ private fun PresetRow(
                 val error = MaterialTheme.colorScheme.error
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.prompt_preset_delete), color = error) },
-                    leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = error) },
+                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_delete), contentDescription = null, tint = error) },
                     shape = MenuDefaults.itemShape(0, 1).shape,
                     onClick = {
                         showMenu = false

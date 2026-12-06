@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonMenu
@@ -25,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
 
@@ -60,7 +59,7 @@ fun MainActionMenu(icon: ImageVector, text: String, items: List<MainActionItem>,
                 onClick = { expanded = !expanded },
                 icon = {
                     Crossfade(expanded, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) { open ->
-                        Icon(if (open) Icons.Rounded.Close else icon, contentDescription = if (open) stringResource(R.string.content_description_close) else null)
+                        Icon(if (open) ImageVector.vectorResource(R.drawable.ic_close) else icon, contentDescription = if (open) stringResource(R.string.content_description_close) else null)
                     }
                 },
                 text = { Text(text) },

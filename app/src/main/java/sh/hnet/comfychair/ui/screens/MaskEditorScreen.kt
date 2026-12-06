@@ -10,13 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.InvertColors
-import androidx.compose.material.icons.filled.LineWeight
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -41,8 +34,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.cache.MaskEditorStateHolder
@@ -112,7 +106,7 @@ fun MaskEditorScreen(
                         shapes = ButtonGroupDefaults.connectedLeadingButtonShapes()
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Brush,
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_brush),
                             contentDescription = stringResource(R.string.option_paint_mode)
                         )
                     }
@@ -129,7 +123,7 @@ fun MaskEditorScreen(
                         shapes = ButtonGroupDefaults.connectedTrailingButtonShapes()
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.ink_eraser_24px),
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_ink_eraser),
                             contentDescription = stringResource(R.string.option_eraser_mode)
                         )
                     }
@@ -139,7 +133,7 @@ fun MaskEditorScreen(
                 Box {
                     IconButton(onClick = { showBrushSizePopup = true }) {
                         Icon(
-                            imageVector = Icons.Default.LineWeight,
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_line_weight),
                             contentDescription = stringResource(R.string.label_brush_size)
                         )
                     }
@@ -172,7 +166,7 @@ fun MaskEditorScreen(
                 Box {
                     IconButton(onClick = { showMoreMenu = true }) {
                         Icon(
-                            imageVector = Icons.Default.MoreVert,
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_more_vert),
                             contentDescription = stringResource(R.string.button_more_options)
                         )
                     }
@@ -191,7 +185,7 @@ fun MaskEditorScreen(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Default.Clear,
+                                        imageVector = ImageVector.vectorResource(R.drawable.ic_clear),
                                         contentDescription = null
                                     )
                                 }
@@ -205,7 +199,7 @@ fun MaskEditorScreen(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Default.InvertColors,
+                                        imageVector = ImageVector.vectorResource(R.drawable.ic_invert_colors),
                                         contentDescription = null
                                     )
                                 }
@@ -226,7 +220,7 @@ fun MaskEditorScreen(
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
         ) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back),
                 contentDescription = stringResource(R.string.content_description_back)
             )
         }

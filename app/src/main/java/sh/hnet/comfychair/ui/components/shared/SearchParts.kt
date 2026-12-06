@@ -10,12 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -44,6 +38,7 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -77,11 +72,11 @@ fun SearchField(state: TextFieldState, placeholder: String, modifier: Modifier =
         searchBarState = searchBarState,
         onSearch = { keyboard?.hide() },
         placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+        leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_search), contentDescription = null) },
         trailingIcon = if (state.text.isNotEmpty()) {
             {
                 IconButton(onClick = { state.clearText() }) {
-                    Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.button_clear_search))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_clear), contentDescription = stringResource(R.string.button_clear_search))
                 }
             }
         } else null,
@@ -175,7 +170,7 @@ private fun FilterChipOf(filter: SearchFilter) {
         onClick = filter.onToggle,
         label = { Text(filter.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = if (filter.selected) {
-            { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+            { Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
         } else filter.leading
     )
 }
@@ -190,7 +185,7 @@ private fun MoreChip(label: String, hidden: List<SearchFilter>) {
             selected = hidden.any { it.selected },
             onClick = { open = true },
             label = { Text(label, maxLines = 1) },
-            trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+            trailingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_arrow_drop_down), contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
         )
         DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1), modifier = Modifier.menuScroll()) {
@@ -199,7 +194,7 @@ private fun MoreChip(label: String, hidden: List<SearchFilter>) {
                         text = { Text(filter.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         shape = MenuDefaults.itemShape(index, hidden.size).shape,
                         leadingIcon = {
-                            if (filter.selected) Icon(Icons.Rounded.Check, contentDescription = null)
+                            if (filter.selected) Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null)
                             else Spacer(Modifier.size(24.dp))
                         },
                         onClick = filter.onToggle
@@ -241,7 +236,7 @@ fun SearchEmptyState(
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 32.dp)
     ) {
-        Icon(Icons.Rounded.SearchOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(36.dp))
+        Icon(ImageVector.vectorResource(R.drawable.ic_search_off), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(36.dp))
         Spacer(Modifier.height(12.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         if (body != null) {

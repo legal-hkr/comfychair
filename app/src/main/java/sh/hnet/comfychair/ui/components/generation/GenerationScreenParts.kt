@@ -1,5 +1,6 @@
 package sh.hnet.comfychair.ui.components.generation
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,8 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconToggleButton
@@ -59,6 +58,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -405,7 +405,7 @@ fun rememberJobSubmitter(
 fun RecipeChips(
     state: CommonGenerationState,
     viewModel: BaseGenerationViewModel<*>,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     groups: List<WorkflowGroup>
 ) {
     val workflowName = state.selectedWorkflow
@@ -507,7 +507,7 @@ fun GenerationControls(
                 .size(56.dp)
                 .semantics { stateDescription = optionsState }
         ) {
-            Icon(Icons.Rounded.Tune, contentDescription = optionsLabel)
+            Icon(ImageVector.vectorResource(R.drawable.ic_tune), contentDescription = optionsLabel)
         }
     }
 }

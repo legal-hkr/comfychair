@@ -8,11 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.NewReleases
-import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -24,10 +19,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -87,7 +84,7 @@ fun AboutSettingsScreen(
                     val count = notes.changelog.itemCount
                     SettingsNavigationRow(
                         shapes = shapes,
-                        icon = Icons.Rounded.NewReleases,
+                        icon = ImageVector.vectorResource(R.drawable.ic_new_releases),
                         title = stringResource(R.string.whats_new_title),
                         supporting = if (count > 0) {
                             pluralStringResource(R.plurals.whats_new_row_supporting, count, notes.version, count)
@@ -102,7 +99,7 @@ fun AboutSettingsScreen(
             row { shapes ->
                 SettingsNavigationRow(
                     shapes = shapes,
-                    icon = Icons.Rounded.WorkspacePremium,
+                    icon = ImageVector.vectorResource(R.drawable.ic_workspace_premium),
                     title = stringResource(R.string.title_about_license),
                     supporting = stringResource(R.string.label_about_license_name),
                     onClick = onOpenLicense
@@ -111,7 +108,7 @@ fun AboutSettingsScreen(
             row { shapes ->
                 SettingsNavigationRow(
                     shapes = shapes,
-                    icon = Icons.Rounded.Description,
+                    icon = ImageVector.vectorResource(R.drawable.ic_description),
                     title = stringResource(R.string.label_licenses),
                     supporting = stringResource(R.string.desc_licenses),
                     onClick = onOpenLicenses
@@ -120,7 +117,7 @@ fun AboutSettingsScreen(
             row { shapes ->
                 SettingsLinkRow(
                     shapes = shapes,
-                    icon = Icons.Rounded.Code,
+                    icon = ImageVector.vectorResource(R.drawable.ic_code),
                     title = stringResource(R.string.title_about_source),
                     supporting = SOURCE_ADDRESS,
                     onClick = {

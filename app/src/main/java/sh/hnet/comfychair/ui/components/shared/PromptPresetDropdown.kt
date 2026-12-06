@@ -7,15 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -31,7 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -63,7 +56,7 @@ fun PromptPresetDropdown(
     Box(modifier = modifier) {
         IconButton(onClick = { expanded = true }) {
             Icon(
-                imageVector = if (activePresetId != null) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                imageVector = if (activePresetId != null) ImageVector.vectorResource(R.drawable.ic_bookmark) else ImageVector.vectorResource(R.drawable.ic_bookmark_outlined),
                 contentDescription = stringResource(R.string.button_prompt_presets),
                 tint = if (activePresetId != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -100,7 +93,7 @@ fun PromptPresetDropdown(
                                 },
                                 shape = MenuDefaults.itemShape(index, favorites.size).shape,
                                 leadingIcon = {
-                                    if (selected) Icon(Icons.Rounded.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
+                                    if (selected) Icon(ImageVector.vectorResource(R.drawable.ic_check), contentDescription = null) else Spacer(Modifier.size(24.dp))
                                 },
                                 onClick = {
                                     close()
@@ -122,7 +115,7 @@ fun PromptPresetDropdown(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.prompt_presets_open_library)) },
                     shape = MenuDefaults.itemShape(0, 2).shape,
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.LibraryBooks, contentDescription = null) },
+                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_library_books), contentDescription = null) },
                     onClick = {
                         close()
                         onOpenLibrary()
@@ -132,7 +125,7 @@ fun PromptPresetDropdown(
                     text = { Text(stringResource(R.string.prompt_presets_save_current)) },
                     shape = MenuDefaults.itemShape(1, 2).shape,
                     enabled = !currentPromptIsEmpty,
-                    leadingIcon = { Icon(Icons.Rounded.BookmarkAdd, contentDescription = null) },
+                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_bookmark_add), contentDescription = null) },
                     onClick = {
                         close()
                         onSaveCurrentPrompt()
@@ -145,7 +138,7 @@ fun PromptPresetDropdown(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.prompt_preset_reset_prompt), color = error) },
                     shape = MenuDefaults.itemShape(0, 1).shape,
-                    leadingIcon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null, tint = error) },
+                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_restart_alt), contentDescription = null, tint = error) },
                     onClick = {
                         close()
                         onResetPrompt()

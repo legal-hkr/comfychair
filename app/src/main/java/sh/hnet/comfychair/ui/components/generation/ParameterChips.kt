@@ -10,10 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Casino
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
@@ -38,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -123,7 +120,7 @@ private fun SeedChip(state: CommonGenerationState, viewModel: BaseGenerationView
     ParameterChip(
         title = stringResource(R.string.label_seed),
         label = if (state.randomSeed) stringResource(R.string.option_seed_random) else state.seed,
-        icon = if (state.randomSeed) Icons.Rounded.Casino else Icons.Rounded.Lock,
+        icon = if (state.randomSeed) ImageVector.vectorResource(R.drawable.ic_casino) else ImageVector.vectorResource(R.drawable.ic_lock),
         isError = !state.randomSeed && state.seedError != null
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
@@ -153,7 +150,7 @@ private fun SeedChip(state: CommonGenerationState, viewModel: BaseGenerationView
             textStyle = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
             trailingIcon = {
                 TooltipIconButton(
-                    Icons.Rounded.Casino,
+                    ImageVector.vectorResource(R.drawable.ic_casino),
                     stringResource(R.string.label_randomize_seed),
                     viewModel::onRandomizeSeed,
                     enabled = !state.randomSeed
@@ -163,7 +160,7 @@ private fun SeedChip(state: CommonGenerationState, viewModel: BaseGenerationView
         )
         // The seed the last job of this screen actually got, also when it was random
         TextButton(onClick = viewModel::onReuseLastSeed, enabled = lastSeed != null) {
-            Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(ImageVector.vectorResource(R.drawable.ic_history), contentDescription = null, modifier = Modifier.size(18.dp))
             Text(
                 stringResource(R.string.button_reuse_last_seed),
                 modifier = Modifier.padding(start = 8.dp)

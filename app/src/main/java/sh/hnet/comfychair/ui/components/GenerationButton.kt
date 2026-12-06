@@ -9,12 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Cancel
-import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -35,8 +29,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -109,7 +105,7 @@ fun GenerationButton(
                 // Drawn in the button's content color, so it shows on the filled container
                 LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(iconSize))
             } else {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(iconSize))
+                Icon(ImageVector.vectorResource(R.drawable.ic_auto_awesome), contentDescription = null, modifier = Modifier.size(iconSize))
             }
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
             Text(
@@ -143,7 +139,7 @@ fun GenerationButton(
                 modifier = Modifier.size(ButtonHeight)
             ) {
                 Icon(
-                    Icons.Default.KeyboardArrowDown,
+                    ImageVector.vectorResource(R.drawable.ic_keyboard_arrow_down),
                     contentDescription = stringResource(R.string.content_description_queue_menu),
                     modifier = Modifier.rotate(iconRotation)
                 )
@@ -162,7 +158,7 @@ fun GenerationButton(
                             showMenu = false
                             onAddToFrontOfQueue()
                         },
-                        leadingIcon = { Icon(Icons.Rounded.VerticalAlignTop, contentDescription = null) }
+                        leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_vertical_align_top), contentDescription = null) }
                     )
                 }
                 // Only when the running job is yours: another client's job isn't yours to stop
@@ -177,7 +173,7 @@ fun GenerationButton(
                                 showMenu = false
                                 onCancelOwnJob()
                             },
-                            leadingIcon = { Icon(Icons.Rounded.Cancel, contentDescription = null) },
+                            leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_cancel), contentDescription = null) },
                             colors = MenuDefaults.itemColors(textColor = error, leadingIconColor = error)
                         )
                     }

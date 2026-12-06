@@ -21,11 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -56,12 +51,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -243,7 +240,7 @@ private fun LinkedValues(values: List<LinkedValue>, onOpenNode: (String) -> Unit
                 shapes = groupShapes(index, values.size),
                 colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 supportingContent = { Text(stringResource(R.string.label_node_values_linked_from, value.sourceOutput, value.sourceTitle)) },
-                trailingContent = { Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null) },
+                trailingContent = { Icon(ImageVector.vectorResource(R.drawable.ic_arrow_forward), contentDescription = null) },
                 modifier = Modifier.semantics { onClick(label = open) { onOpenNode(value.sourceNodeId); true } }
             ) {
                 Text(Subgraphs.displayName(value.inputName))
@@ -290,7 +287,7 @@ private fun LinkedInputs(inputs: List<Pair<String, String>>, fieldNames: Map<Str
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Icon(Icons.Rounded.Link, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(ImageVector.vectorResource(R.drawable.ic_link), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -397,7 +394,7 @@ private fun InputEditor(
                 )
                 FilledTonalIconButton(onClick = onReset) {
                     Icon(
-                        Icons.Rounded.RestartAlt,
+                        ImageVector.vectorResource(R.drawable.ic_restart_alt),
                         contentDescription = stringResource(R.string.content_description_reset_value, input.name, original)
                     )
                 }
@@ -844,7 +841,7 @@ private fun ImagePreview(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.BrokenImage,
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_broken_image),
                         contentDescription = null,
                         modifier = Modifier.size(32.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant

@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,9 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.heading
@@ -72,7 +72,7 @@ fun WhatsNewSettingsScreen(onNavigateBack: () -> Unit) {
             row { shapes ->
                 SettingsLinkRow(
                     shapes = shapes,
-                    icon = Icons.Rounded.History,
+                    icon = ImageVector.vectorResource(R.drawable.ic_history),
                     title = stringResource(R.string.whats_new_all_releases),
                     supporting = stringResource(R.string.whats_new_on_github),
                     onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_ADDRESS))) }

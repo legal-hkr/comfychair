@@ -20,10 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,6 +49,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -104,7 +101,7 @@ fun SettingsPage(
                 title = titleText,
                 subtitle = subtitleText,
                 navigationIcon = {
-                    TooltipIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.content_description_back), onNavigateBack)
+                    TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_arrow_back), stringResource(R.string.content_description_back), onNavigateBack)
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 scrollBehavior = scrollBehavior
@@ -310,7 +307,7 @@ fun SettingsNavigationRow(
                         Text(it, modifier = Modifier.padding(horizontal = 4.dp))
                     }
                 }
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+                Icon(ImageVector.vectorResource(R.drawable.ic_keyboard_arrow_right), contentDescription = null)
             }
         },
         supportingContent = supporting?.let { { Text(it) } }
@@ -489,7 +486,7 @@ fun SettingsLinkRow(
         shapes = shapes,
         colors = rowColors(),
         leadingContent = { RowIcon(icon) },
-        trailingContent = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) },
+        trailingContent = { Icon(ImageVector.vectorResource(R.drawable.ic_open_in_new), contentDescription = null) },
         supportingContent = supporting?.let { { Text(it) } }
     ) {
         Text(title)

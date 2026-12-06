@@ -1,14 +1,5 @@
 package sh.hnet.comfychair.ui.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -23,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,8 +60,8 @@ fun MainNavigationBar(
         TabItem(
             selected = currentTab == OutputTab.IMAGE,
             label = stringResource(R.string.nav_tab_image),
-            selectedIcon = Icons.Filled.Image,
-            icon = Icons.Outlined.Image,
+            selectedIcon = ImageVector.vectorResource(R.drawable.ic_image),
+            icon = ImageVector.vectorResource(R.drawable.ic_image_outlined),
             badgeCount = ownJobs[OutputTab.IMAGE] ?: 0,
             badgeDot = OutputTab.IMAGE in unseenResults,
             onClick = { navController.navigateToScreen(lastImageRoute) },
@@ -78,8 +70,8 @@ fun MainNavigationBar(
         TabItem(
             selected = currentTab == OutputTab.VIDEO,
             label = stringResource(R.string.nav_tab_video),
-            selectedIcon = Icons.Filled.Movie,
-            icon = Icons.Outlined.Movie,
+            selectedIcon = ImageVector.vectorResource(R.drawable.ic_movie),
+            icon = ImageVector.vectorResource(R.drawable.ic_movie_outlined),
             badgeCount = ownJobs[OutputTab.VIDEO] ?: 0,
             badgeDot = OutputTab.VIDEO in unseenResults,
             onClick = { navController.navigateToScreen(lastVideoRoute) },
@@ -88,16 +80,16 @@ fun MainNavigationBar(
         TabItem(
             selected = currentRoute == MainRoute.Gallery,
             label = stringResource(R.string.nav_gallery),
-            selectedIcon = Icons.Filled.PhotoLibrary,
-            icon = Icons.Outlined.PhotoLibrary,
+            selectedIcon = ImageVector.vectorResource(R.drawable.ic_photo_library),
+            icon = ImageVector.vectorResource(R.drawable.ic_photo_library_outlined),
             onClick = { navController.navigateToScreen(MainRoute.Gallery) },
             onReselect = { onReopen(MainRoute.Gallery) }
         )
         TabItem(
             selected = isSettingsRoute(navBackStackEntry?.destination?.route),
             label = stringResource(R.string.action_settings),
-            selectedIcon = Icons.Filled.Settings,
-            icon = Icons.Outlined.Settings,
+            selectedIcon = ImageVector.vectorResource(R.drawable.ic_settings),
+            icon = ImageVector.vectorResource(R.drawable.ic_settings_outlined),
             onClick = { navController.navigateToScreen(MainRoute.Settings) },
             onReselect = { onReopen(MainRoute.Settings) }
         )

@@ -5,13 +5,6 @@ package sh.hnet.comfychair.ui.screens.settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.SaveAlt
-import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
@@ -20,8 +13,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -58,7 +53,7 @@ fun BackupSettingsPage(viewModel: SettingsViewModel, onNavigateBack: () -> Unit)
             row { shapes ->
                 SettingsActionRow(
                     shapes = shapes,
-                    icon = Icons.Rounded.SaveAlt,
+                    icon = ImageVector.vectorResource(R.drawable.ic_save_alt),
                     title = stringResource(R.string.button_backup_create),
                     onClick = { saveLauncher.launch("comfychair_backup_${timestamp()}.json") }
                 )
@@ -66,7 +61,7 @@ fun BackupSettingsPage(viewModel: SettingsViewModel, onNavigateBack: () -> Unit)
             row { shapes ->
                 SettingsActionRow(
                     shapes = shapes,
-                    icon = Icons.Rounded.SettingsBackupRestore,
+                    icon = ImageVector.vectorResource(R.drawable.ic_settings_backup_restore),
                     title = stringResource(R.string.button_backup_restore),
                     onClick = { restoreLauncher.launch("application/json") }
                 )
@@ -84,7 +79,7 @@ fun CacheSettingsPage(viewModel: SettingsViewModel, onNavigateBack: () -> Unit) 
     SettingsPage(stringResource(R.string.title_settings_cache_page), onNavigateBack) {
         SettingsDescription(stringResource(R.string.desc_settings_cache_page))
         SettingsActionButton(
-            icon = Icons.Rounded.DeleteSweep,
+            icon = ImageVector.vectorResource(R.drawable.ic_delete_sweep),
             title = stringResource(R.string.button_clear_cache),
             destructive = true,
             onClick = { confirm = true }
@@ -96,7 +91,7 @@ fun CacheSettingsPage(viewModel: SettingsViewModel, onNavigateBack: () -> Unit) 
             title = stringResource(R.string.title_confirm_clear_cache),
             text = stringResource(R.string.msg_confirm_clear_cache),
             confirmLabel = stringResource(R.string.button_clear),
-            icon = Icons.Rounded.DeleteSweep,
+            icon = ImageVector.vectorResource(R.drawable.ic_delete_sweep),
             onConfirm = { viewModel.clearCache(context) },
             onDismiss = { confirm = false }
         )
@@ -136,7 +131,7 @@ fun DebugLogSettingsPage(viewModel: SettingsViewModel, onNavigateBack: () -> Uni
                 row { shapes ->
                     SettingsActionRow(
                         shapes = shapes,
-                        icon = Icons.Rounded.BugReport,
+                        icon = ImageVector.vectorResource(R.drawable.ic_bug_report),
                         title = stringResource(R.string.button_debug_logging_view),
                         onClick = { showViewer = true }
                     )
@@ -166,7 +161,7 @@ fun ResetSettingsPage(viewModel: SettingsViewModel, onNavigateBack: () -> Unit) 
             row { shapes ->
                 SettingsActionRow(
                     shapes = shapes,
-                    icon = Icons.Rounded.RestartAlt,
+                    icon = ImageVector.vectorResource(R.drawable.ic_restart_alt),
                     title = stringResource(R.string.button_reset_prompts_and_library),
                     destructive = true,
                     onClick = { confirmPrompts = true }
@@ -175,7 +170,7 @@ fun ResetSettingsPage(viewModel: SettingsViewModel, onNavigateBack: () -> Unit) 
             row { shapes ->
                 SettingsActionRow(
                     shapes = shapes,
-                    icon = Icons.Rounded.Restore,
+                    icon = ImageVector.vectorResource(R.drawable.ic_restore),
                     title = stringResource(R.string.button_restore_defaults),
                     destructive = true,
                     onClick = { confirmDefaults = true }
@@ -189,7 +184,7 @@ fun ResetSettingsPage(viewModel: SettingsViewModel, onNavigateBack: () -> Unit) 
             title = stringResource(R.string.title_confirm_reset_prompts),
             text = stringResource(R.string.msg_confirm_reset_prompts),
             confirmLabel = stringResource(R.string.button_reset),
-            icon = Icons.Rounded.RestartAlt,
+            icon = ImageVector.vectorResource(R.drawable.ic_restart_alt),
             onConfirm = { viewModel.resetPromptsAndLibrary(context) },
             onDismiss = { confirmPrompts = false }
         )
@@ -199,7 +194,7 @@ fun ResetSettingsPage(viewModel: SettingsViewModel, onNavigateBack: () -> Unit) 
             title = stringResource(R.string.title_confirm_restore_defaults),
             text = stringResource(R.string.msg_confirm_restore_defaults),
             confirmLabel = stringResource(R.string.button_restore),
-            icon = Icons.Rounded.Restore,
+            icon = ImageVector.vectorResource(R.drawable.ic_restore),
             onConfirm = { viewModel.restoreDefaults(context) },
             onDismiss = { confirmDefaults = false }
         )

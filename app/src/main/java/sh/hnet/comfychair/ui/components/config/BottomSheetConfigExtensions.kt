@@ -1,6 +1,6 @@
 package sh.hnet.comfychair.ui.components.config
 
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.DrawableRes
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.ui.components.generation.WorkflowGroup
 import sh.hnet.comfychair.ui.components.generation.WorkflowIcons
@@ -33,7 +33,7 @@ fun CommonGenerationState.toBottomSheetConfig(
     callbacks: UnifiedCallbacks,
     itiConfig: ItiConfig? = null,
     workflowGroups: List<WorkflowGroup> = singleWorkflowGroup(availableWorkflows, callbacks.onWorkflowChange),
-    workflowIcon: ImageVector = WorkflowIcons.default
+    @DrawableRes workflowIcon: Int = WorkflowIcons.default
 ): BottomSheetConfig {
     val caps = capabilities
     return BottomSheetConfig(
@@ -179,7 +179,7 @@ fun ImageToImageUiState.workflowGroups(
 }
 
 /** Icon of Image to Image's current kind of workflow. */
-val ImageToImageUiState.workflowIcon: ImageVector
+val ImageToImageUiState.workflowIcon: Int
     get() = if (mode == ImageToImageMode.EDITING) WorkflowIcons.editing else WorkflowIcons.inpainting
 
 /**

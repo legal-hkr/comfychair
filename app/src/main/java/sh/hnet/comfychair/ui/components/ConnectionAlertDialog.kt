@@ -2,14 +2,11 @@
 
 package sh.hnet.comfychair.ui.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.GppMaybe
-import androidx.compose.material.icons.rounded.HourglassEmpty
-import androidx.compose.material.icons.rounded.LockClock
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.connection.ConnectionFailure
 import sh.hnet.comfychair.ui.components.dialogs.ActionDialog
@@ -71,10 +68,10 @@ fun ConnectionAlertDialog(
     }
     ActionDialog(
         icon = when {
-            isCertificateFailure -> Icons.Rounded.GppMaybe
-            isAuthFailure -> Icons.Rounded.LockClock
-            isStallFailure -> Icons.Rounded.HourglassEmpty
-            else -> Icons.Rounded.CloudOff
+            isCertificateFailure -> ImageVector.vectorResource(R.drawable.ic_gpp_maybe)
+            isAuthFailure -> ImageVector.vectorResource(R.drawable.ic_lock_clock)
+            isStallFailure -> ImageVector.vectorResource(R.drawable.ic_hourglass)
+            else -> ImageVector.vectorResource(R.drawable.ic_cloud_off)
         },
         title = title,
         text = text,

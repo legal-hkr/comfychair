@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M800 686 274 160h48q7 -51 46 -85.5t92 -34.5q52 0 91 34.5t47 85.5h122q33 0 56.5 23.5T800 240v134q36 18 58 52t22 74q0 41 -22 75t-58 51v60ZM200 840q-34 0 -57 -23t-23 -57v-125q0 -11 8 -19.5t19 -10.5q39 -8 66 -36.5t27 -68.5q0 -39 -27 -67t-66 -37q-11 -3 -19 -11.5t-8 -19.5v-205l680 680H200Zm648 64q-12 12 -28.5 12T791 904L55 169q-12 -12 -12 -28.5T55 112q12 -12 28.5 -12t28.5 12l736 736q12 12 12 28t-12 28Z"/>
+</vector>

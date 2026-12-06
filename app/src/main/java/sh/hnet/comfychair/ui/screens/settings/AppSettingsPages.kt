@@ -6,8 +6,6 @@ import android.app.LocaleManager
 import android.content.Context
 import android.os.LocaleList
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
@@ -16,8 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.storage.MediaStorageMode
 import sh.hnet.comfychair.ui.components.settings.ConfirmDestructiveDialog
@@ -147,7 +147,7 @@ fun MediaPrivacySettingsPage(viewModel: SettingsViewModel, onNavigateBack: () ->
             title = stringResource(R.string.title_media_storage_memory_only_confirm),
             text = stringResource(R.string.msg_media_storage_memory_only_confirm),
             confirmLabel = stringResource(R.string.button_delete),
-            icon = Icons.Rounded.Memory,
+            icon = ImageVector.vectorResource(R.drawable.ic_memory),
             onConfirm = { viewModel.setMediaStorageMode(context, MediaStorageMode.MEMORY_ONLY) },
             onDismiss = { confirmMemoryOnly = false }
         )

@@ -10,10 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.GppMaybe
-import androidx.compose.material.icons.rounded.NoEncryption
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,8 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
@@ -56,7 +54,7 @@ fun CertificateTrustDialog(
         confirmLabel = stringResource(R.string.button_trust_certificate),
         onConfirm = onTrust,
         onDismiss = onCancel,
-        icon = Icons.Rounded.GppMaybe,
+        icon = ImageVector.vectorResource(R.drawable.ic_gpp_maybe),
         destructive = true
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -85,7 +83,7 @@ fun CertificateTrustDialog(
                         clipboard.setPrimaryClip(ClipData.newPlainText("fingerprint", pending.fingerprint))
                         Toast.makeText(context, R.string.msg_copied_to_clipboard, Toast.LENGTH_SHORT).show()
                     }) {
-                        Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.button_copy_to_clipboard))
+                        Icon(ImageVector.vectorResource(R.drawable.ic_content_copy), contentDescription = stringResource(R.string.button_copy_to_clipboard))
                     }
                 }
             }
@@ -126,7 +124,7 @@ fun InsecureFallbackDialog(
         confirmLabel = stringResource(R.string.button_connect_over_http),
         onConfirm = onConnectOverHttp,
         onDismiss = onCancel,
-        icon = Icons.Rounded.NoEncryption,
+        icon = ImageVector.vectorResource(R.drawable.ic_no_encryption),
         destructive = true
     )
 }
