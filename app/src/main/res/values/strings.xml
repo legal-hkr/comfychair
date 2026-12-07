@@ -979,6 +979,24 @@
     <string name="prompts_none_title">No prompts match “%1$s”</string>
     <string name="prompts_none_body">Check the spelling, or search all prompts.</string>
     <string name="prompts_search_all">Search all prompts</string>
+    <!-- Templates of the prompt library (GH #64) -->
+    <string name="label_templates_count">Templates: %1$d</string>
+    <string name="msg_templates_merged">Templates merged into the prompt</string>
+    <string name="hint_prompt_template">Write {prompt} where a prompt goes to save this as a template.</string>
+    <string name="button_selection_to_placeholder">Selection to {prompt}</string>
+    <string name="error_prompt_placeholder_once">Use {prompt} only once.</string>
+    <string name="button_add_template">Add template</string>
+    <string name="label_all_templates">All templates</string>
+    <string name="button_new_template">New template</string>
+    <string name="hint_new_template">Write {prompt} where your words go</string>
+    <string name="button_merge_into_text">Merge into text</string>
+    <string name="button_edit_template">Edit template</string>
+    <string name="button_remove_template">Remove</string>
+    <string name="msg_template_merged">Merged “%1$s” into the text</string>
+    <string name="button_new_prompt">New prompt</string>
+    <string name="title_new_prompt">New prompt</string>
+    <string name="button_insert_placeholder">Insert {prompt}</string>
+    <string name="hint_your_words">Your words</string>
     <string name="msg_prompt_library_empty">No saved prompts</string>
     <string name="msg_delete_prompt">It will be removed from the prompt library.</string>
     <string name="msg_prompt_library_no_match">No prompts match</string>

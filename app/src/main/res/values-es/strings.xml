@@ -968,6 +968,24 @@
     <string name="prompts_none_title">Ningún prompt coincide con «%1$s»</string>
     <string name="prompts_none_body">Revisa la ortografía o busca en todos los prompts.</string>
     <string name="prompts_search_all">Buscar en todos los prompts</string>
+    <!-- Templates of the prompt library (GH #64) -->
+    <string name="label_templates_count">Plantillas: %1$d</string>
+    <string name="msg_templates_merged">Plantillas integradas en el prompt</string>
+    <string name="hint_prompt_template">Escribe {prompt} donde va un prompt para guardarlo como plantilla.</string>
+    <string name="button_selection_to_placeholder">Selección a {prompt}</string>
+    <string name="error_prompt_placeholder_once">Usa {prompt} solo una vez.</string>
+    <string name="button_add_template">Añadir plantilla</string>
+    <string name="label_all_templates">Todas las plantillas</string>
+    <string name="button_new_template">Nueva plantilla</string>
+    <string name="hint_new_template">Escribe {prompt} donde va tu texto</string>
+    <string name="button_merge_into_text">Integrar en el texto</string>
+    <string name="button_edit_template">Editar plantilla</string>
+    <string name="button_remove_template">Quitar</string>
+    <string name="msg_template_merged">«%1$s» integrado en el texto</string>
+    <string name="button_new_prompt">Nuevo prompt</string>
+    <string name="title_new_prompt">Nuevo prompt</string>
+    <string name="button_insert_placeholder">Insertar {prompt}</string>
+    <string name="hint_your_words">Tu texto</string>
     <string name="msg_prompt_library_empty">Sin prompts guardados</string>
     <string name="msg_delete_prompt">Se eliminará de la biblioteca de prompts.</string>
     <string name="msg_prompt_library_no_match">Ningún prompt coincide</string>

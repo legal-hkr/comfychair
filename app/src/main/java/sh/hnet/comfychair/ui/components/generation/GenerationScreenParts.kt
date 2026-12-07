@@ -657,6 +657,9 @@ fun PromptPresetDialogs(
             onTagToggle = { presetViewModel.onTagToggle(it) },
             onToggleFavoritesFilter = { presetViewModel.onToggleFavoritesFilter() },
             onPresetSelected = { presetViewModel.onPresetSelected(it) },
+            onTemplateApplied = { presetViewModel.onTemplateApplied(it, currentPrompt) },
+            onNewPrompt = { presetViewModel.showNewDialog() },
+            messages = presetViewModel.libraryMessages,
             onToggleFavorite = { presetViewModel.onToggleFavorite(it) },
             onEditPreset = { presetViewModel.showEditDialog(it) },
             onDuplicatePreset = { presetViewModel.onDuplicatePreset(it) },
@@ -673,6 +676,7 @@ fun PromptPresetDialogs(
         PromptPresetDialog(
             editingPreset = presetUiState.editingPreset,
             currentPrompt = presetUiState.currentPromptForSave,
+            writingNew = presetUiState.writingNew,
             existingTags = presetUiState.availableTags,
             isNameTaken = { name, excludeId -> presetViewModel.isNameTaken(name, excludeId) },
             onDismiss = { presetViewModel.dismissSaveDialog() },

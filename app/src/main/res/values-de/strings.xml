@@ -944,6 +944,24 @@
     <string name="prompts_none_title">Keine Prompts passen zu „%1$s“</string>
     <string name="prompts_none_body">Prüfe die Schreibweise oder durchsuche alle Prompts.</string>
     <string name="prompts_search_all">Alle Prompts durchsuchen</string>
+    <!-- Templates of the prompt library (GH #64) -->
+    <string name="label_templates_count">Vorlagen: %1$d</string>
+    <string name="msg_templates_merged">Vorlagen in den Prompt übernommen</string>
+    <string name="hint_prompt_template">Mit {prompt} an der Stelle, an die ein Prompt gehört, wird dies als Vorlage gespeichert.</string>
+    <string name="button_selection_to_placeholder">Auswahl zu {prompt}</string>
+    <string name="error_prompt_placeholder_once">{prompt} nur einmal verwenden.</string>
+    <string name="button_add_template">Vorlage hinzufügen</string>
+    <string name="label_all_templates">Alle Vorlagen</string>
+    <string name="button_new_template">Neue Vorlage</string>
+    <string name="hint_new_template">{prompt} dort schreiben, wo der eigene Text hingehört</string>
+    <string name="button_merge_into_text">In den Text übernehmen</string>
+    <string name="button_edit_template">Vorlage bearbeiten</string>
+    <string name="button_remove_template">Entfernen</string>
+    <string name="msg_template_merged">„%1$s“ in den Text übernommen</string>
+    <string name="button_new_prompt">Neuer Prompt</string>
+    <string name="title_new_prompt">Neuer Prompt</string>
+    <string name="button_insert_placeholder">{prompt} einfügen</string>
+    <string name="hint_your_words">Eigener Text</string>
     <string name="msg_prompt_library_empty">Keine gespeicherten Prompts</string>
     <string name="msg_delete_prompt">Er wird aus der Prompt-Bibliothek entfernt.</string>
     <string name="msg_prompt_library_no_match">Keine passenden Prompts</string>

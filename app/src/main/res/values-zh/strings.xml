@@ -924,6 +924,24 @@
     <string name="prompts_none_title">没有与“%1$s”匹配的提示词</string>
     <string name="prompts_none_body">请检查拼写，或搜索全部提示词。</string>
     <string name="prompts_search_all">搜索全部提示词</string>
+    <!-- Templates of the prompt library (GH #64) -->
+    <string name="label_templates_count">模板：%1$d</string>
+    <string name="msg_templates_merged">模板已并入提示词</string>
+    <string name="hint_prompt_template">在提示词应出现的位置写入 {prompt}，即可保存为模板。</string>
+    <string name="button_selection_to_placeholder">选中内容转为 {prompt}</string>
+    <string name="error_prompt_placeholder_once">{prompt} 只能使用一次。</string>
+    <string name="button_add_template">添加模板</string>
+    <string name="label_all_templates">全部模板</string>
+    <string name="button_new_template">新建模板</string>
+    <string name="hint_new_template">在你的文字应出现的位置写入 {prompt}</string>
+    <string name="button_merge_into_text">并入文本</string>
+    <string name="button_edit_template">编辑模板</string>
+    <string name="button_remove_template">移除</string>
+    <string name="msg_template_merged">已将“%1$s”并入文本</string>
+    <string name="button_new_prompt">新建提示词</string>
+    <string name="title_new_prompt">新建提示词</string>
+    <string name="button_insert_placeholder">插入 {prompt}</string>
+    <string name="hint_your_words">你的文字</string>
     <string name="msg_prompt_library_empty">暂无保存的提示词</string>
     <string name="msg_delete_prompt">它将从提示词库中移除。</string>
     <string name="msg_prompt_library_no_match">没有匹配的提示词</string>

@@ -1,11 +1,15 @@
 package sh.hnet.comfychair.storage
 
 import android.content.Context
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.json.JSONArray
+import org.json.JSONObject
+import sh.hnet.comfychair.model.PromptBrick
+import sh.hnet.comfychair.model.PromptComposition
 import sh.hnet.comfychair.model.PromptPreset
 import sh.hnet.comfychair.model.ScreenType
 
@@ -16,9 +20,14 @@ import sh.hnet.comfychair.model.ScreenType
 class PromptPresetStorage(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    // Written as the prompt is typed: apart from the library, so a keystroke doesn't rewrite it
+    private val compositionPrefs = context.getSharedPreferences(COMPOSITIONS_PREFS_NAME, Context.MODE_PRIVATE)
+
     companion object {
         const val PREFS_NAME = "PromptPresetPrefs"
+        private const val COMPOSITIONS_PREFS_NAME = "PromptCompositionPrefs"
         private const val KEY_PRESETS_JSON = "presets_json"
+        private const val KEY_COMPOSITIONS_PREFIX = "compositions_"
         const val MAX_FAVORITES_PER_SCREEN = 8
 
         private val _changes = MutableStateFlow(0)
@@ -117,6 +126,7 @@ class PromptPresetStorage(context: Context) {
      */
     fun clearAll() {
         prefs.edit().remove(KEY_PRESETS_JSON).apply()
+        compositionPrefs.edit { clear() }
         _changes.update { it + 1 }
     }
 
@@ -166,5 +176,43 @@ class PromptPresetStorage(context: Context) {
      */
     fun getFavoriteCount(screenType: ScreenType): Int {
         return getPresetsForScreen(screenType).count { it.isFavorite }
+    }
+
+    /**
+     * The prompts of [screenType] with templates applied ([PromptComposition]), the most recent first: a prompt restored
+     * after a restart gets its templates back while its text is theirs. Not in the backup, and no [changes]: they only
+     * explain prompts, which are stored plain.
+     */
+    fun getCompositions(screenType: ScreenType): List<PromptComposition> {
+        val json = compositionPrefs.getString(KEY_COMPOSITIONS_PREFIX + screenType.name, null) ?: return emptyList()
+        return try {
+            val array = JSONArray(json)
+            (0 until array.length()).mapNotNull { i ->
+                val item = array.getJSONObject(i)
+                val bricks = item.optJSONArray("bricks") ?: return@mapNotNull null
+                PromptComposition(
+                    original = item.optString("original", ""),
+                    bricks = (0 until bricks.length()).map { b ->
+                        val brick = bricks.getJSONObject(b)
+                        PromptBrick(brick.optString("presetId"), brick.optString("text"))
+                    }
+                )
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveCompositions(screenType: ScreenType, compositions: List<PromptComposition>) {
+        val array = JSONArray()
+        compositions.forEach { composition ->
+            array.put(JSONObject().apply {
+                put("original", composition.original)
+                put("bricks", JSONArray().apply {
+                    composition.bricks.forEach { put(JSONObject().put("presetId", it.presetId).put("text", it.text)) }
+                })
+            })
+        }
+        compositionPrefs.edit { putString(KEY_COMPOSITIONS_PREFIX + screenType.name, array.toString()) }
     }
 }

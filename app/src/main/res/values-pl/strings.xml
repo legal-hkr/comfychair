@@ -990,6 +990,24 @@
     <string name="prompts_none_title">Żaden prompt nie pasuje do „%1$s”</string>
     <string name="prompts_none_body">Sprawdź pisownię albo szukaj wśród wszystkich promptów.</string>
     <string name="prompts_search_all">Szukaj wśród wszystkich</string>
+    <!-- Templates of the prompt library (GH #64) -->
+    <string name="label_templates_count">Szablony: %1$d</string>
+    <string name="msg_templates_merged">Szablony scalone z tekstem</string>
+    <string name="hint_prompt_template">Tekst z {prompt} zapisze się jako szablon: w miejsce {prompt} trafi bieżący prompt.</string>
+    <string name="button_selection_to_placeholder">Zaznaczenie na {prompt}</string>
+    <string name="error_prompt_placeholder_once">{prompt} może wystąpić tylko raz.</string>
+    <string name="button_add_template">Dodaj szablon</string>
+    <string name="label_all_templates">Wszystkie szablony</string>
+    <string name="button_new_template">Nowy szablon</string>
+    <string name="hint_new_template">{prompt} wskazuje miejsce na wpisany tekst</string>
+    <string name="button_merge_into_text">Scal z tekstem</string>
+    <string name="button_edit_template">Edytuj szablon</string>
+    <string name="button_remove_template">Usuń</string>
+    <string name="msg_template_merged">Szablon „%1$s” scalony z tekstem</string>
+    <string name="button_new_prompt">Nowy prompt</string>
+    <string name="title_new_prompt">Nowy prompt</string>
+    <string name="button_insert_placeholder">Wstaw {prompt}</string>
+    <string name="hint_your_words">Wpisz tekst</string>
     <string name="msg_prompt_library_empty">Brak zapisanych promptów</string>
     <string name="msg_delete_prompt">Zniknie z biblioteki promptów.</string>
     <string name="msg_prompt_library_no_match">Żaden prompt nie pasuje</string>

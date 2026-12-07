@@ -5,9 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
@@ -28,10 +34,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.model.PromptPreset
+import sh.hnet.comfychair.model.PromptTemplates
 import sh.hnet.comfychair.model.ScreenType
 import sh.hnet.comfychair.model.displayName
 import sh.hnet.comfychair.storage.PromptPresetStorage
@@ -44,6 +53,7 @@ import sh.hnet.comfychair.ui.components.dialogs.FullScreenFormDialog
  *
  * @param editingPreset The preset being edited, or null for creating a new preset
  * @param currentPrompt The current prompt text to pre-fill when creating a new preset
+ * @param writingNew Whether it was opened for a new prompt written from scratch ([currentPrompt] empty or a template's placeholder), not to save the current one
  * @param existingTags Tags from other presets to show as suggestions
  * @param isNameTaken Function to check if a name is already taken (used when showScreenTypeSelector = false)
  * @param onDismiss Called when the dialog should be dismissed
@@ -57,6 +67,7 @@ import sh.hnet.comfychair.ui.components.dialogs.FullScreenFormDialog
 fun PromptPresetDialog(
     editingPreset: PromptPreset?,
     currentPrompt: String,
+    writingNew: Boolean = false,
     existingTags: Set<String>,
     isNameTaken: (String, String?) -> Boolean,
     onDismiss: () -> Unit,
@@ -69,7 +80,10 @@ fun PromptPresetDialog(
 
     // Form state
     var name by remember { mutableStateOf(editingPreset?.name ?: "") }
-    var prompt by remember { mutableStateOf(editingPreset?.prompt ?: currentPrompt) }
+    // On its own state: the selection can become the template's placeholder. Remembered as the form's other fields
+    val promptState = remember { TextFieldState(editingPreset?.prompt ?: currentPrompt) }
+    val prompt = promptState.text.toString()
+    val placeholders = PromptTemplates.count(prompt)
     var tags by remember { mutableStateOf(editingPreset?.tags ?: emptyList()) }
     var tagInput by remember { mutableStateOf("") }
 
@@ -94,6 +108,9 @@ fun PromptPresetDialog(
     // String resources for validation
     val errorRequired = stringResource(R.string.error_required)
     val errorNameTaken = stringResource(R.string.error_prompt_preset_name_taken)
+    // The placeholder stands out as a token: shown only, the text stays plain
+    val tokenStyle = SpanStyle(background = MaterialTheme.colorScheme.secondaryContainer, color = MaterialTheme.colorScheme.onSecondaryContainer)
+    val placeholderHighlight = remember(tokenStyle) { PlaceholderHighlight(tokenStyle) }
 
     fun validate(): Boolean {
         nameError = null
@@ -134,9 +151,17 @@ fun PromptPresetDialog(
 
     // Full screen: the prompt is long text and the keyboard takes half the screen
     FullScreenFormDialog(
-        title = stringResource(if (isEditMode) R.string.title_prompt_preset_edit else R.string.title_prompt_preset_save),
+        title = stringResource(
+            when {
+                isEditMode -> R.string.title_prompt_preset_edit
+                writingNew -> R.string.title_new_prompt
+                else -> R.string.title_prompt_preset_save
+            }
+        ),
         confirmLabel = stringResource(R.string.button_save),
         hasChanges = hasChanges,
+        // A template takes the prompt in one place, and has something around it (alone, the placeholder would give the prompt back)
+        confirmEnabled = prompt.isNotBlank() && placeholders <= 1 && prompt.trim() != PromptTemplates.PLACEHOLDER,
         onDismiss = onDismiss,
         onConfirm = {
             // A tag still being typed counts
@@ -171,12 +196,30 @@ fun PromptPresetDialog(
             modifier = Modifier.focusRequester(nameFocusRequester)
         )
 
-        DialogTextField(
-            value = prompt,
-            onValueChange = { prompt = it },
-            label = stringResource(R.string.hint_prompt),
-            multiLine = true
-        )
+        // A template (GH #64): {prompt} once, where the prompt being written goes
+        Column {
+            DialogTextField(
+                state = promptState,
+                label = stringResource(R.string.hint_prompt),
+                error = if (placeholders > 1) stringResource(R.string.error_prompt_placeholder_once) else null,
+                supporting = stringResource(R.string.hint_prompt_template),
+                outputTransformation = placeholderHighlight
+            )
+            AssistChip(
+                onClick = {
+                    promptState.edit {
+                        val start = selection.min
+                        replace(start, selection.max, PromptTemplates.PLACEHOLDER)
+                        selection = TextRange(start + PromptTemplates.PLACEHOLDER.length)
+                    }
+                },
+                // Over a selection it takes its place, otherwise it goes in at the cursor
+                label = { Text(stringResource(if (promptState.selection.collapsed) R.string.button_insert_placeholder else R.string.button_selection_to_placeholder)) },
+                leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_data_object), contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+                enabled = placeholders == 0,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
 
         // Tags: typed, a comma or Enter turns them into chips; existing tags suggested below
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -223,6 +266,18 @@ fun PromptPresetDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Marks every placeholder of a template ([PromptTemplates.PLACEHOLDER]) with [style]. */
+private class PlaceholderHighlight(private val style: SpanStyle) : OutputTransformation {
+    override fun TextFieldBuffer.transformOutput() {
+        val text = asCharSequence()
+        var at = text.indexOf(PromptTemplates.PLACEHOLDER)
+        while (at >= 0) {
+            addStyle(style, at, at + PromptTemplates.PLACEHOLDER.length)
+            at = text.indexOf(PromptTemplates.PLACEHOLDER, at + PromptTemplates.PLACEHOLDER.length)
         }
     }
 }

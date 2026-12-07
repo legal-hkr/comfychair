@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -296,6 +298,32 @@ fun DialogTextField(
             imeAction = if (onDone != null) ImeAction.Done else if (multiLine) ImeAction.Default else ImeAction.Next
         ),
         keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }),
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+/**
+ * A long text of a form on the field's own state ([TextFieldState]): for forms that work with the selection (e.g.
+ * turning it into a placeholder) or show the text transformed ([outputTransformation]). 3 to 8 lines, then scrolls;
+ * an error shows as in [DialogTextField].
+ */
+@Composable
+fun DialogTextField(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+    supporting: String? = null,
+    outputTransformation: OutputTransformation? = null
+) {
+    OutlinedTextField(
+        state = state,
+        label = { Text(label) },
+        isError = error != null,
+        trailingIcon = error?.let { { Icon(ImageVector.vectorResource(R.drawable.ic_error), contentDescription = null, tint = MaterialTheme.colorScheme.error) } },
+        supportingText = (error ?: supporting)?.let { { Text(it) } },
+        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 8),
+        outputTransformation = outputTransformation,
         modifier = modifier.fillMaxWidth()
     )
 }
