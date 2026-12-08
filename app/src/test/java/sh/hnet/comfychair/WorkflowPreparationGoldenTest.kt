@@ -10,6 +10,7 @@ import org.junit.Test
 import sh.hnet.comfychair.model.LoraSelection
 import sh.hnet.comfychair.viewmodel.base.GenerationParams
 import sh.hnet.comfychair.viewmodel.base.ModelSlot
+import sh.hnet.comfychair.workflow.ReferenceImages
 
 /**
  * What the app sends to ComfyUI for every built-in template, compared with recorded golden files
@@ -116,12 +117,19 @@ class WorkflowPreparationGoldenTest {
             WorkflowType.V2V -> listOf(
                 null to WorkflowManager.prepareWorkflow(id, p, WorkflowManager.WorkflowImages(video = "source_upload.mp4"))!!
             )
-            WorkflowType.ITI_EDITING -> listOf(
-                "no_refs" to WorkflowManager.prepareWorkflow(id, p, source)!!,
-                "two_refs" to WorkflowManager.prepareWorkflow(
-                    id, p, source.copy(reference1 = "ref1_upload.png", reference2 = "ref2_upload.png")
-                )!!
-            )
+            WorkflowType.ITI_EDITING -> {
+                val slots = ReferenceImages.slots(WorkflowManager.getWorkflowPlaceholders(id))
+                listOfNotNull(
+                    "no_refs" to WorkflowManager.prepareWorkflow(id, p, source)!!,
+                    "two_refs" to WorkflowManager.prepareWorkflow(
+                        id, p, source.copy(references = mapOf(1 to "ref1_upload.png", 2 to "ref2_upload.png"))
+                    )!!,
+                    // Every slot of a workflow taking more than two
+                    if (slots.size > 2) "all_refs" to WorkflowManager.prepareWorkflow(
+                        id, p, source.copy(references = slots.associateWith { "ref${it}_upload.png" })
+                    )!! else null
+                )
+            }
         }
     }
 

@@ -198,9 +198,7 @@ object TemplateKeyRegistry {
      * Built-in inpainting and editing workflows use these instead of {{image_filename}}.
      */
     private val GENERATION_MARKERS = setOf(
-        "uploaded_image.png [input]",
-        "reference_image_1.png [input]",
-        "reference_image_2.png [input]"
+        "uploaded_image.png [input]"
     )
 
     /**
@@ -210,7 +208,7 @@ object TemplateKeyRegistry {
      */
     fun isAppManagedValue(value: Any?): Boolean {
         val str = value as? String ?: return false
-        return (str.contains("{{") && str.contains("}}")) || str in GENERATION_MARKERS
+        return (str.contains("{{") && str.contains("}}")) || str in GENERATION_MARKERS || ReferenceImages.isMarker(str)
     }
 
     // Input keys holding the text of primitive String nodes (e.g. PrimitiveStringMultiline "value")

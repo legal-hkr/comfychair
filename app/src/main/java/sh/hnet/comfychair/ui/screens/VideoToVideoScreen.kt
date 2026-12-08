@@ -195,6 +195,7 @@ fun VideoToVideoScreen(
                     },
                     sourceThumb = sourceThumb,
                     resultThumb = resultThumb,
+                    resultPending = isThisScreenExecuting || isThisScreenQueued,
                     // The video surface can't follow the swap animation, so the first frame stands in meanwhile
                     source = { inTransition ->
                         if (sourceVideoUri != null) {

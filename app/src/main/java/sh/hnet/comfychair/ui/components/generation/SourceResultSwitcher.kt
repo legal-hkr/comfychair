@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,14 +64,16 @@ private const val RESULT_KEY = "result"
 /**
  * Preview area of a screen with a source (Image to Image, Image to Video): one side fills the area, the other is a
  * picture-in-picture thumbnail at the top start; tapping it swaps them with a container transform. Replaces the
- * Source / Preview toggle. The result thumbnail is hidden while there is no result; the source thumbnail is always
- * there, as an "add image" placeholder without a source, since the source side is where one is picked.
+ * Source / Preview toggle. The result thumbnail is hidden while there is no result and no job; the source thumbnail is
+ * always there, as an "add image" placeholder without a source, since the source side is where one is picked.
  *
  * @param showSource Which side fills the area (the screen keeps its automatic switching: job start → result,
  *   new source → source)
  * @param sourceThumb The source as shown in the thumbnail; null when there is none (a placeholder is shown)
  * @param resultThumb The result (or live frames while generating) as shown in the thumbnail; null when there is none.
  *   It also stands in for the full-size result while the sides swap, so it should be sharp enough for that
+ * @param resultPending A job of the screen waits or runs: the result side shows its progress, so the result thumbnail
+ *   is there before the first live frame, as a loading indicator
  * @param source Full-size source; `inTransition` is true while the sides swap
  * @param result Full-size result; `inTransition` is true while the sides swap (e.g. to show a still instead of a
  *   video surface, which can't follow the animation)
@@ -82,6 +85,7 @@ fun SourceResultSwitcher(
     onShowSourceChange: (Boolean) -> Unit,
     sourceThumb: ImageBitmap?,
     resultThumb: ImageBitmap?,
+    resultPending: Boolean = false,
     modifier: Modifier = Modifier,
     source: @Composable BoxScope.(inTransition: Boolean) -> Unit,
     result: @Composable BoxScope.(inTransition: Boolean) -> Unit
@@ -104,7 +108,7 @@ fun SourceResultSwitcher(
                 transition.currentState != EnterExitState.Visible ||
                 transition.targetState != EnterExitState.Visible
             val otherThumb = if (sourceShown) resultThumb else sourceThumb
-            val showPip = !sourceShown || resultThumb != null
+            val showPip = !sourceShown || resultThumb != null || resultPending
             val swapLabel = if (sourceShown) showResultLabel else showSourceLabel
 
             Box(
@@ -159,7 +163,7 @@ fun SourceResultSwitcher(
                                 zIndexInOverlay = 1f
                             )
                             .size(PipSize)
-                            // Set apart from the image under it, in the color of the source toolbar and empty slots
+                            // Set apart from the image under it, in the color of the source toolbar
                             .thumbnailFrame(PipCorner, MaterialTheme.colorScheme.surfaceContainer)
                             .clip(PipShape)
                             .clickable(role = Role.Button, onClickLabel = swapLabel) { onShowSourceChange(!sourceShown) },
@@ -172,6 +176,19 @@ fun SourceResultSwitcher(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
+                        } else if (sourceShown) {
+                            // A job without a live frame yet
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                LoadingIndicator(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(bottom = 14.dp).size(32.dp)
+                                )
+                            }
                         } else {
                             // No source yet: the thumbnail leads to the picker
                             Box(

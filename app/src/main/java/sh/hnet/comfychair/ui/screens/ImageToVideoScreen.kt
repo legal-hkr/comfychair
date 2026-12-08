@@ -203,6 +203,7 @@ fun ImageToVideoScreen(
                     },
                     sourceThumb = sourceThumb,
                     resultThumb = resultThumb,
+                    resultPending = isThisScreenExecuting || isThisScreenQueued,
                     source = { inTransition ->
                         if (sourceImage != null) {
                             Image(

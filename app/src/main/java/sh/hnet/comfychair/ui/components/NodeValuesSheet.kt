@@ -83,6 +83,7 @@ import sh.hnet.comfychair.util.ValidationUtils
 import sh.hnet.comfychair.workflow.FieldDisplayRegistry
 import sh.hnet.comfychair.workflow.InputDefinition
 import sh.hnet.comfychair.workflow.NodeTypeDefinition
+import sh.hnet.comfychair.workflow.ReferenceImages
 import sh.hnet.comfychair.workflow.Subgraphs
 import sh.hnet.comfychair.workflow.WorkflowNode
 import sh.hnet.comfychair.workflow.appManagedInputs
@@ -297,8 +298,7 @@ private fun LinkedInputs(inputs: List<Pair<String, String>>, fieldNames: Map<Str
 /** The app's field behind a placeholder ("{{seed}}") or an uploaded image marker. */
 private fun appFieldLabel(context: Context, value: String, fieldNames: Map<String, String> = emptyMap()): String = when {
     value.startsWith("uploaded_image") -> context.getString(R.string.label_pip_source)
-    value.startsWith("reference_image_1") -> context.getString(R.string.content_description_reference_image_1)
-    value.startsWith("reference_image_2") -> context.getString(R.string.content_description_reference_image_2)
+    ReferenceImages.slotOf(value) != null -> context.getString(R.string.content_description_reference_image_n, ReferenceImages.slotOf(value))
     else -> Regex("""\{\{(\w+)\}\}""").find(value)?.groupValues?.get(1)
         ?.let { fieldNames[it] ?: FieldDisplayRegistry.getDisplayName(context, it) } ?: value
 }

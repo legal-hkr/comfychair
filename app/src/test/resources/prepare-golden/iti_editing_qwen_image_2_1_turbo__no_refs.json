@@ -17,7 +17,7 @@
     "title": "VAE Configuration"
   }, {
     "id": 4,
-    "member_nodes": ["6", "7", "note:4"],
+    "member_nodes": ["6", "7", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "note:4"],
     "title": "Reference Images"
   }, {
     "id": 5,
@@ -186,7 +186,7 @@
     "id": 3,
     "title": "VAE Selection"
   }, {
-    "content": "### Reference Images (optional)\n\nIn the prompt the source is `<image1>` and the references follow in order, `<image2>` and `<image3>`, e.g. *Put the jacket from* `<image2>` *on the person in* `<image1>`.",
+    "content": "### Reference Images (optional)\n\nUp to 15. In the prompt the source is `<image1>` and the references follow in order, `<image2>` to `<image16>`, e.g. *Put the jacket from* `<image2>` *on the person in* `<image1>`.\n\n---\n\n*Each reference adds memory and time.*",
     "id": 4,
     "title": "Reference Images"
   }, {

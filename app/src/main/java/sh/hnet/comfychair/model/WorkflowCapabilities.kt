@@ -1,5 +1,7 @@
 package sh.hnet.comfychair.model
 
+import sh.hnet.comfychair.workflow.ReferenceImages
+
 /**
  * Unified workflow capability flags derived from workflow placeholders.
  *
@@ -57,9 +59,8 @@ data class WorkflowCapabilities(
     val hasHighnoiseLora: Boolean = false,  // Triggered by highnoise_unet_name
     val hasLownoiseLora: Boolean = false,   // Triggered by lownoise_unet_name
 
-    // Reference images (ITI/ITV specific)
-    val hasReferenceImage1: Boolean = false,
-    val hasReferenceImage2: Boolean = false
+    // Reference image slots by number, ascending ({{reference_image_N}}, see ReferenceImages)
+    val referenceSlots: List<Int> = emptyList()
 ) {
     companion object {
         /**
@@ -114,9 +115,8 @@ data class WorkflowCapabilities(
                 hasHighnoiseLora = "highnoise_unet_name" in placeholders,
                 hasLownoiseLora = "lownoise_unet_name" in placeholders,
 
-                // Reference images (check both naming conventions)
-                hasReferenceImage1 = "reference_image_1" in placeholders || "reference_1" in placeholders,
-                hasReferenceImage2 = "reference_image_2" in placeholders || "reference_2" in placeholders
+                // Reference images (both naming conventions)
+                referenceSlots = ReferenceImages.slots(placeholders)
             )
         }
     }

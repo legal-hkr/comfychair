@@ -29,6 +29,7 @@ import sh.hnet.comfychair.util.GenerationOutput
 import sh.hnet.comfychair.util.GenerationOutputs
 import sh.hnet.comfychair.util.Obfuscator
 import sh.hnet.comfychair.util.VideoUtils
+import sh.hnet.comfychair.workflow.ReferenceImages
 
 /**
  * Singleton that holds media state for generation screens.
@@ -70,9 +71,8 @@ object MediaStateHolder {
         // Source video of Video to Video (video bytes, stored like the generated videos)
         data object V2vSource : MediaKey("v2v_last_source.mp4")
 
-        // Reference images for ITE (Image Editing) workflow
-        data object IteReferenceImage1 : MediaKey("ite_reference_1.png")
-        data object IteReferenceImage2 : MediaKey("ite_reference_2.png")
+        // Reference images of Image to Image's Editing mode, by their place (1, 2, …) in the list
+        data class IteReference(val number: Int) : MediaKey("ite_reference_$number.png")
 
         // Generated videos (with prompt ID for uniqueness)
         data class TtvVideo(val promptId: String) : MediaKey("${VideoUtils.FilePrefix.TEXT_TO_VIDEO}$promptId.mp4")
@@ -93,6 +93,9 @@ object MediaStateHolder {
                 else -> baseFilename
             }
     }
+
+    // Every place a reference image may be stored in
+    private val referenceKeys = (1..ReferenceImages.MAX_SLOTS).map { MediaKey.IteReference(it) }
 
     /**
      * Set the current server ID for per-server file scoping.
@@ -313,10 +316,8 @@ object MediaStateHolder {
             MediaKey.ItvPreview,
             MediaKey.ItvSource,
             MediaKey.V2vPreview,
-            MediaKey.V2vSource,
-            MediaKey.IteReferenceImage1,
-            MediaKey.IteReferenceImage2
-        )
+            MediaKey.V2vSource
+        ) + referenceKeys
 
         for (key in allKeys) {
             try {
@@ -666,10 +667,8 @@ object MediaStateHolder {
                 MediaKey.TtvPreview,
                 MediaKey.ItvPreview,
                 MediaKey.ItvSource,
-                MediaKey.V2vPreview,
-                MediaKey.IteReferenceImage1,
-                MediaKey.IteReferenceImage2
-            )
+                MediaKey.V2vPreview
+            ) + referenceKeys
 
             var bitmapsLoaded = 0
             var bitmapsNotFound = 0

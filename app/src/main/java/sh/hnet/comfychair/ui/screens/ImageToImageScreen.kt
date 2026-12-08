@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -61,14 +63,14 @@ import sh.hnet.comfychair.ui.components.generation.MaskTools
 import sh.hnet.comfychair.ui.components.generation.PromptDock
 import sh.hnet.comfychair.ui.components.generation.PromptPresetDialogs
 import sh.hnet.comfychair.ui.components.generation.RecipeChips
-import sh.hnet.comfychair.ui.components.generation.ReferenceSlot
-import sh.hnet.comfychair.ui.components.generation.ReferenceSlots
+import sh.hnet.comfychair.ui.components.generation.ReferenceActions
 import sh.hnet.comfychair.ui.components.generation.ResultActionsMenu
 import sh.hnet.comfychair.ui.components.generation.ResultMedia
 import sh.hnet.comfychair.ui.components.generation.ScreenJobStatus
 import sh.hnet.comfychair.ui.components.generation.SourceResultSwitcher
 import sh.hnet.comfychair.ui.components.generation.SourceSheet
 import sh.hnet.comfychair.ui.components.generation.SourceToolbar
+import sh.hnet.comfychair.ui.components.generation.SourceWithReferences
 import sh.hnet.comfychair.ui.components.generation.imageSendActions
 import sh.hnet.comfychair.ui.components.generation.rememberJobSubmitter
 import sh.hnet.comfychair.ui.components.generation.rememberOutputThumbnail
@@ -105,9 +107,13 @@ fun ImageToImageScreen(
     // Read once per composition: also what click handlers below use
     val sourceImage = uiState.sourceImage
     val previewImage = uiState.previewImage
-    // Offered only while Editing mode has a free reference slot
+    // Offered only while the Editing workflow takes another reference
     val useAsReference: ((Bitmap) -> Unit)? =
-        if (imageToImageViewModel.freeReferenceSlot(uiState) != null) imageToImageViewModel::useAsReference else null
+        if (uiState.canAddReference) imageToImageViewModel::useAsReference else null
+    // The source with the references as pages, in Editing mode with a workflow taking references
+    val references = uiState.usedReferences
+    val showReferences = uiState.mode == ImageToImageMode.EDITING && uiState.capabilities.referenceSlots.isNotEmpty()
+    val referencePager = rememberPagerState { 1 + references.size }
     val presetUiState by presetViewModel.uiState.collectAsState()
     val queueState by JobRegistry.queueState.collectAsState()
 
@@ -123,39 +129,65 @@ fun ImageToImageScreen(
     val showResults = !isThisScreenExecuting && uiState.generationOutputs.size > 1
     val isThisScreenQueued = !isThisScreenExecuting && queueState.hasWaitingJob(ownerId)
 
-    // The source sheet (spec §21), for the source or a reference slot (0 source, 1 and 2 the slots)
+    // The source sheet (spec §21), for the source (PICK_SOURCE), a new reference (PICK_NEW_REFERENCE) or one in place
+    // of the reference at index n (n + 1)
     val sourcePicker = rememberSourcePickerState()
-    var pickingFor by remember { mutableIntStateOf(0) }
-    fun pickSource(slot: Int) {
-        pickingFor = slot
+    var pickingFor by remember { mutableIntStateOf(PICK_SOURCE) }
+    fun pickSource(target: Int) {
+        pickingFor = target
         sourcePicker.open()
+    }
+    // A reference added from the sheet is shown once the list has grown past the count it was added to (a failed
+    // add leaves it waiting, a shrinking list drops it)
+    var addedTo by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(references.size) {
+        val count = addedTo ?: return@LaunchedEffect
+        if (references.size != count) addedTo = null
+        if (references.size > count) referencePager.animateScrollToPage(references.size)
     }
     SourceSheet(
         state = sourcePicker,
         video = false,
         current = when (pickingFor) {
-            1 -> uiState.reference1Server.nameWhile(uiState.referenceImage1)
-            2 -> uiState.reference2Server.nameWhile(uiState.referenceImage2)
-            else -> uiState.sourceServer.nameWhile(uiState.sourceImage)
+            PICK_SOURCE -> uiState.sourceServer.nameWhile(uiState.sourceImage)
+            PICK_NEW_REFERENCE -> null
+            else -> uiState.references.getOrNull(pickingFor - 1)?.let { it.server.nameWhile(it.bitmap) }
         },
         onDevice = { uri ->
             when (pickingFor) {
-                1 -> imageToImageViewModel.onReferenceImage1Change(context, uri)
-                2 -> imageToImageViewModel.onReferenceImage2Change(context, uri)
-                else -> {
+                PICK_SOURCE -> {
                     imageToImageViewModel.onSourceImageChange(context, uri)
                     imageToImageViewModel.onViewModeChange(ImageToImageViewMode.SOURCE)
                 }
+                PICK_NEW_REFERENCE -> {
+                    addedTo = references.size
+                    imageToImageViewModel.onAddReference(context, uri)
+                }
+                else -> imageToImageViewModel.onReplaceReference(pickingFor - 1, context, uri)
             }
         },
         onServer = { name ->
             when (pickingFor) {
-                1, 2 -> imageToImageViewModel.onServerReferenceImage(pickingFor, context, name)
-                else -> {
+                PICK_SOURCE -> {
                     imageToImageViewModel.onServerSourceImage(context, name)
                     imageToImageViewModel.onViewModeChange(ImageToImageViewMode.SOURCE)
                 }
+                PICK_NEW_REFERENCE -> {
+                    addedTo = references.size
+                    imageToImageViewModel.onServerReference(null, context, name)
+                }
+                else -> imageToImageViewModel.onServerReference(pickingFor - 1, context, name)
             }
+        }
+    )
+    val referenceActions = ReferenceActions(
+        onAdd = { pickSource(PICK_NEW_REFERENCE) },
+        onReplace = { index -> pickSource(index + 1) },
+        onRemove = imageToImageViewModel::onRemoveReference,
+        onMove = { index, by ->
+            imageToImageViewModel.onMoveReference(index, by)
+            // The moved reference stays shown
+            scope.launch { referencePager.scrollToPage(index + 1 + by) }
         }
     )
 
@@ -233,8 +265,9 @@ fun ImageToImageScreen(
                     )
                     .background(MaterialTheme.colorScheme.surfaceContainer)
                     .clickable(
+                        // With references, the pages open the viewer themselves (the strip under them doesn't)
                         enabled = (uiState.viewMode == ImageToImageViewMode.PREVIEW && uiState.previewImage != null && !isThisScreenExecuting && !showResults) ||
-                                  (uiState.viewMode == ImageToImageViewMode.SOURCE && uiState.sourceImage != null),
+                                  (uiState.viewMode == ImageToImageViewMode.SOURCE && uiState.sourceImage != null && !showReferences),
                         onClick = {
                             when (uiState.viewMode) {
                                 ImageToImageViewMode.PREVIEW -> {
@@ -267,10 +300,43 @@ fun ImageToImageScreen(
                     },
                     sourceThumb = sourceThumb,
                     resultThumb = resultThumb,
+                    resultPending = isThisScreenExecuting || isThisScreenQueued,
                     source = { inTransition ->
                         val inpainting = uiState.mode == ImageToImageMode.INPAINTING
                         val hasMask = uiState.maskPaths.isNotEmpty()
-                        if (sourceImage != null) {
+                        if (showReferences) {
+                            SourceWithReferences(
+                                pagerState = referencePager,
+                                sourceImage = sourceImage,
+                                references = references.map { it.bitmap },
+                                thumbnails = references.map { it.thumbnail },
+                                canAdd = uiState.canAddReference,
+                                showTools = !inTransition,
+                                actions = referenceActions,
+                                originKey = SOURCE_PAGE_ORIGIN,
+                                onPickSource = { pickSource(PICK_SOURCE) },
+                                onOpen = { bitmap -> mediaViewer.openImage(bitmap, originKey = SOURCE_PAGE_ORIGIN) },
+                                sourceTools = {
+                                    if (sourceImage != null) {
+                                        SourceToolbar(
+                                            onReplace = { pickSource(PICK_SOURCE) },
+                                            onRemove = imageToImageViewModel::clearSourceImage
+                                        )
+                                    }
+                                }
+                            ) {
+                                if (sourceImage != null) {
+                                    Image(
+                                        bitmap = sourceImage.asImageBitmap(),
+                                        contentDescription = stringResource(R.string.content_description_source_image),
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    EmptySourcePicker(onPick = { pickSource(PICK_SOURCE) })
+                                }
+                            }
+                        } else if (sourceImage != null) {
                             if (inpainting && maskVisible) {
                                 // Read-only preview of the source with the mask over it
                                 MaskPreview(
@@ -287,13 +353,13 @@ fun ImageToImageScreen(
                                 )
                             }
                         } else {
-                            EmptySourcePicker(onPick = { pickSource(0) })
+                            EmptySourcePicker(onPick = { pickSource(PICK_SOURCE) })
                         }
                         // Tools appear once the swap animation is done
-                        if (!inTransition) {
+                        if (!inTransition && !showReferences) {
                             if (sourceImage != null) {
                                 SourceToolbar(
-                                    onReplace = { pickSource(0) },
+                                    onReplace = { pickSource(PICK_SOURCE) },
                                     onRemove = imageToImageViewModel::clearSourceImage,
                                     maskTools = if (inpainting) MaskTools(
                                         hasMask = hasMask,
@@ -304,24 +370,6 @@ fun ImageToImageScreen(
                                     ) else null
                                 )
                                 if (inpainting && maskVisible && hasMask) MaskLabel()
-                            }
-                            if (!inpainting) {
-                                ReferenceSlots(
-                                    listOfNotNull(
-                                        ReferenceSlot(
-                                            image = uiState.referenceImage1,
-                                            description = stringResource(R.string.content_description_reference_image_1),
-                                            onPick = { pickSource(1) },
-                                            onClear = imageToImageViewModel::onClearReferenceImage1
-                                        ).takeIf { uiState.capabilities.hasReferenceImage1 },
-                                        ReferenceSlot(
-                                            image = uiState.referenceImage2,
-                                            description = stringResource(R.string.content_description_reference_image_2),
-                                            onPick = { pickSource(2) },
-                                            onClear = imageToImageViewModel::onClearReferenceImage2
-                                        ).takeIf { uiState.capabilities.hasReferenceImage2 }
-                                    )
-                                )
                             }
                         }
                     },
@@ -442,3 +490,9 @@ fun ImageToImageScreen(
 /** Media origins of this screen's single result and its source in the preview. */
 private const val RESULT_ORIGIN = "iti_result"
 private const val SOURCE_ORIGIN = "iti_source"
+// The source or a reference shown as a page above the strip
+private const val SOURCE_PAGE_ORIGIN = "iti_source_page"
+
+// What the source sheet is open for, besides a reference to replace (its index + 1)
+private const val PICK_SOURCE = 0
+private const val PICK_NEW_REFERENCE = -1

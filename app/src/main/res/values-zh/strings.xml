@@ -601,9 +601,6 @@
     <string name="content_description_show_mask">显示蒙版</string>
     <string name="content_description_hide_mask">隐藏蒙版</string>
     <string name="label_mask">蒙版</string>
-    <string name="label_reference_count">参考 %1$d/%2$d</string>
-    <string name="button_replace">替换</string>
-    <string name="button_remove">移除</string>
     <string name="content_description_add_reference">添加参考图 %1$d</string>
     <string name="content_description_result_actions_numbered">结果 %1$d 的操作</string>
     <plurals name="label_duration_seconds">
@@ -613,8 +610,11 @@
         <item quantity="other">完成，共 %d 个结果</item>
     </plurals>
     <string name="content_description_preview">预览</string>
-    <string name="content_description_reference_image_1">参考图像 1</string>
-    <string name="content_description_reference_image_2">参考图像 2</string>
+    <string name="content_description_reference_image_n">参考图像 %1$d</string>
+    <string name="content_description_move_reference_left">参考图像左移</string>
+    <string name="content_description_move_reference_right">参考图像右移</string>
+    <string name="content_description_replace_reference">替换参考图像</string>
+    <string name="content_description_remove_reference">移除参考图像</string>
     <string name="content_description_source_image">源图像</string>
     <string name="content_description_source_video">源视频</string>
     <string name="content_description_decrease">减少值</string>

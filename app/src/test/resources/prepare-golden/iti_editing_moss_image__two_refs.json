@@ -23,7 +23,7 @@
     "title": "VAE Configuration"
   }, {
     "id": 4,
-    "member_nodes": ["9", "10", "note:4"],
+    "member_nodes": ["9", "10", "17", "18", "19", "20", "21", "22", "23", "note:4"],
     "title": "Reference Images"
   }, {
     "id": 5,
@@ -241,7 +241,7 @@
     "id": 3,
     "title": "VAE Selection"
   }, {
-    "content": "### Reference Images (optional)\n\nThe references follow the source in the order attached. Say in the prompt what each one is for, e.g. *Wear the jacket from the reference image.* They reach the model at their own size.",
+    "content": "### Reference Images (optional)\n\nUp to 9. The references follow the source in the order attached. Say in the prompt what each one is for, e.g. *Wear the jacket from the reference image.* They reach the model at their own size.",
     "id": 4,
     "title": "Reference Images"
   }, {

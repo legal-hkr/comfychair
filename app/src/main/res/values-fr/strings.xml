@@ -633,9 +633,6 @@
     <string name="content_description_show_mask">Afficher le masque</string>
     <string name="content_description_hide_mask">Cacher le masque</string>
     <string name="label_mask">Masque</string>
-    <string name="label_reference_count">Réf. %1$d/%2$d</string>
-    <string name="button_replace">Remplacer</string>
-    <string name="button_remove">Retirer</string>
     <string name="content_description_add_reference">Ajouter l’image de référence %1$d</string>
     <string name="content_description_result_actions_numbered">Actions pour le résultat %1$d</string>
     <plurals name="label_duration_seconds">
@@ -649,8 +646,11 @@
         <item quantity="other">Terminé, %d résultats</item>
     </plurals>
     <string name="content_description_preview">Aperçu</string>
-    <string name="content_description_reference_image_1">Image de référence 1</string>
-    <string name="content_description_reference_image_2">Image de référence 2</string>
+    <string name="content_description_reference_image_n">Image de référence %1$d</string>
+    <string name="content_description_move_reference_left">Déplacer la référence vers la gauche</string>
+    <string name="content_description_move_reference_right">Déplacer la référence vers la droite</string>
+    <string name="content_description_replace_reference">Remplacer l’image de référence</string>
+    <string name="content_description_remove_reference">Retirer l’image de référence</string>
     <string name="content_description_source_image">Image source</string>
     <string name="content_description_source_video">Vidéo source</string>
     <string name="content_description_decrease">Diminuer la valeur</string>

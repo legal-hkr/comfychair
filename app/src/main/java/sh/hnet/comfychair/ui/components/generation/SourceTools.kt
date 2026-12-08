@@ -1,10 +1,5 @@
 package sh.hnet.comfychair.ui.components.generation
 
-import android.graphics.Bitmap
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -14,57 +9,39 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
-import sh.hnet.comfychair.ui.components.thumbnailFrame
 
-private val ReferenceSlotSize = 52.dp
 /**
- * Inset of the thumbnails over the preview (result or source, references) from its edges: their rings, 4 dp beyond
+ * Inset of the thumbnail over the preview (result or source) from its edges: their rings, 4 dp beyond
  * them, stay 16 dp from the edges as the dock does, clear of the empty source's dashed outline at 12 dp.
  */
 internal val PreviewThumbnailInset = 20.dp
-
-private val ReferenceSlotCorner = 12.dp
-private val ReferenceSlotShape = RoundedCornerShape(ReferenceSlotCorner)
 
 /** Mask tools of the source toolbar, for Inpainting. */
 class MaskTools(
@@ -108,7 +85,7 @@ fun BoxScope.SourceToolbar(
         }
     }
 
-    // The toolbar's container in the same role as the frames of thumbnails over the preview and empty reference slots
+    // The toolbar's container in the same role as the frame of the thumbnail over the preview and the strip under it
     val colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
         toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainer
     )
@@ -209,106 +186,6 @@ fun EmptySourcePicker(onPick: () -> Unit, modifier: Modifier = Modifier, isVideo
                 Icon(pickIcon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                 Text(stringResource(if (isVideo) R.string.button_pick_source_video else R.string.button_pick_source_image))
-            }
-        }
-    }
-}
-
-/** One reference image slot of an Editing workflow. */
-class ReferenceSlot(
-    val image: Bitmap?,
-    val description: String,
-    // Opens the source sheet for this slot (spec §21)
-    val onPick: () -> Unit,
-    val onClear: () -> Unit
-)
-
-/**
- * Reference image slots stacked at the top end of the source view, with a "Refs n/m" label. An empty slot picks an
- * image; a filled one opens a menu with Replace and Remove.
- */
-@Composable
-fun BoxScope.ReferenceSlots(slots: List<ReferenceSlot>) {
-    if (slots.isEmpty()) return
-    Column(
-        modifier = Modifier
-            .align(Alignment.TopEnd)
-            .padding(PreviewThumbnailInset),
-        // Against the edge, as the result thumbnail on the other side
-        horizontalAlignment = Alignment.End,
-        // Each slot's frame reaches 3 dp beyond it, so the frames stay 10 dp apart
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        slots.forEachIndexed { index, slot -> ReferenceSlotItem(slot, index + 1) }
-        // Centered under the slots, even when wider than they are (then reaching out equally on both sides)
-        Box(Modifier.width(ReferenceSlotSize), contentAlignment = Alignment.Center) {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.wrapContentWidth(unbounded = true)
-            ) {
-                Text(
-                    text = stringResource(R.string.label_reference_count, slots.count { it.image != null }, slots.size),
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun ReferenceSlotItem(slot: ReferenceSlot, number: Int) {
-    var menuOpen by remember { mutableStateOf(false) }
-    val image = remember(slot.image) { slot.image?.asImageBitmap() }
-    val addLabel = stringResource(R.string.content_description_add_reference, number)
-
-    Box {
-        Box(
-            Modifier
-                .size(ReferenceSlotSize)
-                // Set apart from the image under it; empty, filled with the same color (that of the source toolbar)
-                .thumbnailFrame(ReferenceSlotCorner, MaterialTheme.colorScheme.surfaceContainer)
-                .clip(ReferenceSlotShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .clickable(role = Role.Button, onClickLabel = if (image == null) addLabel else null) {
-                    if (image == null) slot.onPick() else menuOpen = true
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            if (image != null) {
-                Image(image, contentDescription = slot.description, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else {
-                Icon(
-                    ImageVector.vectorResource(R.drawable.ic_add),
-                    contentDescription = addLabel,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        DropdownMenuPopup(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.button_replace)) },
-                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_add_photo_alternate), contentDescription = null) },
-                    shape = MenuDefaults.itemShape(0, 2).shape,
-                    onClick = {
-                        menuOpen = false
-                        slot.onPick()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.button_remove)) },
-                    leadingIcon = { Icon(ImageVector.vectorResource(R.drawable.ic_hide_image), contentDescription = null) },
-                    shape = MenuDefaults.itemShape(1, 2).shape,
-                    onClick = {
-                        menuOpen = false
-                        slot.onClear()
-                    }
-                )
             }
         }
     }
