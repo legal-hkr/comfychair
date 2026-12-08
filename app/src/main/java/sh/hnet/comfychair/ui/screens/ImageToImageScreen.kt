@@ -39,7 +39,6 @@ import sh.hnet.comfychair.R
 import sh.hnet.comfychair.cache.MaskEditorStateHolder
 import sh.hnet.comfychair.model.ScreenType
 import sh.hnet.comfychair.navigation.MainRoute
-import sh.hnet.comfychair.queue.JobDescription
 import sh.hnet.comfychair.queue.JobRegistry
 import sh.hnet.comfychair.ui.components.LocalMediaViewer
 import sh.hnet.comfychair.ui.components.MaskPreview
@@ -72,6 +71,7 @@ import sh.hnet.comfychair.ui.components.generation.SourceSheet
 import sh.hnet.comfychair.ui.components.generation.SourceToolbar
 import sh.hnet.comfychair.ui.components.generation.SourceWithReferences
 import sh.hnet.comfychair.ui.components.generation.imageSendActions
+import sh.hnet.comfychair.ui.components.generation.jobDescription
 import sh.hnet.comfychair.ui.components.generation.rememberJobSubmitter
 import sh.hnet.comfychair.ui.components.generation.rememberOutputThumbnail
 import sh.hnet.comfychair.ui.components.generation.rememberPromptInputState
@@ -228,7 +228,7 @@ fun ImageToImageScreen(
         generationViewModel = generationViewModel,
         ownerId = ownerId,
         // Read when submitting, for the queue sheet (kept in memory only)
-        describeJob = { JobDescription(uiState.positivePrompt, uiState.selectedWorkflow) },
+        describeJob = { uiState.jobDescription() },
         prepareWorkflow = { imageToImageViewModel.prepareWorkflow() },
         // Inpainting needs a mask
         generationBlocker = {

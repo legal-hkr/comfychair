@@ -342,6 +342,15 @@ fun EmptyResultState(modifier: Modifier = Modifier) {
 }
 
 /**
+ * What the queue sheet shows for a job of this state: its prompt only when the workflow takes one (the field keeps
+ * its text for other workflows), and the workflow's name.
+ */
+fun CommonGenerationState.jobDescription() = JobDescription(
+    prompt = if (capabilities.hasPositivePrompt) positivePrompt else "",
+    workflow = selectedWorkflow
+)
+
+/**
  * Submits a job of a screen: checks what must be there first, prepares the workflow (uploading images if needed) and
  * queues it, reporting failures. Shared by the Generate button and the prompt editor's Generate.
  *

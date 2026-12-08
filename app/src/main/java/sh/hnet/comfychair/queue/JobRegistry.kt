@@ -39,6 +39,8 @@ data class TrackedJob(
 /**
  * What the queue sheet shows about one of our jobs. Kept in memory only, never saved with the tracked jobs: the
  * prompt is private, and after a restart the sheet simply shows less.
+ *
+ * @param prompt Empty for a workflow without a prompt (the sheet shows the workflow's name instead)
  */
 data class JobDescription(val prompt: String, val workflow: String)
 

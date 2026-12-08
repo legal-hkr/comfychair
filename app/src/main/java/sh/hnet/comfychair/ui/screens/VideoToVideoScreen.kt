@@ -36,7 +36,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.model.ScreenType
 import sh.hnet.comfychair.navigation.MainRoute
-import sh.hnet.comfychair.queue.JobDescription
 import sh.hnet.comfychair.queue.JobRegistry
 import sh.hnet.comfychair.ui.components.LocalMediaViewer
 import sh.hnet.comfychair.ui.components.ResultHeroImage
@@ -63,6 +62,7 @@ import sh.hnet.comfychair.ui.components.generation.SourceResultSwitcher
 import sh.hnet.comfychair.ui.components.generation.SourceSheet
 import sh.hnet.comfychair.ui.components.generation.SourceToolbar
 import sh.hnet.comfychair.ui.components.generation.WorkflowIcons
+import sh.hnet.comfychair.ui.components.generation.jobDescription
 import sh.hnet.comfychair.ui.components.generation.rememberJobSubmitter
 import sh.hnet.comfychair.ui.components.generation.rememberOutputThumbnail
 import sh.hnet.comfychair.ui.components.generation.rememberPromptInputState
@@ -143,7 +143,7 @@ fun VideoToVideoScreen(
         generationViewModel = generationViewModel,
         ownerId = ownerId,
         // Read when submitting, for the queue sheet (kept in memory only)
-        describeJob = { JobDescription(uiState.positivePrompt, uiState.selectedWorkflow) },
+        describeJob = { uiState.jobDescription() },
         prepareWorkflow = { videoToVideoViewModel.prepareWorkflow() },
         contentType = ContentType.VIDEO
     )
