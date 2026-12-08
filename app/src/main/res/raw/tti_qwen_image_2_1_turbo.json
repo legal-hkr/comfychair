@@ -1,0 +1,197 @@
+{
+  "name": "Qwen Image 2.1 Turbo",
+  "description": "Qwen Image 2.1 Turbo text-to-image workflow with the 8-step Turbo schedule",
+  "defaults": {
+    "width": 1024,
+    "height": 1024,
+    "sampler_name": "euler"
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Diffusion Model",
+      "member_nodes": ["1", "2", "note:1"]
+    },
+    {
+      "id": 2,
+      "title": "CLIP Configuration",
+      "member_nodes": ["3", "note:2"]
+    },
+    {
+      "id": 3,
+      "title": "VAE Configuration",
+      "member_nodes": ["4", "note:3"]
+    },
+    {
+      "id": 4,
+      "title": "Output Size",
+      "member_nodes": ["5", "note:4"]
+    },
+    {
+      "id": 5,
+      "title": "Turbo Sampling",
+      "member_nodes": ["7", "8", "9", "10", "11", "note:5"]
+    }
+  ],
+  "notes": [
+    {
+      "id": 1,
+      "title": "Diffusion Model Selection",
+      "content": "### Recommended UNET Model\n\nUse **Qwen Image 2.1 Turbo** (qwen_image_2.1_turbo_int8_convrot or qwen_image_2.1_turbo_bf16), distilled for 8 steps."
+    },
+    {
+      "id": 2,
+      "title": "CLIP Model Selection",
+      "content": "### Recommended CLIP Model\n\nUse **Qwen 3 VL 8B** (qwen3vl_8b_int8_convrot) for Qwen Image 2.1."
+    },
+    {
+      "id": 3,
+      "title": "VAE Selection",
+      "content": "### Recommended VAE\n\nUse **Qwen Image 2.1** VAE (qwen_image_2.1_vae_bf16)."
+    },
+    {
+      "id": 4,
+      "title": "Output Size",
+      "content": "### Output Size\n\n1024×1024 (1 megapixel) by default; Qwen Image 2.1 renders up to 2048×2048 directly. Prefer multiples of 32."
+    },
+    {
+      "id": 5,
+      "title": "Turbo Sampling",
+      "content": "### Turbo Sampling\n\nThe 8-step schedule in **Manual Sigmas** sets the steps, so there are no Steps or CFG fields. Keep **euler**.\n\n---\n\n*Qwen Image 2.1 Turbo runs without negative conditioning.*"
+    }
+  ],
+  "nodes": {
+    "1": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "{{unet_name}}",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "Load Diffusion Model"
+      }
+    },
+    "2": {
+      "class_type": "QwenImage21Cache",
+      "inputs": {
+        "device": "auto",
+        "dtype": "default",
+        "model": ["1", 0]
+      },
+      "_meta": {
+        "title": "Qwen Image 2.1 Cache"
+      }
+    },
+    "3": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "{{clip_name}}",
+        "type": "qwen_image",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "Load CLIP"
+      }
+    },
+    "4": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "{{vae_name}}"
+      },
+      "_meta": {
+        "title": "Load VAE"
+      }
+    },
+    "5": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": "{{width}}",
+        "height": "{{height}}",
+        "batch_size": "{{batch_size}}"
+      },
+      "_meta": {
+        "title": "Empty Latent Image"
+      }
+    },
+    "6": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "{{positive_prompt}}",
+        "clip": ["3", 0]
+      },
+      "_meta": {
+        "title": "CLIP Text Encode (Positive Prompt)"
+      }
+    },
+    "7": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": "{{seed}}"
+      },
+      "_meta": {
+        "title": "Random Noise"
+      }
+    },
+    "8": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": ["2", 0],
+        "conditioning": ["6", 0]
+      },
+      "_meta": {
+        "title": "Basic Guider"
+      }
+    },
+    "9": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "{{sampler_name}}"
+      },
+      "_meta": {
+        "title": "KSampler Select"
+      }
+    },
+    "10": {
+      "class_type": "ManualSigmas",
+      "inputs": {
+        "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0"
+      },
+      "_meta": {
+        "title": "Manual Sigmas (Qwen Image 2.1 Turbo 8-step)"
+      }
+    },
+    "11": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": ["7", 0],
+        "guider": ["8", 0],
+        "sampler": ["9", 0],
+        "sigmas": ["10", 0],
+        "latent_image": ["5", 0]
+      },
+      "_meta": {
+        "title": "Sampler Custom Advanced"
+      }
+    },
+    "12": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["11", 0],
+        "vae": ["4", 0]
+      },
+      "_meta": {
+        "title": "VAE Decode"
+      }
+    },
+    "13": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "ComfyChair",
+        "images": ["12", 0]
+      },
+      "_meta": {
+        "title": "Save Image"
+      }
+    }
+  }
+}

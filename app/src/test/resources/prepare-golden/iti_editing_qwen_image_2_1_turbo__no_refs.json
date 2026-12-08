@@ -1,0 +1,201 @@
+{
+  "defaults": {
+    "sampler_name": "euler"
+  },
+  "description": "Instruction-based image editing with Qwen Image 2.1 Turbo and optional reference images",
+  "groups": [{
+    "id": 1,
+    "member_nodes": ["1", "2", "note:1"],
+    "title": "Diffusion Model"
+  }, {
+    "id": 2,
+    "member_nodes": ["3", "note:2"],
+    "title": "CLIP Configuration"
+  }, {
+    "id": 3,
+    "member_nodes": ["4", "note:3"],
+    "title": "VAE Configuration"
+  }, {
+    "id": 4,
+    "member_nodes": ["6", "7", "note:4"],
+    "title": "Reference Images"
+  }, {
+    "id": 5,
+    "member_nodes": ["8", "note:5"],
+    "title": "Edit Instruction"
+  }, {
+    "id": 6,
+    "member_nodes": ["9", "10", "11", "12", "13", "note:6"],
+    "title": "Turbo Sampling"
+  }],
+  "name": "Qwen Image 2.1 Turbo Edit",
+  "nodes": {
+    "1": {
+      "_meta": {
+        "title": "Load Diffusion Model"
+      },
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "unet.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "10": {
+      "_meta": {
+        "title": "Basic Guider"
+      },
+      "class_type": "BasicGuider",
+      "inputs": {
+        "conditioning": ["8", 0],
+        "model": ["2", 0]
+      }
+    },
+    "100": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "main_lora.safetensors",
+        "model": ["1", 0],
+        "strength_model": 0.800000011920929
+      }
+    },
+    "11": {
+      "_meta": {
+        "title": "KSampler Select"
+      },
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "dpmpp_2m"
+      }
+    },
+    "12": {
+      "_meta": {
+        "title": "Manual Sigmas (Qwen Image 2.1 Turbo 8-step)"
+      },
+      "class_type": "ManualSigmas",
+      "inputs": {
+        "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0"
+      }
+    },
+    "13": {
+      "_meta": {
+        "title": "Sampler Custom Advanced"
+      },
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "guider": ["10", 0],
+        "latent_image": ["8", 2],
+        "noise": ["9", 0],
+        "sampler": ["11", 0],
+        "sigmas": ["12", 0]
+      }
+    },
+    "14": {
+      "_meta": {
+        "title": "VAE Decode"
+      },
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["13", 0],
+        "vae": ["4", 0]
+      }
+    },
+    "15": {
+      "_meta": {
+        "title": "Save Image"
+      },
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "ComfyChair",
+        "images": ["14", 0]
+      }
+    },
+    "2": {
+      "_meta": {
+        "title": "Qwen Image 2.1 Cache"
+      },
+      "class_type": "QwenImage21Cache",
+      "inputs": {
+        "device": "auto",
+        "dtype": "default",
+        "model": ["100", 0]
+      }
+    },
+    "3": {
+      "_meta": {
+        "title": "Load CLIP"
+      },
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "clip.safetensors",
+        "device": "default",
+        "type": "qwen_image"
+      }
+    },
+    "4": {
+      "_meta": {
+        "title": "Load VAE"
+      },
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "vae.safetensors"
+      }
+    },
+    "5": {
+      "_meta": {
+        "title": "Source Image"
+      },
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "source_upload.png [input]"
+      }
+    },
+    "8": {
+      "_meta": {
+        "title": "Text Encode Qwen Image 2.1"
+      },
+      "class_type": "TextEncodeQwenImage21",
+      "inputs": {
+        "clip": ["3", 0],
+        "images.image_1": ["5", 0],
+        "negative_prompt": "",
+        "prompt": "A \"red\" fox\nin snow \\ test",
+        "resolution": 0,
+        "vae": ["4", 0]
+      }
+    },
+    "9": {
+      "_meta": {
+        "title": "Random Noise"
+      },
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": "1234567890123"
+      }
+    }
+  },
+  "notes": [{
+    "content": "### Recommended UNET Model\n\nUse **Qwen Image 2.1 Turbo** (qwen_image_2.1_turbo_int8_convrot or qwen_image_2.1_turbo_bf16), distilled for 8 steps.",
+    "id": 1,
+    "title": "Diffusion Model Selection"
+  }, {
+    "content": "### Recommended CLIP Model\n\nUse **Qwen 3 VL 8B** (qwen3vl_8b_int8_convrot) for Qwen Image 2.1.",
+    "id": 2,
+    "title": "CLIP Model Selection"
+  }, {
+    "content": "### Recommended VAE\n\nUse **Qwen Image 2.1** VAE (qwen_image_2.1_vae_bf16).",
+    "id": 3,
+    "title": "VAE Selection"
+  }, {
+    "content": "### Reference Images (optional)\n\nIn the prompt the source is `<image1>` and the references follow in order, `<image2>` and `<image3>`, e.g. *Put the jacket from* `<image2>` *on the person in* `<image1>`.",
+    "id": 4,
+    "title": "Reference Images"
+  }, {
+    "content": "### Output Size\n\n**resolution** (Text Encode Qwen Image 2.1) is the total pixel budget, 0 here: 0 keeps the source's own size (rounded to a multiple of 32), 1024 is about 1 megapixel, up to 2048.\n\n---\n\n*The output keeps the aspect ratio of the source image.*",
+    "id": 5,
+    "title": "Output Size"
+  }, {
+    "content": "### Turbo Sampling\n\nThe 8-step schedule in **Manual Sigmas** sets the steps, so there are no Steps or CFG fields. Keep **euler**.\n\n---\n\n*Qwen Image 2.1 Turbo runs without negative conditioning.*",
+    "id": 6,
+    "title": "Turbo Sampling"
+  }]
+}

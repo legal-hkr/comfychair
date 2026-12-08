@@ -119,7 +119,7 @@ ComfyChair provides a streamlined mobile interface for interacting with ComfyUI 
   - A list of workflows with filters and a switch for each, so the generation screens offer only the ones you use; each workflow's page shows its graph and description
   - Prompts can be mapped to primitive String nodes, so one prompt can feed several text encoders
   - Video to Video workflows read the source with ComfyUI's LoadVideo or VideoHelperSuite's Load Video. VideoHelperSuite's node fails on a video without sound when its audio output is connected; LoadVideo with Get Video Components handles such videos
-  - Built-in templates include SD, SDXL, Flux, HiDream, Qwen Image (generation and editing), Z-Image, Krea-2 (generation, editing, identity editing and LanPaint inpainting), SeedVR2 image and video upscaling, Wan 2.2, LTX-2 and MiniMax H3 (text, image and video to video with sound, full and Turbo LoRA)
+  - Built-in templates include SD, SDXL, Flux, HiDream, Qwen Image (generation and editing), Qwen Image 2.1 (generation and editing, full and Turbo, and background removal), MOSS Image (generation and editing), Z-Image, Krea-2 (generation, editing, identity editing and LanPaint inpainting), SeedVR2 image and video upscaling, Wan 2.2, LTX-2 and MiniMax H3 (text, image and video to video with sound, full and Turbo LoRA)
   - Dynamic parameter constraints based on workflow node definitions; each workflow remembers its own generation settings
 
 ### Settings

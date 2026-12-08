@@ -1,0 +1,262 @@
+{
+  "name": "MOSS Image Edit",
+  "description": "Instruction-based image editing with MOSS Image and optional reference images (requires the MOSS Image Edit LoRA and ComfyUI 0.43.0+)",
+  "defaults": {
+    "megapixels": 1.0,
+    "steps": 30,
+    "cfg": 4.0,
+    "sampler_name": "euler",
+    "scheduler": "normal",
+    "denoise": 1.0,
+    "negative_prompt": "nsfw, worst quality, bad anatomy, watermark, jpeg artifact"
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Diffusion Model",
+      "member_nodes": ["1", "2", "11", "note:1"]
+    },
+    {
+      "id": 2,
+      "title": "CLIP Configuration",
+      "member_nodes": ["3", "note:2"]
+    },
+    {
+      "id": 3,
+      "title": "VAE Configuration",
+      "member_nodes": ["4", "note:3"]
+    },
+    {
+      "id": 4,
+      "title": "Reference Images",
+      "member_nodes": ["9", "10", "note:4"]
+    },
+    {
+      "id": 5,
+      "title": "Sampling Configuration",
+      "member_nodes": ["14", "note:5"]
+    },
+    {
+      "id": 6,
+      "title": "Edit Instruction",
+      "member_nodes": ["12", "13", "note:6"]
+    }
+  ],
+  "notes": [
+    {
+      "id": 1,
+      "title": "Diffusion Model Selection",
+      "content": "### Recommended UNET Model\n\nUse **MOSS Image SFT** (moss_image_sft_int8_convrot) with the **MOSS Image Edit** LoRA (moss_image_edit_lora_rank_64_bf16) in **Edit LoRA**: the edit needs it."
+    },
+    {
+      "id": 2,
+      "title": "CLIP Model Selection",
+      "content": "### Recommended CLIP Model\n\nUse **Qwen 3.5 9B W4A8 GPTQ** (qwen3.5_9b_w4a8_gptq) for MOSS Image."
+    },
+    {
+      "id": 3,
+      "title": "VAE Selection",
+      "content": "### Recommended VAE\n\nUse **Flux 2 small** VAE (flux2-vae_small)."
+    },
+    {
+      "id": 4,
+      "title": "Reference Images",
+      "content": "### Reference Images (optional)\n\nThe references follow the source in the order attached. Say in the prompt what each one is for, e.g. *Wear the jacket from the reference image.* They reach the model at their own size."
+    },
+    {
+      "id": 5,
+      "title": "Sampler Settings",
+      "content": "### Recommended Settings\n\n- **Steps:** 30\n- **CFG:** 4.0\n- **Sampler:** euler\n- **Scheduler:** normal\n- **Megapixels:** 1.0\n\n---\n\n*Keep the default negative prompt: it matters at this CFG. The output keeps the aspect ratio of the source image.*"
+    },
+    {
+      "id": 6,
+      "title": "Edit Format",
+      "content": "### Edit Instruction\n\nDescribe only the change, e.g. *Change only the coat to black wool. Keep the face, pose and background unchanged.*\n\n**edit_format** must match the LoRA: *Moss-Image-Edit* for the MOSS Image Edit LoRA."
+    }
+  ],
+  "nodes": {
+    "1": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "{{unet_name}}",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "Load Diffusion Model"
+      }
+    },
+    "2": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "{{lora_name}}",
+        "strength_model": 1.0,
+        "model": ["1", 0]
+      },
+      "_meta": {
+        "title": "Edit LoRA"
+      }
+    },
+    "3": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "{{clip_name}}",
+        "type": "moss_image",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "Load CLIP"
+      }
+    },
+    "4": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "{{vae_name}}"
+      },
+      "_meta": {
+        "title": "Load VAE"
+      }
+    },
+    "5": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "uploaded_image.png [input]"
+      },
+      "_meta": {
+        "title": "Source Image"
+      }
+    },
+    "6": {
+      "class_type": "ImageScaleToTotalPixels",
+      "inputs": {
+        "upscale_method": "lanczos",
+        "megapixels": "{{megapixels}}",
+        "resolution_steps": 16,
+        "image": ["5", 0]
+      },
+      "_meta": {
+        "title": "Scale to Megapixels"
+      }
+    },
+    "7": {
+      "class_type": "GetImageSize",
+      "inputs": {
+        "image": ["6", 0]
+      },
+      "_meta": {
+        "title": "Get Image Size"
+      }
+    },
+    "8": {
+      "class_type": "EmptyFlux2LatentImage",
+      "inputs": {
+        "width": ["7", 0],
+        "height": ["7", 1],
+        "batch_size": "{{batch_size}}"
+      },
+      "_meta": {
+        "title": "Empty Latent Image"
+      }
+    },
+    "9": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{reference_image_1}}"
+      },
+      "_meta": {
+        "title": "Reference Image 1"
+      }
+    },
+    "10": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "{{reference_image_2}}"
+      },
+      "_meta": {
+        "title": "Reference Image 2"
+      }
+    },
+    "11": {
+      "class_type": "SkipLayerGuidanceDiTSimple",
+      "inputs": {
+        "double_layers": "",
+        "single_layers": "22",
+        "start_percent": 0.0,
+        "end_percent": 1.0,
+        "model": ["2", 0]
+      },
+      "_meta": {
+        "title": "Skip Layer Guidance"
+      }
+    },
+    "12": {
+      "class_type": "TextEncodeMOSSImageEdit",
+      "inputs": {
+        "prompt": "{{positive_prompt}}",
+        "edit_format": "Moss-Image-Edit",
+        "image_strength": 1.0,
+        "clip": ["3", 0],
+        "vae": ["4", 0],
+        "images.image_0": ["6", 0],
+        "images.image_1": ["9", 0],
+        "images.image_2": ["10", 0]
+      },
+      "_meta": {
+        "title": "Text Encode MOSS-Image Edit (Positive)"
+      }
+    },
+    "13": {
+      "class_type": "TextEncodeMOSSImageEdit",
+      "inputs": {
+        "prompt": "{{negative_prompt}}",
+        "edit_format": "Moss-Image-Edit",
+        "image_strength": 1.0,
+        "clip": ["3", 0],
+        "vae": ["4", 0],
+        "images.image_0": ["6", 0],
+        "images.image_1": ["9", 0],
+        "images.image_2": ["10", 0]
+      },
+      "_meta": {
+        "title": "Text Encode MOSS-Image Edit (Negative)"
+      }
+    },
+    "14": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": "{{seed}}",
+        "steps": "{{steps}}",
+        "cfg": "{{cfg}}",
+        "sampler_name": "{{sampler_name}}",
+        "scheduler": "{{scheduler}}",
+        "denoise": "{{denoise}}",
+        "model": ["11", 0],
+        "positive": ["12", 0],
+        "negative": ["13", 0],
+        "latent_image": ["8", 0]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "15": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["14", 0],
+        "vae": ["4", 0]
+      },
+      "_meta": {
+        "title": "VAE Decode"
+      }
+    },
+    "16": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "ComfyChair",
+        "images": ["15", 0]
+      },
+      "_meta": {
+        "title": "Save Image"
+      }
+    }
+  }
+}

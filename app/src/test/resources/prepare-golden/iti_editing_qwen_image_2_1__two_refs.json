@@ -1,0 +1,194 @@
+{
+  "defaults": {
+    "cfg": 1,
+    "denoise": 1,
+    "negative_prompt": "",
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "steps": 25
+  },
+  "description": "Instruction-based image editing with Qwen Image 2.1 and optional reference images",
+  "groups": [{
+    "id": 1,
+    "member_nodes": ["1", "2", "note:1"],
+    "title": "Diffusion Model"
+  }, {
+    "id": 2,
+    "member_nodes": ["3", "note:2"],
+    "title": "CLIP Configuration"
+  }, {
+    "id": 3,
+    "member_nodes": ["4", "note:3"],
+    "title": "VAE Configuration"
+  }, {
+    "id": 4,
+    "member_nodes": ["6", "7", "note:4"],
+    "title": "Reference Images"
+  }, {
+    "id": 5,
+    "member_nodes": ["8", "note:5"],
+    "title": "Edit Instruction"
+  }, {
+    "id": 6,
+    "member_nodes": ["9", "note:6"],
+    "title": "Sampling Configuration"
+  }],
+  "name": "Qwen Image 2.1 Edit",
+  "nodes": {
+    "1": {
+      "_meta": {
+        "title": "Load Diffusion Model"
+      },
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "unet.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "10": {
+      "_meta": {
+        "title": "VAE Decode"
+      },
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["9", 0],
+        "vae": ["4", 0]
+      }
+    },
+    "100": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "main_lora.safetensors",
+        "model": ["1", 0],
+        "strength_model": 0.800000011920929
+      }
+    },
+    "11": {
+      "_meta": {
+        "title": "Save Image"
+      },
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "ComfyChair",
+        "images": ["10", 0]
+      }
+    },
+    "2": {
+      "_meta": {
+        "title": "Qwen Image 2.1 Cache"
+      },
+      "class_type": "QwenImage21Cache",
+      "inputs": {
+        "device": "auto",
+        "dtype": "default",
+        "model": ["100", 0]
+      }
+    },
+    "3": {
+      "_meta": {
+        "title": "Load CLIP"
+      },
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "clip.safetensors",
+        "device": "default",
+        "type": "qwen_image"
+      }
+    },
+    "4": {
+      "_meta": {
+        "title": "Load VAE"
+      },
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "vae.safetensors"
+      }
+    },
+    "5": {
+      "_meta": {
+        "title": "Source Image"
+      },
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "source_upload.png [input]"
+      }
+    },
+    "6": {
+      "_meta": {
+        "title": "Reference Image 1"
+      },
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "ref1_upload.png [input]"
+      }
+    },
+    "7": {
+      "_meta": {
+        "title": "Reference Image 2"
+      },
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "ref2_upload.png [input]"
+      }
+    },
+    "8": {
+      "_meta": {
+        "title": "Text Encode Qwen Image 2.1"
+      },
+      "class_type": "TextEncodeQwenImage21",
+      "inputs": {
+        "clip": ["3", 0],
+        "images.image_1": ["5", 0],
+        "images.image_2": ["6", 0],
+        "images.image_3": ["7", 0],
+        "negative_prompt": "blurry, \"bad\"",
+        "prompt": "A \"red\" fox\nin snow \\ test",
+        "resolution": 1024,
+        "vae": ["4", 0]
+      }
+    },
+    "9": {
+      "_meta": {
+        "title": "KSampler"
+      },
+      "class_type": "KSampler",
+      "inputs": {
+        "cfg": "4.5",
+        "denoise": "0.75",
+        "latent_image": ["8", 2],
+        "model": ["2", 0],
+        "negative": ["8", 1],
+        "positive": ["8", 0],
+        "sampler_name": "dpmpp_2m",
+        "scheduler": "karras",
+        "seed": "1234567890123",
+        "steps": "28"
+      }
+    }
+  },
+  "notes": [{
+    "content": "### Recommended UNET Model\n\nUse **Qwen Image 2.1** (qwen_image_2.1_int8_convrot or qwen_image_2.1_bf16).",
+    "id": 1,
+    "title": "Diffusion Model Selection"
+  }, {
+    "content": "### Recommended CLIP Model\n\nUse **Qwen 3 VL 8B** (qwen3vl_8b_int8_convrot) for Qwen Image 2.1.",
+    "id": 2,
+    "title": "CLIP Model Selection"
+  }, {
+    "content": "### Recommended VAE\n\nUse **Qwen Image 2.1** VAE (qwen_image_2.1_vae_bf16).",
+    "id": 3,
+    "title": "VAE Selection"
+  }, {
+    "content": "### Reference Images (optional)\n\nIn the prompt the source is `<image1>` and the references follow in order, `<image2>` and `<image3>`, e.g. *Put the jacket from* `<image2>` *on the person in* `<image1>`.",
+    "id": 4,
+    "title": "Reference Images"
+  }, {
+    "content": "### Output Size\n\n**resolution** (Text Encode Qwen Image 2.1) is the total pixel budget, 1024 here: 0 keeps the source's own size (rounded to a multiple of 32), 1024 is about 1 megapixel, up to 2048.\n\n---\n\n*The output keeps the aspect ratio of the source image.*",
+    "id": 5,
+    "title": "Output Size"
+  }, {
+    "content": "### Recommended Settings\n\n- **Steps:** 25 (the official pipeline uses 40\u201350)\n- **CFG:** 1.0\n- **Sampler:** euler\n- **Scheduler:** simple\n\n---\n\n*The negative prompt takes effect only above CFG 1.*",
+    "id": 6,
+    "title": "Sampler Settings"
+  }]
+}

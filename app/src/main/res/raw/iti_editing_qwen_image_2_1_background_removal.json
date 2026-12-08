@@ -1,0 +1,169 @@
+{
+  "name": "Qwen Image 2.1 Background Removal",
+  "description": "Background removal with Qwen Image 2.1: keeps the source's size and aspect ratio and outputs a PNG with a transparent background",
+  "defaults": {
+    "steps": 25,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Diffusion Model",
+      "member_nodes": ["1", "2", "note:1"]
+    },
+    {
+      "id": 2,
+      "title": "CLIP Configuration",
+      "member_nodes": ["3", "note:2"]
+    },
+    {
+      "id": 3,
+      "title": "VAE Configuration",
+      "member_nodes": ["4", "note:3"]
+    },
+    {
+      "id": 4,
+      "title": "Background Removal",
+      "member_nodes": ["6", "note:4"]
+    },
+    {
+      "id": 5,
+      "title": "Sampling Configuration",
+      "member_nodes": ["7", "note:5"]
+    }
+  ],
+  "notes": [
+    {
+      "id": 1,
+      "title": "Diffusion Model Selection",
+      "content": "### Recommended UNET Model\n\nUse **Qwen Image 2.1** (qwen_image_2.1_int8_convrot or qwen_image_2.1_bf16)."
+    },
+    {
+      "id": 2,
+      "title": "CLIP Model Selection",
+      "content": "### Recommended CLIP Model\n\nUse **Qwen 3 VL 8B** (qwen3vl_8b_int8_convrot) for Qwen Image 2.1."
+    },
+    {
+      "id": 3,
+      "title": "VAE Selection",
+      "content": "### Recommended VAE\n\nUse **Qwen Image 2.1** VAE (qwen_image_2.1_vae_bf16)."
+    },
+    {
+      "id": 4,
+      "title": "Background Removal",
+      "content": "### Background Removal\n\nThe instruction is fixed in **Text Encode Qwen Image 2.1**, so there's no prompt to write. **resolution** 0 keeps the source's own size (rounded to a multiple of 32); 1024 makes it about 1 megapixel.\n\n---\n\n*The result is a PNG with a transparent background.*"
+    },
+    {
+      "id": 5,
+      "title": "Sampler Settings",
+      "content": "### Recommended Settings\n\n- **Steps:** 25 (the official pipeline uses 40–50)\n- **CFG:** 1.0\n- **Sampler:** euler\n- **Scheduler:** simple"
+    }
+  ],
+  "nodes": {
+    "1": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "{{unet_name}}",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "Load Diffusion Model"
+      }
+    },
+    "2": {
+      "class_type": "QwenImage21Cache",
+      "inputs": {
+        "device": "auto",
+        "dtype": "default",
+        "model": ["1", 0]
+      },
+      "_meta": {
+        "title": "Qwen Image 2.1 Cache"
+      }
+    },
+    "3": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "{{clip_name}}",
+        "type": "qwen_image",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "Load CLIP"
+      }
+    },
+    "4": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "{{vae_name}}"
+      },
+      "_meta": {
+        "title": "Load VAE"
+      }
+    },
+    "5": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "uploaded_image.png [input]"
+      },
+      "_meta": {
+        "title": "Source Image"
+      }
+    },
+    "6": {
+      "class_type": "TextEncodeQwenImage21",
+      "inputs": {
+        "prompt": "Remove the background, and output a PNG image",
+        "negative_prompt": "",
+        "resolution": 0,
+        "clip": ["3", 0],
+        "vae": ["4", 0],
+        "images.image_1": ["5", 0]
+      },
+      "_meta": {
+        "title": "Text Encode Qwen Image 2.1"
+      }
+    },
+    "7": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": "{{seed}}",
+        "steps": "{{steps}}",
+        "cfg": "{{cfg}}",
+        "sampler_name": "{{sampler_name}}",
+        "scheduler": "{{scheduler}}",
+        "denoise": "{{denoise}}",
+        "model": ["2", 0],
+        "positive": ["6", 0],
+        "negative": ["6", 1],
+        "latent_image": ["6", 2]
+      },
+      "_meta": {
+        "title": "KSampler"
+      }
+    },
+    "8": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["7", 0],
+        "vae": ["4", 0]
+      },
+      "_meta": {
+        "title": "VAE Decode"
+      }
+    },
+    "9": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "ComfyChair",
+        "images": ["8", 0]
+      },
+      "_meta": {
+        "title": "Save Image"
+      }
+    }
+  }
+}
