@@ -3,15 +3,16 @@ ComfyChair brings the power of ComfyUI to your Android device with a native Mate
 What you can do:
 - Generate images from text prompts with live progress updates
 - Transform existing images or use inpainting with a built-in mask editor
+- Edit with many reference images (up to 15 with Qwen Image 2.1), numbered as your prompt names them
 - Pick a source from your device or one already on your server, without uploading it again
 - Create AI videos from text, animate still images, or restyle and upscale videos
 - Continue a video from its last frame, or send a result straight to another screen
-- Follow your jobs in the queue, cancel them, move them to the front, or clear the queue, and see what else the server is working on
+- Follow your jobs in the queue: cancel them, move them to the front or clear the queue, and see what else the server is working on
 - Browse all your creations in the gallery, with Undo for every deletion
-- Work offline with cached data when your server is unavailable (with media stored on the device)
+- Work offline with cached data when your server is unavailable (if media is stored on the device)
 
 Flexible workflow support:
-- Works with both traditional Checkpoint and modern UNET workflows (Flux, Z-Image, Wan, LTX-2, MiniMax H3 and more)
+- Works with both traditional Checkpoint and modern UNET workflows (Flux, Z-Image, Qwen Image 2.1, MOSS Image, Wan, LTX-2, MiniMax H3 and more)
 - Stack up to 5 LoRAs with individual strength controls
 - Create new workflows from scratch, import files, or pick a workflow saved on your ComfyUI server
 - Link values between nodes and disconnect them, as in ComfyUI
@@ -23,14 +24,16 @@ Flexible workflow support:
 Built for mobile:
 - Image, Video, Gallery and Settings tabs with predictive back
 - A full-screen prompt editor and one-tap parameter chips
+- Prompt templates that wrap what you write, such as a style you reuse
 - Manage multiple servers with per-server settings
 - HTTP Basic Auth, API key and browser SSO sign-in for secured servers
 - Private by default: generated media stays in memory, no analytics, no cloud backup
-- Pinch-to-zoom media viewer with swipe navigation
+- Pinch-to-zoom media viewer with swipe navigation, even while zoomed in
+- A gallery grid you resize with a pinch
 - Video playback with sound, seeking and frame-by-frame stepping
 - Clear error messages, with the full details from the server one tap away
 - Batch operations for saving, sharing, or deleting multiple items
-- Backup and restore your configuration across devices, right from the welcome screen
+- Back up and restore your configuration across devices, right from the welcome screen
 - Available in English, German, French, Polish, Spanish, and Chinese
 
 Requirements:

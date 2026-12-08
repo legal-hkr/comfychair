@@ -1,0 +1,14 @@
+v0.10.0
+
+New:
+- Qwen Image 2.1 and MOSS Image workflows (#65)
+- Up to 15 reference images when editing (#65)
+- Prompt templates: {prompt} marks where your text goes (#64)
+- Pinch to change the gallery's columns
+- Drag a zoomed image past its edge to move on
+- Refreshed icons, dialogs and lists
+
+Bug fixes:
+- Refreshing models no longer gives up on slow servers (#66)
+- Inverting the inpainting mask no longer leaves it empty
+- Server passwords saved by 0.9.4 or older need to be entered again

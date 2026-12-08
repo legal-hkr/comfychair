@@ -16,8 +16,8 @@ android {
         minSdk = 33
         // 36, not the family's 37: Android 17 blocks local network traffic of apps targeting 37 without ACCESS_LOCAL_NETWORK, and ComfyUI servers are mostly on the local network (owner's decision pending, 6.12.2026)
         targetSdk = 36
-        versionCode = 48
-        versionName = "v0.9.7"
+        versionCode = 49
+        versionName = "v0.10.0"
     }
 
     buildTypes {
