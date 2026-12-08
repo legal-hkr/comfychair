@@ -426,7 +426,6 @@ fun SettingsActionRow(
     enabled: Boolean = true,
     busy: Boolean = false
 ) {
-    val defaults = rowColors()
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
@@ -436,9 +435,8 @@ fun SettingsActionRow(
         trailingContent = if (busy) {
             { LoadingIndicator(Modifier.size(24.dp)) }
         } else null,
-        leadingContent = {
-            Icon(icon, contentDescription = null, tint = if (destructive && enabled) MaterialTheme.colorScheme.error else defaults.leadingContentColor)
-        },
+        // The round leading icon of every row (the family's decision 5), on errorContainer when it removes something
+        leadingContent = { RowIcon(icon, error = destructive && enabled) },
         supportingContent = supporting?.let { { Text(it) } }
     ) {
         Text(title, color = if (destructive && enabled) MaterialTheme.colorScheme.error else Color.Unspecified)

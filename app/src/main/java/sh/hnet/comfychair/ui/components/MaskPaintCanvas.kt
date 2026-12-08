@@ -298,9 +298,11 @@ fun MaskPaintCanvas(
             maskPaths.forEach { pathData ->
                 if (pathData.isEraser) {
                     clearPaint.strokeWidth = pathData.brushSize
+                    clearPaint.style = pathData.style
                     drawContext.canvas.nativeCanvas.drawPath(pathData.path, clearPaint)
                 } else {
                     maskPaint.strokeWidth = pathData.brushSize
+                    maskPaint.style = pathData.style
                     drawContext.canvas.nativeCanvas.drawPath(pathData.path, maskPaint)
                 }
             }
@@ -311,7 +313,10 @@ fun MaskPaintCanvas(
                     // Show eraser preview with semi-transparent indicator
                     erasePaint.apply { strokeWidth = scaleBrushSizeToImage(brushSize, imgRect, sourceImage) }
                 } else {
-                    maskPaint.apply { strokeWidth = scaleBrushSizeToImage(brushSize, imgRect, sourceImage) }
+                    maskPaint.apply {
+                        style = Paint.Style.STROKE
+                        strokeWidth = scaleBrushSizeToImage(brushSize, imgRect, sourceImage)
+                    }
                 }
                 drawContext.canvas.nativeCanvas.drawPath(path, paint)
             }

@@ -101,6 +101,20 @@ class GalleryViewModel : ViewModel() {
                 _uiState.value = state
             }
         }
+        // The selection keeps only what's still listed: a refresh may take selected items away (one coming back later
+        // isn't selected again by itself), and with the last of them goes the selection mode
+        viewModelScope.launch {
+            repository.galleryItems.collect { items ->
+                val selected = _selectedItems.value
+                if (selected.isEmpty()) return@collect
+                val listed = items.mapTo(HashSet()) { getItemKey(it) }
+                val kept = selected.filterTo(HashSet()) { it in listed }
+                if (kept.size != selected.size) {
+                    _selectedItems.value = kept
+                    if (kept.isEmpty()) _isSelectionMode.value = false
+                }
+            }
+        }
     }
 
     fun initialize() {

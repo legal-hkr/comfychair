@@ -228,7 +228,7 @@ fun ImageToImageScreen(
         generationViewModel = generationViewModel,
         ownerId = ownerId,
         // Read when submitting, for the queue sheet (kept in memory only)
-        describeJob = { uiState.jobDescription() },
+        describeJob = { uiState.jobDescription(presetUiState) },
         prepareWorkflow = { imageToImageViewModel.prepareWorkflow() },
         // Inpainting needs a mask
         generationBlocker = {

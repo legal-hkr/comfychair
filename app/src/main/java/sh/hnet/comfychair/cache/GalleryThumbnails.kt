@@ -68,6 +68,15 @@ object GalleryThumbnails {
         return if (thumbKey in broken) Thumb.Broken else null
     }
 
+    /** An item deleted: its thumbnails at every size let go. */
+    fun forget(key: MediaCacheKey) {
+        for (size in STEPS) {
+            val thumbKey = key(key, size)
+            cache.remove(thumbKey)
+            broken.remove(thumbKey)
+        }
+    }
+
     /** The largest thumbnail of the item in memory at any size: stands in while another size is read. */
     fun peekAny(key: MediaCacheKey): Thumb? {
         for (size in STEPS.reversed()) cache.get(key(key, size))?.let { return Thumb.Image(it) }
@@ -113,7 +122,7 @@ object GalleryThumbnails {
         // A full image in memory already (opened in the viewer): scaled from it, nothing fetched
         val full = MediaCache.getBitmap(source.key)?.takeIf { it.config != Bitmap.Config.HARDWARE }
         // In disk-first mode a stored file is read from the disk, not into memory whole
-        val onDisk = if (full == null) MediaCache.diskFile(source.key, source.isVideo) else null
+        val onDisk = if (full == null) withContext(Dispatchers.IO) { MediaCache.diskFile(source.key, source.isVideo) } else null
         val thumb = if (full != null) {
             withContext(decoding) { Thumb.Image(stored(scaled(full, size))) }
         } else if (source.isVideo) {

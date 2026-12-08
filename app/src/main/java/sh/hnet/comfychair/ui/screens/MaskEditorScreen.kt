@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -175,24 +176,10 @@ fun MaskEditorScreen(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false }
                     ) {
-                        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.button_clear_mask)) },
-                                shape = MenuDefaults.itemShape(0, 2).shape,
-                                onClick = {
-                                    MaskEditorStateHolder.onClearMask?.invoke()
-                                    showMoreMenu = false
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = ImageVector.vectorResource(R.drawable.ic_clear),
-                                        contentDescription = null
-                                    )
-                                }
-                            )
+                        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2)) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.button_invert_mask)) },
-                                shape = MenuDefaults.itemShape(1, 2).shape,
+                                shape = MenuDefaults.itemShape(0, 1).shape,
                                 onClick = {
                                     MaskEditorStateHolder.onInvertMask?.invoke()
                                     showMoreMenu = false
@@ -201,6 +188,26 @@ fun MaskEditorScreen(
                                     Icon(
                                         imageVector = ImageVector.vectorResource(R.drawable.ic_invert_colors),
                                         contentDescription = null
+                                    )
+                                }
+                            )
+                        }
+                        Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                        // What removes the mask: last, apart, in the error color, as the app's other menus
+                        DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 2)) {
+                            val error = MaterialTheme.colorScheme.error
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.button_clear_mask), color = error) },
+                                shape = MenuDefaults.itemShape(0, 1).shape,
+                                onClick = {
+                                    MaskEditorStateHolder.onClearMask?.invoke()
+                                    showMoreMenu = false
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = ImageVector.vectorResource(R.drawable.ic_clear),
+                                        contentDescription = null,
+                                        tint = error
                                     )
                                 }
                             )

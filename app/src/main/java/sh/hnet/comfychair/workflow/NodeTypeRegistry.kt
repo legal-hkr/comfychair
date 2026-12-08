@@ -178,7 +178,7 @@ class NodeTypeRegistry {
      * The registry is replaced only if the entire stream parses successfully; otherwise the
      * exception propagates and the previous contents are kept.
      */
-    fun parseObjectInfo(objectInfoReader: Reader) {
+    fun parseObjectInfo(objectInfoReader: Reader, isCurrent: () -> Boolean = { true }) {
         val newNodeTypes = mutableMapOf<String, NodeTypeInfo>()
         val newNodeDefinitions = mutableMapOf<String, NodeTypeDefinition>()
         // Model dropdowns repeat the same file list in every loader node (e.g. a LoRA list appears
@@ -195,6 +195,8 @@ class NodeTypeRegistry {
             parseNode(classType, nodeInfo, newNodeTypes, newNodeDefinitions, optionListPool)
         }
         reader.endObject()
+        // Parsed for a server no longer used (it takes seconds): the current one's nodes stay
+        if (!isCurrent()) return
 
         nodeTypes = newNodeTypes
         nodeDefinitions = newNodeDefinitions

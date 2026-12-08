@@ -528,10 +528,10 @@ fun rememberResultsViewer(
         val items = currentResults.mapIndexed { i, output ->
             MediaViewerItem(output.promptId, output.filename, output.subfolder, output.type, output.isVideo, i)
         }
-        mediaViewer.openGallery(items, index) { filename ->
+        mediaViewer.openGallery(items, index, onClosed = { filename ->
             val shown = currentResults.indexOfFirst { it.filename == filename }
             if (shown >= 0) currentOnReturn(shown)
-        }
+        })
     }
 }
 

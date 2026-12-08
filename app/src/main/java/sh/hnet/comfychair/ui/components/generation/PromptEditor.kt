@@ -318,6 +318,8 @@ private fun PromptEditor(
     LaunchedEffect(field, text) {
         if (text != synced[0]) {
             synced[0] = text
+            // Changed from outside (a template applied, removed or edited): a merge's Undo would bring back what it was
+            snackbarHostState.currentSnackbarData?.takeIf { it.visuals.actionLabel != null }?.dismiss()
             val wrap = currentComposition
             around.value = wrap
             val own = wrap?.original ?: text

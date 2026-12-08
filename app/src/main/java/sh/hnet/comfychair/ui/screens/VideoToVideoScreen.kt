@@ -143,7 +143,7 @@ fun VideoToVideoScreen(
         generationViewModel = generationViewModel,
         ownerId = ownerId,
         // Read when submitting, for the queue sheet (kept in memory only)
-        describeJob = { uiState.jobDescription() },
+        describeJob = { uiState.jobDescription(presetUiState) },
         prepareWorkflow = { videoToVideoViewModel.prepareWorkflow() },
         contentType = ContentType.VIDEO
     )

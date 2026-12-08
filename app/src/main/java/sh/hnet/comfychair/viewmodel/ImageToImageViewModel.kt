@@ -42,12 +42,19 @@ import sh.hnet.comfychair.workflow.ReferenceImages
 
 /**
  * Data class representing a path drawn on the mask canvas
+ *
+ * @param filled An area, not a stroke: the whole image an inverted mask starts from (a stroke of it would be a thin
+ *   frame, and the inverted mask came out empty)
  */
 data class MaskPathData(
     val path: Path,
     val isEraser: Boolean,
-    val brushSize: Float
-)
+    val brushSize: Float,
+    val filled: Boolean = false
+) {
+    /** The paint's style for this path. */
+    val style: Paint.Style get() = if (filled) Paint.Style.FILL else Paint.Style.STROKE
+}
 
 /**
  * UI state for the view mode toggle
@@ -323,13 +330,23 @@ class ImageToImageViewModel : BaseGenerationViewModel<ImageToImageUiState>() {
         // The references, stored by their place in the list without gaps: up to 16 files read and scaled, so not here
         viewModelScope.launch(Dispatchers.IO) {
             referencesLock.withLock {
+                // References shown already (one added meanwhile) win
                 if (_uiState.value.references.isNotEmpty()) return@withLock
-                val references = (1..ReferenceImages.MAX_SLOTS).asSequence()
-                    .map { MediaStateHolder.getBitmap(MediaStateHolder.MediaKey.IteReference(it), applicationContext) }
-                    .takeWhile { it != null }
-                    .map { ReferenceImage(it!!) }
-                    .toList()
-                // One added meanwhile wins
+                val context = applicationContext
+                val stored = (1..ReferenceImages.MAX_SLOTS).map {
+                    MediaStateHolder.getBitmap(MediaStateHolder.MediaKey.IteReference(it), applicationContext)
+                }
+                val references = stored.filterNotNull().map { ReferenceImage(it) }
+                // A gap (an earlier version's second slot alone, a file that couldn't be read) closes up, so a place
+                // left behind can't come back later as a reference nobody added
+                if (context != null && stored.indexOfLast { it != null } >= references.size) {
+                    references.forEachIndexed { i, reference ->
+                        if (stored[i] !== reference.bitmap) {
+                            MediaStateHolder.putBitmap(MediaStateHolder.MediaKey.IteReference(i + 1), reference.bitmap, context)
+                        }
+                    }
+                    dropReferencePlaces(context, from = references.size)
+                }
                 _uiState.update { it.copy(references = it.references.ifEmpty { references }) }
             }
         }
@@ -459,6 +476,13 @@ class ImageToImageViewModel : BaseGenerationViewModel<ImageToImageUiState>() {
 
     private val referencesLock = Mutex()
 
+    /** Stored references from place [from] (0-based) on, read or not, let go: past the end of the list. */
+    private suspend fun dropReferencePlaces(context: Context, from: Int) {
+        for (i in from until ReferenceImages.MAX_SLOTS) {
+            MediaStateHolder.evictAndDeleteFromDisk(context, MediaStateHolder.MediaKey.IteReference(i + 1))
+        }
+    }
+
     /**
      * Use a generated image as the source image (clearing the mask) and switch to the Source tab.
      *
@@ -535,7 +559,7 @@ class ImageToImageViewModel : BaseGenerationViewModel<ImageToImageUiState>() {
 
             // Add inverted background
             val invertedPaths = mutableListOf<MaskPathData>()
-            invertedPaths.add(MaskPathData(fullPath, false, 1f))
+            invertedPaths.add(MaskPathData(fullPath, isEraser = false, brushSize = 1f, filled = true))
 
             // Add existing paths as erasers (to remove painted areas)
             _uiState.value.maskPaths.forEach { pathData ->
@@ -585,6 +609,7 @@ class ImageToImageViewModel : BaseGenerationViewModel<ImageToImageUiState>() {
         _uiState.value.maskPaths.forEach { pathData ->
             val paint = if (pathData.isEraser) erasePaint else paintPaint
             paint.strokeWidth = pathData.brushSize
+            paint.style = pathData.style
             canvas.drawPath(pathData.path, paint)
         }
 

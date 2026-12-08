@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Dispatcher
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -96,9 +97,11 @@ class ComfyUIClient(
 
     // The node definitions (/object_info, also per node for the model lists): ComfyUI builds the whole answer before
     // sending its first byte, and node packs that scan folders can take minutes for it (GH #66: 10 s were too short).
-    // The same connections as httpClient, a longer read timeout
+    // The same connections as httpClient, a longer read timeout, and its own dispatcher: a hung answer mustn't hold one of
+    // the places the other requests to the server queue for
     private val objectInfoClient = httpClient.newBuilder()
         .readTimeout(OBJECT_INFO_READ_TIMEOUT_MINUTES, TimeUnit.MINUTES)
+        .dispatcher(Dispatcher())
         .build()
 
     // Separate OkHttpClient for WebSocket connections
@@ -1842,6 +1845,9 @@ class ComfyUIClient(
     fun shutdown() {
         closeWebSocket()
         clientScope.cancel()
+        // The node definitions still on their way (they can take minutes) belong to a server no longer used; the short
+        // requests are left to end on their own, so their failures aren't reported for a server just left
+        objectInfoClient.dispatcher.cancelAll()
         // Note: We don't shutdown the httpClient here as it might be reused
         // In a real app, you might want to manage the client lifecycle differently
     }

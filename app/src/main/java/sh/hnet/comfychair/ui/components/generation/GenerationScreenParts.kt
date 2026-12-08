@@ -181,6 +181,10 @@ fun GenerationScreenEffects(
         presetViewModel.events.collect { event ->
             when (event) {
                 is PromptPresetEvent.PresetApplied -> viewModel.onPositivePromptChange(event.prompt)
+                // The prompt shown, when an edited template made it
+                is PromptPresetEvent.TemplateEdited -> (viewModel.uiState.value as? CommonGenerationState)?.positivePrompt
+                    ?.let { event.rewritten[it] }
+                    ?.let(viewModel::onPositivePromptChange)
                 is PromptPresetEvent.ShowToast -> AppErrors.notify(context, event.messageResId)
                 is PromptPresetEvent.MaxFavoritesReached ->
                     AppErrors.report(context, R.string.prompt_preset_max_favorites)
@@ -343,10 +347,13 @@ fun EmptyResultState(modifier: Modifier = Modifier) {
 
 /**
  * What the queue sheet shows for a job of this state: its prompt only when the workflow takes one (the field keeps
- * its text for other workflows), and the workflow's name.
+ * its text for other workflows), the user's own words when templates are applied around them (what tells the jobs
+ * apart; owner, 8.12.2026), and the workflow's name.
  */
-fun CommonGenerationState.jobDescription() = JobDescription(
-    prompt = if (capabilities.hasPositivePrompt) positivePrompt else "",
+fun CommonGenerationState.jobDescription(presets: PromptPresetUiState) = JobDescription(
+    prompt = if (capabilities.hasPositivePrompt) {
+        presets.compositionOf(positivePrompt)?.original?.takeIf { it.isNotBlank() } ?: positivePrompt
+    } else "",
     workflow = selectedWorkflow
 )
 

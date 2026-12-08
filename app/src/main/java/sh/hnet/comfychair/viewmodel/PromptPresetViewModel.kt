@@ -18,6 +18,7 @@ import sh.hnet.comfychair.model.PromptComposition
 import sh.hnet.comfychair.model.PromptPreset
 import sh.hnet.comfychair.model.PromptTemplates
 import sh.hnet.comfychair.model.ScreenType
+import sh.hnet.comfychair.model.compositionOf
 import sh.hnet.comfychair.model.remembered
 import sh.hnet.comfychair.storage.PromptPresetStorage
 
@@ -50,6 +51,8 @@ data class PromptPresetUiState(
  */
 sealed class PromptPresetEvent {
     data class PresetApplied(val prompt: String) : PromptPresetEvent()
+    /** A template applied to prompts was edited: each prompt it made (key) becomes the one it makes now (value). */
+    data class TemplateEdited(val rewritten: Map<String, String>) : PromptPresetEvent()
     data class ShowToast(val messageResId: Int) : PromptPresetEvent()
     data object MaxFavoritesReached : PromptPresetEvent()
     data object ResetPrompt : PromptPresetEvent()
@@ -237,6 +240,32 @@ class PromptPresetViewModel : ViewModel() {
         remember(new, replacing = old)
     }
 
+    /**
+     * The template [presetId] now reads [text]: the prompts it's applied to take it, the user's words and the other
+     * templates staying (owner, 8.12.2026). The compositions as they were stay too, behind the new ones, for a prompt
+     * that isn't shown now (Image to image's other mode, another server).
+     */
+    private fun rewriteTemplate(presetId: String, text: String) {
+        val compositions = _uiState.value.compositions
+        // Only the composition in effect for its text (the most recent): an older one with the same text may still apply
+        // a template the shown prompt has merged into its words
+        val rewritten = compositions
+            .filter { it.applies(presetId) && compositionOf(compositions, it.text) === it }
+            .associate { composition ->
+                composition.text to composition.copy(bricks = composition.bricks.map { if (it.presetId == presetId) it.copy(text = text) else it })
+            }
+        if (rewritten.isEmpty()) return
+        // The new ones first, then those the edit doesn't touch, the old ones last: only those can make room
+        val next = (rewritten.values + compositions.filterNot { it.applies(presetId) } + compositions.filter { it.applies(presetId) })
+            .distinct()
+            .take(PromptComposition.KEPT)
+        _uiState.update { it.copy(compositions = next) }
+        storage?.saveCompositions(currentScreenType, next)
+        viewModelScope.launch {
+            _events.emit(PromptPresetEvent.TemplateEdited(rewritten.mapValues { it.value.text }))
+        }
+    }
+
     private fun remember(composition: PromptComposition, replacing: PromptComposition? = null) {
         val compositions = remembered(_uiState.value.compositions, composition, replacing)
         _uiState.update { it.copy(compositions = compositions) }
@@ -282,6 +311,9 @@ class PromptPresetViewModel : ViewModel() {
                 tags = tags
             )
             storage.updatePreset(updated)
+            if (updated.prompt != editing.prompt && PromptTemplates.isTemplate(updated.prompt)) {
+                rewriteTemplate(editing.id, updated.prompt)
+            }
         } else {
             // Create new preset
             val preset = PromptPreset.create(

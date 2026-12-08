@@ -20,8 +20,8 @@ import sh.hnet.comfychair.ui.components.dialogs.DialogAction
  * - Auth failure: Return to Login only (no point retrying with invalid credentials)
  * - Stall failure: Dismiss only (informative)
  *
- * In the app's dialog pattern: text buttons, the confirming one (Reconnect, with a loading indicator while it tries)
- * last.
+ * In the app's dialog pattern: the confirming button (Reconnect, with a loading indicator while it tries) filled and
+ * last, the others outlined.
  */
 @Composable
 fun ConnectionAlertDialog(

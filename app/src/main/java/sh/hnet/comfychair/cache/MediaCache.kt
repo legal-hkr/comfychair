@@ -122,6 +122,8 @@ object MediaCache {
     private var isPrefetchWorkersStarted = false
 
     // Caching mode - true for memory-first (default), false for disk-first
+    // Read from IO threads; a switch to memory-only must be seen by a write about to happen
+    @Volatile
     private var isMemoryFirstMode = true
 
     // Memory budget: 1/4 of max heap for full images (the viewer's; the grid draws GalleryThumbnails), 1/8 for video
@@ -168,6 +170,18 @@ object MediaCache {
     var generation by mutableIntStateOf(0)
         private set
 
+    /**
+     * Bumped when the connection to the server is open again: tiles that couldn't be fetched while it was gone try again
+     * (nothing is cleared, so what was read answers at once). Snapshot state, as [generation].
+     */
+    var reconnections by mutableIntStateOf(0)
+        private set
+
+    /** The WebSocket is open (again). */
+    fun connectionOpened() {
+        reconnections++
+    }
+
     /** The caches were cleared: waiters on prefetches released (they fetch themselves), thumbnails dropped. */
     private fun cleared() {
         // First: a reading finishing meanwhile doesn't keep what it read in the emptied caches
@@ -199,7 +213,9 @@ object MediaCache {
             cleared()
         } else {
             // Switching TO memory-first (privacy mode): clear disk cache
-            // This ensures no gallery data persists on disk when user chooses memory-first
+            // This ensures no gallery data persists on disk when user chooses memory-first. The mode first: a write
+            // finishing meanwhile sees it and removes its file (writeToDisk)
+            isMemoryFirstMode = true
             applicationContext?.let { context ->
                 try {
                     getDiskCacheDir(context).deleteRecursively()
@@ -280,6 +296,8 @@ object MediaCache {
         try {
             part.writeBytes(bytes)
             if (!part.renameTo(file)) part.delete()
+            // Switched to memory-only meanwhile (its folder already deleted): nothing may stay on the device
+            if (isMemoryFirstMode) file.delete()
         } catch (_: Exception) {
             // Ignore write failures
             part.delete()
@@ -1134,6 +1152,7 @@ object MediaCache {
      */
     fun evict(key: MediaCacheKey) {
         val keyStr = key.keyString
+        GalleryThumbnails.forget(key)
         bitmapCache.remove(keyStr)
         videoCache.remove(keyStr)
         encodedCache.remove(keyStr)

@@ -293,7 +293,7 @@ private fun SectionHeader(text: String) {
  */
 @Composable
 private fun jobTitle(owner: OwnerInfo?, description: JobDescription?): String = when {
-    description != null && description.prompt.isNotBlank() -> description.prompt.lineSequence().first()
+    description != null && description.prompt.isNotBlank() -> description.prompt.lineSequence().first { it.isNotBlank() }
     description != null && description.workflow.isNotBlank() -> description.workflow
     owner != null -> stringResource(owner.nameRes)
     else -> stringResource(R.string.title_queue)

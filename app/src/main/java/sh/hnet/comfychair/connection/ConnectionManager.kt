@@ -121,6 +121,10 @@ object ConnectionManager {
     val sessionExpired: StateFlow<Boolean> = _sessionExpired.asStateFlow()
 
     private var _client: ComfyUIClient? = null
+
+    // Bumped by each /object_info fetch and by every change of server, so an older fetch's answer is dropped
+    @Volatile
+    private var objectInfoFetch = 0
     private var _clientId: String? = null
     private var _applicationContext: Context? = null
 
@@ -279,6 +283,7 @@ object ConnectionManager {
         // Disconnect from previous server (or previous settings of the same server) if any
         if (current is ConnectionState.Connected) {
             DebugLogger.d(TAG, "Disconnecting from previous server")
+            objectInfoFetch++
             closeWebSocketInternal()
             invalidateAll()
             _client?.shutdown()
@@ -336,6 +341,7 @@ object ConnectionManager {
         DebugLogger.i(TAG, "Disconnecting")
         pendingReconnectJob?.cancel()
         pendingReconnectJob = null
+        objectInfoFetch++
         closeWebSocketInternal()
         invalidateAll()
         _client?.shutdown()
@@ -657,6 +663,8 @@ object ConnectionManager {
                 _isConnecting.value = false
 
                 startKeepalive()
+                // Gallery tiles that failed while the server was away try again
+                MediaCache.connectionOpened()
                 GalleryRepository.getInstance().startBackgroundPreload()
             }
 
@@ -950,28 +958,40 @@ object ConnectionManager {
 
         DebugLogger.i(TAG, "Fetching server data from /object_info")
         _modelCache.value = _modelCache.value.copy(isLoading = true, lastError = null)
+        val serverId = currentServerId
+        // An answer for a server left meanwhile, or overtaken by a newer fetch (it can take minutes and its parsing
+        // seconds), mustn't replace the current nodes and models: checked again before each of them is replaced
+        val fetch = ++objectInfoFetch
+        val isCurrent = { objectInfoFetch == fetch }
 
         client.fetchFullObjectInfo { objectInfo ->
+            if (!isCurrent()) {
+                DebugLogger.d(TAG, "fetchServerData: ignoring the answer of a server no longer used")
+                return@fetchFullObjectInfo
+            }
             val ctx = _applicationContext
-            val serverId = currentServerId
             // Cache object_info to disk for offline mode, then parse node definitions for the
             // workflow editor from that copy, so the response is never held in memory as a whole
             val loaded = objectInfo != null && ctx != null && serverId != null &&
-                    ObjectInfoCache.saveObjectInfo(ctx, serverId, objectInfo, nodeTypeRegistry::parseObjectInfo)
-
-            if (loaded) {
-                // Extract model lists for generation screens (field-name-based discovery)
-                val models = extractModelLists()
-                _modelCache.value = models.copy(isLoaded = true, isLoading = false)
-                DebugLogger.i(TAG, "Server data loaded: ${models.checkpoints.size} checkpoints, " +
-                        "${models.unets.size} unets, ${models.vaes.size} vaes, " +
-                        "${models.clips.size} clips, ${models.loras.size} loras")
-            } else {
-                DebugLogger.w(TAG, "Failed to fetch server data")
-                _modelCache.value = _modelCache.value.copy(
-                    isLoading = false,
-                    lastError = "Failed to fetch server data"
-                )
+                    ObjectInfoCache.saveObjectInfo(ctx, serverId, objectInfo) { nodeTypeRegistry.parseObjectInfo(it, isCurrent) }
+            // The last check and the models' write under the lock connect() and disconnect() take, so a change of server
+            // can't come between them
+            synchronized(ConnectionManager) {
+                if (!isCurrent()) return@fetchFullObjectInfo
+                if (loaded) {
+                    // Extract model lists for generation screens (field-name-based discovery)
+                    val models = extractModelLists()
+                    _modelCache.value = models.copy(isLoaded = true, isLoading = false)
+                    DebugLogger.i(TAG, "Server data loaded: ${models.checkpoints.size} checkpoints, " +
+                            "${models.unets.size} unets, ${models.vaes.size} vaes, " +
+                            "${models.clips.size} clips, ${models.loras.size} loras")
+                } else {
+                    DebugLogger.w(TAG, "Failed to fetch server data")
+                    _modelCache.value = _modelCache.value.copy(
+                        isLoading = false,
+                        lastError = "Failed to fetch server data"
+                    )
+                }
             }
         }
     }

@@ -209,6 +209,14 @@ fun GalleryScreen(
         }
     }
 
+    // Grid state for scroll tracking
+    val gridState = rememberLazyGridState()
+    // The items as they are when the viewer moves on: the list may change while it's open
+    val currentItems by rememberUpdatedState(uiState.items)
+    val viewerScope = rememberCoroutineScope()
+    // Counted up when the viewer closes: the cache priorities follow the grid again from where the viewer left it
+    var viewerClosings by remember { mutableIntStateOf(0) }
+
     // Function to launch media viewer
     fun launchMediaViewer(clickedIndex: Int) {
         // Set active view to MediaViewer
@@ -220,11 +228,25 @@ fun GalleryScreen(
 
         val viewerItems = galleryItemsToViewerItems(uiState.items)
         // Back to the gallery's cache priorities when it closes (deletions there update the gallery already)
-        mediaViewer.openGallery(viewerItems, clickedIndex) { MediaCache.setActiveView(ActiveView.GALLERY) }
+        mediaViewer.openGallery(
+            viewerItems, clickedIndex,
+            onClosed = {
+                MediaCache.setActiveView(ActiveView.GALLERY)
+                viewerClosings++
+            },
+            onPage = { shown ->
+                // The grid under the viewer follows the item shown, so the flight back lands on its tile, whole (as the
+                // family's Gallery)
+                val index = currentItems.indexOfFirst { it.promptId == shown.promptId && it.filename == shown.filename }
+                val layout = gridState.layoutInfo
+                val tile = layout.visibleItemsInfo.firstOrNull { it.index == index }
+                val whole = tile != null && tile.offset.y >= 0 &&
+                    tile.offset.y + tile.size.height <= layout.viewportEndOffset - layout.afterContentPadding
+                if (index >= 0 && !whole) viewerScope.launch { gridState.scrollToItem(index) }
+            }
+        )
     }
 
-    // Grid state for scroll tracking
-    val gridState = rememberLazyGridState()
     // Columns and the tiles' size in pixels, set where the grid knows its width: thumbnails are read at that size
     var gridColumns by remember { mutableIntStateOf(1) }
     var tilePx by remember { mutableIntStateOf(0) }
@@ -261,7 +283,7 @@ fun GalleryScreen(
 
     // Track scroll position and update cache priorities with debounce
     // Only update when Gallery is the active view (not when MediaViewer is animating closed)
-    LaunchedEffect(gridState.firstVisibleItemIndex, gridState.layoutInfo.visibleItemsInfo.size, tilePx) {
+    LaunchedEffect(gridState.firstVisibleItemIndex, gridState.layoutInfo.visibleItemsInfo.size, tilePx, viewerClosings) {
         if (prefetchItems.isNotEmpty() && tilePx > 0 && MediaCache.isActiveView(ActiveView.GALLERY)) {
             // Debounce scroll updates to avoid excessive calls during fast scrolling
             kotlinx.coroutines.delay(100)
@@ -711,14 +733,24 @@ private fun GalleryTile(
 ) {
     val cacheKey = item.toCacheKey()
     val source = remember(item) { GalleryThumbnails.Source(cacheKey, item.isVideo, item.subfolder, item.type) }
-    // Read again once the caches are cleared (a refresh, a reconnection), the picture shown kept meanwhile; until the
+    // Read again once the caches are cleared (a refresh, a disconnect), the picture shown kept meanwhile; until the
     // tile's own size is read, a size in memory stands in
     val generation = MediaCache.generation
+    // A tile that couldn't be fetched tries again when the connection is back (only such tiles: a reading under way
+    // isn't restarted)
+    var retry by remember { mutableIntStateOf(0) }
     val thumb by produceState(
         GalleryThumbnails.peek(cacheKey, px) ?: GalleryThumbnails.peekAny(cacheKey),
-        cacheKey.keyString, GalleryThumbnails.sizeFor(px), generation
+        cacheKey.keyString, GalleryThumbnails.sizeFor(px), generation, retry
     ) {
-        value = GalleryThumbnails.peek(cacheKey, px) ?: GalleryThumbnails.load(source, px)
+        val connection = MediaCache.reconnections
+        val read = GalleryThumbnails.peek(cacheKey, px) ?: GalleryThumbnails.load(source, px)
+        value = read
+        // Failed after the connection came back while it was being read: once more
+        if (read == Thumb.Unavailable && MediaCache.reconnections != connection) retry++
+    }
+    LaunchedEffect(MediaCache.reconnections) {
+        if (thumb == Thumb.Unavailable) retry++
     }
     val bitmap = (thumb as? Thumb.Image)?.bitmap
     val image = remember(bitmap) { bitmap?.asImageBitmap() }

@@ -122,9 +122,11 @@ fun MaskPreview(
             maskPaths.forEach { pathData ->
                 if (pathData.isEraser) {
                     clearPaint.strokeWidth = pathData.brushSize
+                    clearPaint.style = pathData.style
                     drawContext.canvas.nativeCanvas.drawPath(pathData.path, clearPaint)
                 } else {
                     maskPaint.strokeWidth = pathData.brushSize
+                    maskPaint.style = pathData.style
                     drawContext.canvas.nativeCanvas.drawPath(pathData.path, maskPaint)
                 }
             }

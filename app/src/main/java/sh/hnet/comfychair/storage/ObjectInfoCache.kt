@@ -45,7 +45,8 @@ object ObjectInfoCache {
         parse: (Reader) -> Unit
     ): Boolean {
         val cacheFile = getCacheFile(context, serverId)
-        val tempFile = File(context.filesDir, "$CACHE_PREFIX$serverId$TEMP_SUFFIX")
+        // Its own file per fetch: a refresh started while an earlier answer is still written mustn't share (and lose) it
+        val tempFile = File(context.filesDir, "$CACHE_PREFIX$serverId.${System.nanoTime()}$TEMP_SUFFIX")
 
         return try {
             GZIPOutputStream(FileOutputStream(tempFile).buffered()).use { gzip ->
@@ -145,6 +146,10 @@ object ObjectInfoCache {
 
             if (cacheFile.exists()) cacheFile.delete()
             if (timestampFile.exists()) timestampFile.delete()
+            // A fetch's own file left by a process that ended while writing it
+            context.filesDir.listFiles()?.forEach { file ->
+                if (file.name.startsWith("$CACHE_PREFIX$serverId.") && file.name.endsWith(TEMP_SUFFIX)) file.delete()
+            }
 
             DebugLogger.i(TAG, "Cache cleared for server $serverId")
         } catch (e: Exception) {
