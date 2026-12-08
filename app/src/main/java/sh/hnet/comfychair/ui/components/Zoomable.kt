@@ -16,15 +16,20 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
+import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -47,6 +52,9 @@ class ZoomState internal constructor() {
     /** Size of the content in pixels; zero while unknown (then the content can be zoomed but not panned). */
     internal var contentSize = IntSize.Zero
     internal var onSingleTap: () -> Unit = {}
+    internal var pager: PagerHandoff? = null
+
+    val zoomed: Boolean get() = scale > ZOOMED_SCALE
 
     private val center get() = Offset(containerSize.width / 2f, containerSize.height / 2f)
 
@@ -97,9 +105,17 @@ class ZoomState internal constructor() {
         offset = constrain(offset + pan, scale)
     }
 
+    /** Whether the content's edge is reached in the direction of a sideways drag by [dx]. */
+    internal fun atEdge(dx: Float): Boolean {
+        val fitted = fittedSize
+        val excessX = (fitted.width * scale - containerSize.width).coerceAtLeast(0f) / 2f
+        if (excessX <= 0f) return true
+        return if (dx > 0f) offset.x >= excessX - EDGE_TOLERANCE_PX else offset.x <= -excessX + EDGE_TOLERANCE_PX
+    }
+
     /** Double tap: back to fit when zoomed, otherwise zoom to fill the container around the tapped point. */
     internal suspend fun toggleZoom(tap: Offset) {
-        val targetScale = if (scale > 1.05f) 1f else cropScale.coerceIn(MIN_SCALE, MAX_SCALE)
+        val targetScale = if (zoomed) 1f else cropScale.coerceIn(MIN_SCALE, MAX_SCALE)
         val targetOffset = if (targetScale == 1f) Offset.Zero else constrain(offsetFor(targetScale, tap), targetScale)
         val startScale = scale
         val startOffset = offset
@@ -112,9 +128,26 @@ class ZoomState internal constructor() {
     private companion object {
         const val MIN_SCALE = 1f
         const val MAX_SCALE = 5f
+        const val ZOOMED_SCALE = 1.01f
+        const val EDGE_TOLERANCE_PX = 0.5f
         const val ANIMATION_MS = 250
     }
 }
+
+/**
+ * A zoomed medium's drag handed to the pages once the medium's edge is reached (as the family's Gallery): the medium
+ * only says so ([active]); the rest of that drag is read and applied above the pager ([pagerHandoff]), whose place
+ * doesn't move with the pages – read on the page, the finger's movement would shrink by the page's own movement and
+ * the handover would stall.
+ */
+@Stable
+class PagerHandoff {
+    /** From the medium reaching its edge until the pages have settled after the finger lifted. */
+    var active by mutableStateOf(false)
+}
+
+/** The media viewer's handoff for the zoomable media on its pages; null elsewhere (nothing to hand over to). */
+val LocalPagerHandoff = staticCompositionLocalOf<PagerHandoff?> { null }
 
 /**
  * @param contentSize Size of the content in pixels, zero while unknown
@@ -124,19 +157,21 @@ class ZoomState internal constructor() {
 @Composable
 fun rememberZoomState(contentSize: IntSize, resetKey: Any? = Unit, onSingleTap: () -> Unit = {}): ZoomState {
     val state = remember { ZoomState() }
+    val pager = LocalPagerHandoff.current
     SideEffect {
         state.contentSize = contentSize
         state.onSingleTap = onSingleTap
+        state.pager = pager
     }
     LaunchedEffect(resetKey) { state.reset() }
     return state
 }
 
 /**
- * Pinch to zoom (1–5x) towards the fingers, pan when zoomed (the content always stays on screen), double tap to
- * toggle between fit and fill, single tap after the double-tap timeout. Gestures are read in the container's
- * coordinates, before the zoom is applied, so the content follows the fingers at any scale. Single-finger drags
- * at fit scale are left to the parent (e.g. a pager).
+ * Pinch to zoom (1–5x) towards the fingers, pan when zoomed (the content always stays on screen; inside the media
+ * viewer, at its edge the rest of a sideways drag moves the pages), double tap to toggle between fit and fill, single
+ * tap after the double-tap timeout. Gestures are read in the container's coordinates, before the zoom is applied, so
+ * the content follows the fingers at any scale. Single-finger drags at fit scale are left to the parent (e.g. a pager).
  */
 fun Modifier.zoomable(state: ZoomState): Modifier = this
     .onSizeChanged { state.containerSize = it }
@@ -163,10 +198,15 @@ private suspend fun PointerInputScope.zoomGestures(state: ZoomState) = coroutine
         val down = awaitFirstDown(requireUnconsumed = false)
         // A new touch takes over from a running double-tap animation
         animation?.cancel()
+        // A touch the pager took before us – to stop its pages still moving – is never a tap: the pager keeps the rest of
+        // that drag to itself, so the finger seems not to move (in the family's Gallery, quick swipes toggled the UI)
+        val stolen = down.isConsumed
         var transformed = false
         var multiTouch = false
         var movement = 0f
         var upTime = down.uptimeMillis
+        // Zoomed at the content's edge, the rest of the drag moves the pages
+        var paging = false
 
         do {
             val event = awaitPointerEvent()
@@ -175,27 +215,45 @@ private suspend fun PointerInputScope.zoomGestures(state: ZoomState) = coroutine
                 multiTouch = true
                 val zoom = event.calculateZoom()
                 val pan = event.calculatePan()
-                if (zoom != 1f || pan != Offset.Zero) {
+                // Handed over, the medium being left stays as it is
+                if (!paging && (zoom != 1f || pan != Offset.Zero)) {
                     transformed = true
                     state.transformBy(zoom, pan, event.calculateCentroid())
                 }
                 event.changes.forEach { if (it.positionChanged()) it.consume() }
             } else {
                 val change = event.changes.first()
+                // The finger's way counts whoever moves with it
+                movement += change.positionChangeIgnoreConsumed().getDistance()
                 if (change.positionChanged()) {
                     val pan = change.position - change.previousPosition
-                    movement += pan.getDistance()
-                    // At fit scale the drag belongs to the parent
-                    if (state.scale > 1f) {
+                    val pager = state.pager
+                    // At fit scale the drag belongs to the parent; zoomed, it pans the content until a sideways drag meets
+                    // its edge, and from then on the whole rest of the drag moves the pages
+                    if (paging) {
+                        // Handed over: every move of this gesture stays consumed here, so the pager's own drag never
+                        // starts as well (both moving the pages took them two items on)
+                        change.consume()
+                    } else if (state.zoomed) {
+                        if (pager != null && abs(pan.x) > abs(pan.y) && state.atEdge(pan.x)) {
+                            paging = true
+                            pager.active = true
+                        } else {
+                            state.panBy(pan)
+                        }
                         transformed = true
-                        state.panBy(pan)
                         change.consume()
                     }
                 }
             }
         } while (event.changes.any { it.pressed })
 
-        val isTap = !transformed && !multiTouch && upTime - down.uptimeMillis < TAP_TIMEOUT_MS && movement < TAP_SLOP_PX
+        if (paging) {
+            lastTapTime = 0L
+            return@awaitEachGesture
+        }
+
+        val isTap = !stolen && !transformed && !multiTouch && upTime - down.uptimeMillis < TAP_TIMEOUT_MS && movement < TAP_SLOP_PX
         pendingSingleTap?.cancel()
         when {
             !isTap -> lastTapTime = 0L
@@ -213,5 +271,30 @@ private suspend fun PointerInputScope.zoomGestures(state: ZoomState) = coroutine
                 }
             }
         }
+    }
+}
+
+/**
+ * The viewer's side of [PagerHandoff], on an element that doesn't move with the pages: while the handoff is active it
+ * moves the pages by the finger's sideways movement, read before the page sees it, and on lifting settles them by how
+ * far and how fast ([onRelease] gets the velocity in pixels a second and ends the handoff once they have settled).
+ */
+fun Modifier.pagerHandoff(handoff: PagerHandoff, onDrag: (Float) -> Unit, onRelease: (Float) -> Unit): Modifier = pointerInput(handoff) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val velocity = VelocityTracker()
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            // The finger that started the drag; another one carrying on would make the velocity jump
+            val change = event.changes.firstOrNull { it.id == down.id }
+            if (change != null && change.pressed && handoff.active && event.changes.size == 1) {
+                velocity.addPosition(change.uptimeMillis, change.position)
+                val dx = change.position.x - change.previousPosition.x
+                if (dx != 0f) onDrag(dx)
+            }
+            if (event.changes.none { it.pressed }) break
+        }
+        // The viewer ends the handoff once the pages have settled
+        if (handoff.active) onRelease(velocity.calculateVelocity().x)
     }
 }
