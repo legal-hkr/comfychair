@@ -69,6 +69,7 @@ import sh.hnet.comfychair.R
 import sh.hnet.comfychair.model.PromptPreset
 import sh.hnet.comfychair.model.PromptTemplates
 import sh.hnet.comfychair.ui.components.dialogs.ConfirmDialog
+import sh.hnet.comfychair.ui.components.dialogs.FullScreenDialogBars
 import sh.hnet.comfychair.ui.components.settings.groupShapes
 import sh.hnet.comfychair.ui.components.shared.LocalSnackbarLift
 import sh.hnet.comfychair.ui.components.shared.NoOverscrollContainer
@@ -148,6 +149,7 @@ fun PromptLibraryDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        FullScreenDialogBars()
         Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Column(Modifier.fillMaxSize()) {

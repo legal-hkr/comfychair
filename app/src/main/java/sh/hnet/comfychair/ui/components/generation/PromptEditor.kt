@@ -97,6 +97,7 @@ import sh.hnet.comfychair.model.PromptComposition
 import sh.hnet.comfychair.model.PromptPreset
 import sh.hnet.comfychair.model.PromptTemplates
 import sh.hnet.comfychair.ui.components.config.CommonGenerationState
+import sh.hnet.comfychair.ui.components.dialogs.FullScreenDialogBars
 import sh.hnet.comfychair.ui.components.shared.PromptPresetDropdown
 import sh.hnet.comfychair.ui.components.shared.TooltipIconButton
 import sh.hnet.comfychair.ui.components.shared.menuScroll
@@ -371,6 +372,7 @@ private fun PromptEditor(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        FullScreenDialogBars()
         Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
             // Safe drawing includes the keyboard, so the row above it stays in view
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {

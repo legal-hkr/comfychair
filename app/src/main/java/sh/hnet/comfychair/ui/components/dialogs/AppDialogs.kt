@@ -54,15 +54,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
@@ -80,6 +83,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import sh.hnet.comfychair.R
 import sh.hnet.comfychair.ui.components.shared.LocalFormPages
 import sh.hnet.comfychair.ui.components.shared.menuScroll
@@ -583,6 +588,26 @@ fun ActionDialog(
 }
 
 /**
+ * The system bars of a full-screen dialog: its own window draws them over its page, and a dialog's window doesn't take
+ * the activity's bar appearance, so their icons follow the theme here (dark icons on a light page). Call it first in the
+ * dialog's content.
+ */
+@Composable
+fun FullScreenDialogBars() {
+    val view = LocalView.current
+    val window = (view.parent as? DialogWindowProvider)?.window
+    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    if (window != null) {
+        SideEffect {
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = light
+                isAppearanceLightNavigationBars = light
+            }
+        }
+    }
+}
+
+/**
  * E · Full-screen form: × and the title at the top, outlined fields, and the action as a full-width button pinned at
  * the bottom above the keyboard (in thumb reach). Closing with changes asks first.
  *
@@ -605,6 +630,7 @@ fun FullScreenFormDialog(
         onDismissRequest = { if (!busy) close() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        FullScreenDialogBars()
         FormPage(
             title = title,
             navigationIcon = ImageVector.vectorResource(R.drawable.ic_close),
