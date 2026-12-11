@@ -216,8 +216,8 @@ class GenerationViewModel : ViewModel() {
                     }
                     is WebSocketState.Reconnecting -> {
                         _connectionStatus.value = ConnectionStatus.RECONNECTING
-                        // Notify user if generation is in progress
-                        if (_generationState.value.isGenerating) {
+                        // Notify user if generation is in progress, once per lost connection, not for every attempt
+                        if (_generationState.value.isGenerating && state.attempt == 1) {
                             applicationContext?.let { saveGenerationState(it) }
                             dispatchEvent(GenerationEvent.ConnectionLostDuringGeneration)
                         }

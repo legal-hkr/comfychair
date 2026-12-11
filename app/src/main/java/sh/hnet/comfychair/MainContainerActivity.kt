@@ -313,9 +313,9 @@ class MainContainerActivity : ComponentActivity() {
         PrivacyUtils.applyRecentsScreenshotPolicy(this)
         val isGenerating = generationViewModel.generationState.value.isGenerating
 
-        // Only attempt reconnection if generating (need the connection)
-        // Otherwise, connection will be established on-demand when user taps Generate
-        if (!AppSettings.isOfflineMode(this) && isGenerating) {
+        // Reconnect if generating (need the connection) or if the connection was lost in the background;
+        // otherwise, connection will be established on-demand when user taps Generate
+        if (!AppSettings.isOfflineMode(this) && (isGenerating || ConnectionManager.isReconnectPostponed)) {
             ConnectionManager.attemptSilentReconnect()
         }
 

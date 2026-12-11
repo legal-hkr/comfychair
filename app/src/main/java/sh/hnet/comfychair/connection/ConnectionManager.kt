@@ -3,6 +3,8 @@ package sh.hnet.comfychair.connection
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.widget.Toast
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -137,6 +139,10 @@ object ConnectionManager {
 
     // WebSocket management
     private var reconnectAttempts = 0
+    // A connection lost while the app was in the background, reconnected when it's back (see scheduleReconnect)
+    @Volatile
+    var isReconnectPostponed = false
+        private set
     private var keepaliveJob: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -341,6 +347,7 @@ object ConnectionManager {
         DebugLogger.i(TAG, "Disconnecting")
         pendingReconnectJob?.cancel()
         pendingReconnectJob = null
+        isReconnectPostponed = false
         objectInfoFetch++
         closeWebSocketInternal()
         invalidateAll()
@@ -383,6 +390,7 @@ object ConnectionManager {
     private fun startNewReconnectionSession(): Long {
         pendingReconnectJob?.cancel()
         pendingReconnectJob = null
+        isReconnectPostponed = false
         return ++reconnectionSessionId
     }
 
@@ -859,6 +867,9 @@ object ConnectionManager {
         keepaliveJob = null
     }
 
+    private fun isAppStarted() =
+        ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+
     /**
      * Schedule WebSocket reconnection with exponential backoff
      */
@@ -866,6 +877,22 @@ object ConnectionManager {
         // Don't auto-reconnect if manual retry or ensureConnection is in progress
         if (_isReconnecting.value || _isConnecting.value) {
             DebugLogger.d(TAG, "scheduleReconnect: skipped (manual reconnection in progress)")
+            return
+        }
+
+        // Android cuts the network of an app in the background, so retrying there only uses up the attempts and ends
+        // in the connection lost dialog: wait until the app is back (MainContainerActivity.onResume)
+        if (!isAppStarted()) {
+            // On the main thread, so this check and onResume can't pass each other
+            scope.launch {
+                if (isAppStarted()) {
+                    scheduleReconnect()
+                } else {
+                    DebugLogger.d(TAG, "scheduleReconnect: app in the background, reconnecting when it's back")
+                    isReconnectPostponed = true
+                    _webSocketState.value = WebSocketState.Disconnected
+                }
+            }
             return
         }
 

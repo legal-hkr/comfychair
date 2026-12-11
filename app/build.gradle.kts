@@ -86,6 +86,7 @@ dependencies {
     // Lifecycle and ViewModel for Compose
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.process)
 
     // Navigation Compose
     implementation(libs.navigation.compose)
