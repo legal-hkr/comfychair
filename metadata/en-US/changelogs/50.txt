@@ -1,0 +1,5 @@
+v0.10.1
+
+Bug fixes:
+- Camera photos used as a source or reference no longer come in sideways (#67)
+- Coming back to the app during a job no longer shows "Connection lost" three times
