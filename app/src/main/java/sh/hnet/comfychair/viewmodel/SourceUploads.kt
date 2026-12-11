@@ -2,7 +2,7 @@ package sh.hnet.comfychair.viewmodel
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
 import java.io.ByteArrayOutputStream
 import kotlin.coroutines.resume
@@ -74,10 +74,16 @@ internal object SourceUploads {
         return true
     }
 
-    /** An image picked on the device, decoded; null when it can't be read. */
+    /**
+     * An image picked on the device, decoded upright: ImageDecoder turns it as its EXIF orientation says, which a camera
+     * photo needs (GH #67); null when it can't be read.
+     */
     suspend fun decodeImage(context: Context, uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
         try {
-            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, _, _ ->
+                // The app reads the pixels (PNG upload, mask editor), which a hardware bitmap doesn't allow
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }
         } catch (_: Exception) {
             null
         }
