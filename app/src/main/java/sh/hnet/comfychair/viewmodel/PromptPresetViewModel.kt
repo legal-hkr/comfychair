@@ -33,7 +33,11 @@ data class PromptPresetUiState(
     val selectedTags: Set<String> = emptySet(),
     val filterFavoritesOnly: Boolean = false,
     val activePresetId: String? = null,
+    // The preset in the negative prompt field (the positive one above marks the positive field)
+    val activeNegativePresetId: String? = null,
     val showLibrarySideSheet: Boolean = false,
+    // The field the library was opened for: true fills the negative prompt, false the positive one
+    val libraryNegative: Boolean = false,
     val showSaveDialog: Boolean = false,
     val editingPreset: PromptPreset? = null,
     val currentPromptForSave: String = "",
@@ -50,12 +54,14 @@ data class PromptPresetUiState(
  * Events emitted by the PromptPresetViewModel.
  */
 sealed class PromptPresetEvent {
-    data class PresetApplied(val prompt: String) : PromptPresetEvent()
+    /** A saved prompt applied to a field: [negative] picks the negative prompt, false the positive one. */
+    data class PresetApplied(val prompt: String, val negative: Boolean = false) : PromptPresetEvent()
     /** A template applied to prompts was edited: each prompt it made (key) becomes the one it makes now (value). */
     data class TemplateEdited(val rewritten: Map<String, String>) : PromptPresetEvent()
     data class ShowToast(val messageResId: Int) : PromptPresetEvent()
     data object MaxFavoritesReached : PromptPresetEvent()
-    data object ResetPrompt : PromptPresetEvent()
+    /** A prompt reset was asked for: [negative] picks the negative prompt, false the positive one. */
+    data class ResetPrompt(val negative: Boolean = false) : PromptPresetEvent()
 }
 
 /**
@@ -121,11 +127,18 @@ class PromptPresetViewModel : ViewModel() {
             } else {
                 state.activePresetId
             }
+            val validActiveNegativePresetId = if (state.activeNegativePresetId != null &&
+                newAllPresets.none { it.id == state.activeNegativePresetId }) {
+                null
+            } else {
+                state.activeNegativePresetId
+            }
             state.copy(
                 favorites = storage.getFavoritesForScreen(currentScreenType),
                 allPresets = newAllPresets,
                 availableTags = storage.getTagsForScreen(currentScreenType),
                 activePresetId = validActivePresetId,
+                activeNegativePresetId = validActiveNegativePresetId,
                 compositions = compositions
             )
         }
@@ -188,47 +201,51 @@ class PromptPresetViewModel : ViewModel() {
     }
 
     /**
-     * Select and apply a preset.
-     * Also dismisses the library side sheet if it was open.
+     * Select and apply a preset. With [negative] the prompt goes to the negative prompt field instead of the positive
+     * one (and marks [PromptPresetUiState.activeNegativePresetId], the negative field's own indicator). Also dismisses
+     * the library side sheet if it was open.
      */
-    fun onPresetSelected(presetId: String) {
+    fun onPresetSelected(presetId: String, negative: Boolean = false) {
         val preset = storage?.getPreset(presetId) ?: return
         _uiState.update { state ->
             state.copy(
-                activePresetId = presetId,
+                activePresetId = if (negative) state.activePresetId else presetId,
+                activeNegativePresetId = if (negative) presetId else state.activeNegativePresetId,
                 showLibrarySideSheet = false,
                 searchQuery = "",
                 selectedTags = emptySet()
             )
         }
         viewModelScope.launch {
-            _events.emit(PromptPresetEvent.PresetApplied(preset.prompt))
+            _events.emit(PromptPresetEvent.PresetApplied(preset.prompt, negative))
         }
     }
 
     /**
      * Applies the template [presetId] around [prompt] as the outermost (GH #64); nothing when it's applied already. The
-     * plain saved prompt in use stays, as the words are still its.
+     * plain saved prompt in use stays, as the words are still its. With [negative] the prompt is the negative one, and
+     * the made prompt goes there.
      */
-    fun onTemplateApplied(presetId: String, prompt: String) {
+    fun onTemplateApplied(presetId: String, prompt: String, negative: Boolean = false) {
         val preset = storage?.getPreset(presetId) ?: return
         if (!PromptTemplates.isTemplate(preset.prompt)) return
         val current = _uiState.value.compositionOf(prompt)
         if (current?.applies(presetId) == true) return
-        applyComposition((current ?: PromptComposition(prompt)).with(PromptBrick(presetId, preset.prompt)), replacing = current)
+        applyComposition((current ?: PromptComposition(prompt)).with(PromptBrick(presetId, preset.prompt)), replacing = current, negative = negative)
     }
 
-    /** Takes the template [presetId] away from around [prompt], wherever it is: the user's words and the others stay. */
-    fun onTemplateRemoved(presetId: String, prompt: String) {
+    /** Takes the template [presetId] away from around [prompt], wherever it is: the user's words and the others stay.
+     * With [negative] the prompt is the negative one, and the made prompt goes there. */
+    fun onTemplateRemoved(presetId: String, prompt: String, negative: Boolean = false) {
         val current = _uiState.value.compositionOf(prompt) ?: return
-        applyComposition(current.without(presetId), replacing = current)
+        applyComposition(current.without(presetId), replacing = current, negative = negative)
     }
 
-    private fun applyComposition(next: PromptComposition, replacing: PromptComposition?) {
+    private fun applyComposition(next: PromptComposition, replacing: PromptComposition?, negative: Boolean = false) {
         // In place of the one it changes: the screen's other prompts keep theirs
         remember(next, replacing)
         viewModelScope.launch {
-            _events.emit(PromptPresetEvent.PresetApplied(next.text))
+            _events.emit(PromptPresetEvent.PresetApplied(next.text, negative))
         }
     }
 
@@ -273,13 +290,15 @@ class PromptPresetViewModel : ViewModel() {
     }
 
     /**
-     * Request prompt reset to default.
-     * The actual reset is handled by the generation screen's ViewModel.
+     * Request prompt reset to default: the positive one to the seasonal default, or, with [negative], the negative one
+     * to the workflow's default. The actual reset is handled by the generation screen's ViewModel.
      */
-    fun resetPrompt() {
-        _uiState.update { it.copy(activePresetId = null) }
+    fun resetPrompt(negative: Boolean = false) {
+        _uiState.update { state ->
+            if (negative) state.copy(activeNegativePresetId = null) else state.copy(activePresetId = null)
+        }
         viewModelScope.launch {
-            _events.emit(PromptPresetEvent.ResetPrompt)
+            _events.emit(PromptPresetEvent.ResetPrompt(negative))
         }
     }
 
@@ -376,8 +395,11 @@ class PromptPresetViewModel : ViewModel() {
      */
     fun onDeletePreset(presetId: String) {
         storage?.deletePreset(presetId)
-        if (_uiState.value.activePresetId == presetId) {
-            _uiState.update { it.copy(activePresetId = null) }
+        _uiState.update { state ->
+            state.copy(
+                activePresetId = if (state.activePresetId == presetId) null else state.activePresetId,
+                activeNegativePresetId = if (state.activeNegativePresetId == presetId) null else state.activeNegativePresetId
+            )
         }
         refreshPresets()
 
@@ -440,10 +462,11 @@ class PromptPresetViewModel : ViewModel() {
     }
 
     /**
-     * Show the prompt library side sheet.
+     * Show the prompt library side sheet. [negative] opens it for the negative prompt: what its rows fill when tapped
+     * and what templates wrap around.
      */
-    fun showLibrary() {
-        _uiState.update { it.copy(showLibrarySideSheet = true) }
+    fun showLibrary(negative: Boolean = false) {
+        _uiState.update { it.copy(showLibrarySideSheet = true, libraryNegative = negative) }
     }
 
     /**
@@ -453,6 +476,7 @@ class PromptPresetViewModel : ViewModel() {
         _uiState.update { state ->
             state.copy(
                 showLibrarySideSheet = false,
+                libraryNegative = false,
                 searchQuery = "",
                 selectedTags = emptySet(),
                 filterFavoritesOnly = false
@@ -462,10 +486,12 @@ class PromptPresetViewModel : ViewModel() {
 
     /**
      * Clear the active preset indicator.
-     * Called when user modifies the prompt manually.
+     * Called when user modifies the prompt manually; [negative] clears the negative field's.
      */
-    fun clearActivePreset() {
-        _uiState.update { it.copy(activePresetId = null) }
+    fun clearActivePreset(negative: Boolean = false) {
+        _uiState.update { state ->
+            if (negative) state.copy(activeNegativePresetId = null) else state.copy(activePresetId = null)
+        }
     }
 
     /**

@@ -1006,6 +1006,7 @@
     <string name="prompt_preset_edit">Edit</string>
     <string name="prompt_preset_duplicate">Duplicate</string>
     <string name="prompt_preset_delete">Delete</string>
+    <string name="prompt_preset_use_negative">Use in negative prompt</string>
     <string name="title_prompt_preset_save">Save prompt</string>
     <string name="title_prompt_preset_edit">Edit prompt</string>
     <string name="label_prompt_preset_name">Name</string>

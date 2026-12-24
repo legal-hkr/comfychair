@@ -139,6 +139,10 @@ fun PromptDock(
         onPositiveChange(it)
         presetViewModel.clearActivePreset()
     }
+    val negativeChange: (String) -> Unit = {
+        onNegativeChange(it)
+        presetViewModel.clearActivePreset(negative = true)
+    }
 
     if (hasPositive) {
         PromptComposer(
@@ -154,7 +158,8 @@ fun PromptDock(
             text = state.negativePrompt,
             placeholderRes = R.string.hint_negative_prompt,
             onOpen = { editorTab = PromptTab.NEGATIVE },
-            onClear = { onNegativeChange("") }
+            onClear = { negativeChange("") },
+            composition = presetUiState.compositionOf(state.negativePrompt)
         )
     }
 
@@ -166,7 +171,7 @@ fun PromptDock(
             positive = state.positivePrompt,
             onPositiveChange = positiveChange,
             negative = state.negativePrompt,
-            onNegativeChange = onNegativeChange,
+            onNegativeChange = negativeChange,
             preview = preview,
             presetViewModel = presetViewModel,
             presetUiState = presetUiState,
@@ -233,24 +238,33 @@ private fun PromptComposer(
     }
 }
 
-/** The prompt library menu: favorite prompts, the library, saving and resetting the prompt. */
+/**
+ * The prompt library menu: favorite prompts, the library, saving and resetting the prompt. [negative] takes them for
+ * the negative prompt: a favorite or the library's prompt replaces it, Reset restores the workflow's default negative.
+ */
 @Composable
-private fun PromptLibraryButton(prompt: String, presetViewModel: PromptPresetViewModel, presetUiState: PromptPresetUiState) {
+private fun PromptLibraryButton(
+    prompt: String,
+    presetViewModel: PromptPresetViewModel,
+    presetUiState: PromptPresetUiState,
+    negative: Boolean = false
+) {
     PromptPresetDropdown(
         favorites = presetUiState.favorites,
-        inUse = presetUiState.activePresetId != null || presetUiState.compositionOf(prompt) != null,
+        inUse = (if (negative) presetUiState.activeNegativePresetId else presetUiState.activePresetId) != null ||
+            presetUiState.compositionOf(prompt) != null,
         currentPromptIsEmpty = prompt.isEmpty(),
-        onPresetSelected = { presetViewModel.onPresetSelected(it) },
-        onOpenLibrary = { presetViewModel.showLibrary() },
+        onPresetSelected = { presetViewModel.onPresetSelected(it, negative = negative) },
+        onOpenLibrary = { presetViewModel.showLibrary(negative) },
         onSaveCurrentPrompt = { presetViewModel.showSaveDialog(prompt) },
-        onResetPrompt = { presetViewModel.resetPrompt() }
+        onResetPrompt = { presetViewModel.resetPrompt(negative) }
     )
 }
 
 /**
  * Full-screen prompt editor over the screen, above the keyboard: the result in small, the Positive and Negative
- * prompts as tabs (Negative only when the workflow has it), on Positive the templates applied as chips with Add template
- * and the prompt they make (GH #64), the user's own words, and a row above the keyboard with the prompt library, saving to it, clearing, and Generate, which
+ * prompts as tabs (Negative only when the workflow has it), on either tab the templates applied as chips with Add
+ * template and the prompt they make (GH #64), the user's own words, and a row above the keyboard with the prompt library, saving to it, clearing, and Generate, which
  * also closes it. Done or Back closes it; the text is kept as typed.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -274,8 +288,8 @@ private fun PromptEditor(
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     val text = if (tab == PromptTab.POSITIVE) positive else negative
     val onTextChange = if (tab == PromptTab.POSITIVE) onPositiveChange else onNegativeChange
-    // Templates applied around the positive prompt (GH #64)
-    val composition = if (tab == PromptTab.POSITIVE) presetUiState.compositionOf(positive) else null
+    // Templates applied around the tab's prompt (GH #64): the same row and card on both pages
+    val composition = presetUiState.compositionOf(text)
     val currentComposition by rememberUpdatedState(composition)
 
     // The field holds the user's own words only, the templates around them (`around`) shown with them in the preview
@@ -417,24 +431,24 @@ private fun PromptEditor(
                         TooltipIconButton(ImageVector.vectorResource(R.drawable.ic_check), stringResource(R.string.button_done), onDismiss)
                     }
 
-                    if (tab == PromptTab.POSITIVE) {
-                        TemplateChips(
-                            applied = around.value?.bricks.orEmpty(),
-                            presets = presetUiState.allPresets,
-                            onApply = { presetViewModel.onTemplateApplied(it, positive) },
-                            onRemove = { presetViewModel.onTemplateRemoved(it.presetId, positive) },
-                            onMerge = merge,
-                            onEdit = { presetViewModel.showEditDialog(it.presetId) },
-                            onNewTemplate = { presetViewModel.showNewDialog(PromptTemplates.PLACEHOLDER) },
-                            onOpenLibrary = { presetViewModel.showLibrary() },
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                    }
+                    // The same template row on both pages, wrapping the tab's prompt
+                    val negative = tab == PromptTab.NEGATIVE
+                    TemplateChips(
+                        applied = around.value?.bricks.orEmpty(),
+                        presets = presetUiState.allPresets,
+                        onApply = { presetViewModel.onTemplateApplied(it, text, negative = negative) },
+                        onRemove = { presetViewModel.onTemplateRemoved(it.presetId, text, negative = negative) },
+                        onMerge = merge,
+                        onEdit = { presetViewModel.showEditDialog(it.presetId) },
+                        onNewTemplate = { presetViewModel.showNewDialog(PromptTemplates.PLACEHOLDER) },
+                        onOpenLibrary = { presetViewModel.showLibrary(negative) },
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
 
                     // With templates, one card reading as the prompt will be generated: their text before the user's
                     // words, the field with the words, their text after. The field stays the same composable either
                     // way (only its surroundings change), so applying the first template keeps the focus and keyboard
-                    val wrap = if (tab == PromptTab.POSITIVE) around.value else null
+                    val wrap = around.value
                     val fieldStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp)
                     val cardPadding = if (wrap != null) 6.dp else 0.dp
                     val cardGap = 6.dp
@@ -534,15 +548,15 @@ private fun PromptEditor(
                             .padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (tab == PromptTab.POSITIVE) {
-                            PromptLibraryButton(positive, presetViewModel, presetUiState)
-                            TooltipIconButton(
-                                ImageVector.vectorResource(R.drawable.ic_bookmark_add),
-                                stringResource(R.string.metadata_save_prompt),
-                                { presetViewModel.showSaveDialog(positive) },
-                                enabled = positive.isNotBlank()
-                            )
-                        }
+                        // The library menu and the save take the tab's prompt: the same buttons on the positive and
+                        // the negative page, from the same code
+                        PromptLibraryButton(text, presetViewModel, presetUiState, negative = tab == PromptTab.NEGATIVE)
+                        TooltipIconButton(
+                            ImageVector.vectorResource(R.drawable.ic_bookmark_add),
+                            stringResource(R.string.metadata_save_prompt),
+                            { presetViewModel.showSaveDialog(text) },
+                            enabled = text.isNotBlank()
+                        )
                         TooltipIconButton(
                             ImageVector.vectorResource(R.drawable.ic_backspace),
                             stringResource(R.string.content_description_clear),

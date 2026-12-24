@@ -83,8 +83,10 @@ import sh.hnet.comfychair.ui.components.shared.mainActionPlace
 
 /**
  * The prompt library, full screen: search, a Favorites chip and tag chips, then the templates and the prompts as
- * segmented rows, each kind with its count (GH #64). Tapping a template applies it around the prompt (nothing when it's
- * applied already: the editor's chips show which are) and closes; tapping a prompt uses it and closes; holding either
+ * segmented rows, each kind with its count (GH #64). Tapping a template applies it around the prompt being filled
+ * (nothing when it's applied already: the editor's chips show which are) and closes; tapping a prompt uses it — into
+ * the field the library was opened for — and closes; opened for the positive prompt, a prompt's menu also offers Use
+ * in negative prompt; holding either
  * opens Edit, Duplicate and Delete (confirmed). New prompt, the page's main action, writes one from scratch. Empty, it
  * offers to save the screen's current prompt.
  *
@@ -102,6 +104,9 @@ fun PromptLibraryDialog(
     onTagToggle: (String) -> Unit,
     onToggleFavoritesFilter: () -> Unit,
     onPresetSelected: (String) -> Unit,
+    /** Loads a prompt into the negative prompt field from the row's menu; null when the library fills the negative one
+     * already, where tapping a prompt does. */
+    onPresetSelectedNegative: ((String) -> Unit)?,
     onTemplateApplied: (String) -> Unit,
     onNewPrompt: () -> Unit,
     messages: Flow<Int>,
@@ -219,6 +224,7 @@ fun PromptLibraryDialog(
                                                 onTemplateApplied(preset.id)
                                                 onDismiss()
                                             },
+                                            onUseNegative = null,
                                             onToggleFavorite = { onToggleFavorite(preset.id) },
                                             onEdit = { onEditPreset(preset.id) },
                                             onDuplicate = { onDuplicatePreset(preset.id) },
@@ -239,6 +245,12 @@ fun PromptLibraryDialog(
                                         onUse = {
                                             onPresetSelected(preset.id)
                                             onDismiss()
+                                        },
+                                        onUseNegative = onPresetSelectedNegative?.let { onUseNegative ->
+                                            {
+                                                onUseNegative(preset.id)
+                                                onDismiss()
+                                            }
                                         },
                                         onToggleFavorite = { onToggleFavorite(preset.id) },
                                         onEdit = { onEditPreset(preset.id) },
@@ -318,7 +330,11 @@ private fun LibraryEmptyState(filtering: Boolean, onSaveCurrent: (() -> Unit)?, 
     }
 }
 
-/** A prompt or a template: its name and one line of it, and a star for favorites. Tap uses it; holding it opens its menu. */
+/**
+ * A prompt or a template: its name and one line of it, and a star for favorites. Tap uses it; holding it opens its
+ * menu. [onUseNegative] loads the prompt into the negative prompt field instead, from the menu; null (a template, whose
+ * placeholder has no meaning there) leaves it out.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PresetRow(
@@ -326,6 +342,7 @@ private fun PresetRow(
     highlight: String?,
     shapes: ListItemShapes,
     onUse: () -> Unit,
+    onUseNegative: (() -> Unit)?,
     onToggleFavorite: () -> Unit,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
@@ -359,14 +376,16 @@ private fun PresetRow(
         )
         DropdownMenuPopup(expanded = showMenu, onDismissRequest = { showMenu = false }) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2)) {
-                listOf(
-                    Triple(R.string.prompt_preset_edit, ImageVector.vectorResource(R.drawable.ic_edit), onEdit),
-                    Triple(R.string.prompt_preset_duplicate, ImageVector.vectorResource(R.drawable.ic_content_copy), onDuplicate)
-                ).forEachIndexed { index, (labelRes, icon, action) ->
+                val actions = buildList {
+                    onUseNegative?.let { add(Triple(R.string.prompt_preset_use_negative, ImageVector.vectorResource(R.drawable.ic_block), it)) }
+                    add(Triple(R.string.prompt_preset_edit, ImageVector.vectorResource(R.drawable.ic_edit), onEdit))
+                    add(Triple(R.string.prompt_preset_duplicate, ImageVector.vectorResource(R.drawable.ic_content_copy), onDuplicate))
+                }
+                actions.forEachIndexed { index, (labelRes, icon, action) ->
                     DropdownMenuItem(
                         text = { Text(stringResource(labelRes)) },
                         leadingIcon = { Icon(icon, contentDescription = null) },
-                        shape = MenuDefaults.itemShape(index, 2).shape,
+                        shape = MenuDefaults.itemShape(index, actions.size).shape,
                         onClick = {
                             showMenu = false
                             action()

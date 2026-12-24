@@ -277,6 +277,12 @@ abstract class BaseGenerationViewModel<UiState> : ViewModel() {
 
     fun onNegativePromptChange(negativePrompt: String) = updateParams { it.copy(negativePrompt = negativePrompt) }
 
+    /** Reset the negative prompt to the selected workflow's default (empty when the workflow has none). */
+    open fun resetNegativePromptToDefault() {
+        val default = WorkflowManager.getWorkflowDefaultsById(currentParams.selectedWorkflowId)?.negativePrompt.orEmpty()
+        onNegativePromptChange(default)
+    }
+
     // Models
 
     fun onModelChange(slot: ModelSlot, value: String) = updateParams { it.withSelection(slot, value) }

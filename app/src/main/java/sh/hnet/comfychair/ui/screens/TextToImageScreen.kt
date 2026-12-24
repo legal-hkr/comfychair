@@ -216,7 +216,7 @@ fun TextToImageScreen(
         state = uiState
     ) { callbacks -> uiState.toBottomSheetConfig(callbacks) }
 
-    PromptPresetDialogs(presetViewModel, presetUiState, uiState.positivePrompt)
+    PromptPresetDialogs(presetViewModel, presetUiState, uiState.positivePrompt, uiState.negativePrompt)
 }
 
 /** Media origin of this screen's single result in the preview. */

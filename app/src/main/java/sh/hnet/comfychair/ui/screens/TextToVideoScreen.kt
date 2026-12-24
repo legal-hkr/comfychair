@@ -245,7 +245,7 @@ fun TextToVideoScreen(
         state = uiState
     ) { callbacks -> uiState.toBottomSheetConfig(callbacks) }
 
-    PromptPresetDialogs(presetViewModel, presetUiState, uiState.positivePrompt)
+    PromptPresetDialogs(presetViewModel, presetUiState, uiState.positivePrompt, uiState.negativePrompt)
 }
 
 /** Origin of the single video in the preview, for the media viewer's flight. */
