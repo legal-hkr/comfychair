@@ -180,7 +180,9 @@ fun GenerationScreenEffects(
     LaunchedEffect(Unit) {
         presetViewModel.events.collect { event ->
             when (event) {
-                is PromptPresetEvent.PresetApplied -> viewModel.onPositivePromptChange(event.prompt)
+                is PromptPresetEvent.PresetApplied ->
+                    // The library applies a prompt to the field it was asked for: the negative one, or the positive
+                    if (event.negative) viewModel.onNegativePromptChange(event.prompt) else viewModel.onPositivePromptChange(event.prompt)
                 // The prompt shown, when an edited template made it
                 is PromptPresetEvent.TemplateEdited -> (viewModel.uiState.value as? CommonGenerationState)?.positivePrompt
                     ?.let { event.rewritten[it] }
@@ -673,6 +675,7 @@ fun PromptPresetDialogs(
             onTagToggle = { presetViewModel.onTagToggle(it) },
             onToggleFavoritesFilter = { presetViewModel.onToggleFavoritesFilter() },
             onPresetSelected = { presetViewModel.onPresetSelected(it) },
+            onPresetSelectedNegative = { presetViewModel.onPresetSelected(it, negative = true) },
             onTemplateApplied = { presetViewModel.onTemplateApplied(it, currentPrompt) },
             onNewPrompt = { presetViewModel.showNewDialog() },
             messages = presetViewModel.libraryMessages,

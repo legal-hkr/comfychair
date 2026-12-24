@@ -50,7 +50,8 @@ data class PromptPresetUiState(
  * Events emitted by the PromptPresetViewModel.
  */
 sealed class PromptPresetEvent {
-    data class PresetApplied(val prompt: String) : PromptPresetEvent()
+    /** A saved prompt applied to a field: [negative] picks the negative prompt, false the positive one. */
+    data class PresetApplied(val prompt: String, val negative: Boolean = false) : PromptPresetEvent()
     /** A template applied to prompts was edited: each prompt it made (key) becomes the one it makes now (value). */
     data class TemplateEdited(val rewritten: Map<String, String>) : PromptPresetEvent()
     data class ShowToast(val messageResId: Int) : PromptPresetEvent()
@@ -188,21 +189,22 @@ class PromptPresetViewModel : ViewModel() {
     }
 
     /**
-     * Select and apply a preset.
-     * Also dismisses the library side sheet if it was open.
+     * Select and apply a preset. With [negative] the prompt goes to the negative prompt field instead of the positive
+     * one (and isn't the active preset, which marks the positive one). Also dismisses the library side sheet if it
+     * was open.
      */
-    fun onPresetSelected(presetId: String) {
+    fun onPresetSelected(presetId: String, negative: Boolean = false) {
         val preset = storage?.getPreset(presetId) ?: return
         _uiState.update { state ->
             state.copy(
-                activePresetId = presetId,
+                activePresetId = if (negative) state.activePresetId else presetId,
                 showLibrarySideSheet = false,
                 searchQuery = "",
                 selectedTags = emptySet()
             )
         }
         viewModelScope.launch {
-            _events.emit(PromptPresetEvent.PresetApplied(preset.prompt))
+            _events.emit(PromptPresetEvent.PresetApplied(preset.prompt, negative))
         }
     }
 
