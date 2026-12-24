@@ -190,7 +190,8 @@ fun GenerationScreenEffects(
                 is PromptPresetEvent.ShowToast -> AppErrors.notify(context, event.messageResId)
                 is PromptPresetEvent.MaxFavoritesReached ->
                     AppErrors.report(context, R.string.prompt_preset_max_favorites)
-                is PromptPresetEvent.ResetPrompt -> viewModel.resetPromptToDefault()
+                is PromptPresetEvent.ResetPrompt ->
+                    if (event.negative) viewModel.resetNegativePromptToDefault() else viewModel.resetPromptToDefault()
             }
         }
     }

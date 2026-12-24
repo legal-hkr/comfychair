@@ -139,6 +139,10 @@ fun PromptDock(
         onPositiveChange(it)
         presetViewModel.clearActivePreset()
     }
+    val negativeChange: (String) -> Unit = {
+        onNegativeChange(it)
+        presetViewModel.clearActivePreset(negative = true)
+    }
 
     if (hasPositive) {
         PromptComposer(
@@ -154,7 +158,7 @@ fun PromptDock(
             text = state.negativePrompt,
             placeholderRes = R.string.hint_negative_prompt,
             onOpen = { editorTab = PromptTab.NEGATIVE },
-            onClear = { onNegativeChange("") }
+            onClear = { negativeChange("") }
         )
     }
 
@@ -166,7 +170,7 @@ fun PromptDock(
             positive = state.positivePrompt,
             onPositiveChange = positiveChange,
             negative = state.negativePrompt,
-            onNegativeChange = onNegativeChange,
+            onNegativeChange = negativeChange,
             preview = preview,
             presetViewModel = presetViewModel,
             presetUiState = presetUiState,
@@ -233,17 +237,26 @@ private fun PromptComposer(
     }
 }
 
-/** The prompt library menu: favorite prompts, the library, saving and resetting the prompt. */
+/**
+ * The prompt library menu: favorite prompts, the library, saving and resetting the prompt. [negative] takes them for
+ * the negative prompt: a favorite or the library's prompt replaces it, Reset restores the workflow's default negative.
+ */
 @Composable
-private fun PromptLibraryButton(prompt: String, presetViewModel: PromptPresetViewModel, presetUiState: PromptPresetUiState) {
+private fun PromptLibraryButton(
+    prompt: String,
+    presetViewModel: PromptPresetViewModel,
+    presetUiState: PromptPresetUiState,
+    negative: Boolean = false
+) {
     PromptPresetDropdown(
         favorites = presetUiState.favorites,
-        inUse = presetUiState.activePresetId != null || presetUiState.compositionOf(prompt) != null,
+        inUse = if (negative) presetUiState.activeNegativePresetId != null
+            else presetUiState.activePresetId != null || presetUiState.compositionOf(prompt) != null,
         currentPromptIsEmpty = prompt.isEmpty(),
-        onPresetSelected = { presetViewModel.onPresetSelected(it) },
+        onPresetSelected = { presetViewModel.onPresetSelected(it, negative = negative) },
         onOpenLibrary = { presetViewModel.showLibrary() },
         onSaveCurrentPrompt = { presetViewModel.showSaveDialog(prompt) },
-        onResetPrompt = { presetViewModel.resetPrompt() }
+        onResetPrompt = { presetViewModel.resetPrompt(negative) }
     )
 }
 
@@ -534,15 +547,15 @@ private fun PromptEditor(
                             .padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (tab == PromptTab.POSITIVE) {
-                            PromptLibraryButton(positive, presetViewModel, presetUiState)
-                            TooltipIconButton(
-                                ImageVector.vectorResource(R.drawable.ic_bookmark_add),
-                                stringResource(R.string.metadata_save_prompt),
-                                { presetViewModel.showSaveDialog(positive) },
-                                enabled = positive.isNotBlank()
-                            )
-                        }
+                        // The library menu and the save take the tab's prompt: the same buttons on the positive and
+                        // the negative page, from the same code
+                        PromptLibraryButton(text, presetViewModel, presetUiState, negative = tab == PromptTab.NEGATIVE)
+                        TooltipIconButton(
+                            ImageVector.vectorResource(R.drawable.ic_bookmark_add),
+                            stringResource(R.string.metadata_save_prompt),
+                            { presetViewModel.showSaveDialog(text) },
+                            enabled = text.isNotBlank()
+                        )
                         TooltipIconButton(
                             ImageVector.vectorResource(R.drawable.ic_backspace),
                             stringResource(R.string.content_description_clear),
