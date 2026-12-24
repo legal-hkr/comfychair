@@ -234,10 +234,11 @@ class PromptPresetViewModel : ViewModel() {
         applyComposition((current ?: PromptComposition(prompt)).with(PromptBrick(presetId, preset.prompt)), replacing = current, negative = negative)
     }
 
-    /** Takes the template [presetId] away from around [prompt], wherever it is: the user's words and the others stay. */
-    fun onTemplateRemoved(presetId: String, prompt: String) {
+    /** Takes the template [presetId] away from around [prompt], wherever it is: the user's words and the others stay.
+     * With [negative] the prompt is the negative one, and the made prompt goes there. */
+    fun onTemplateRemoved(presetId: String, prompt: String, negative: Boolean = false) {
         val current = _uiState.value.compositionOf(prompt) ?: return
-        applyComposition(current.without(presetId), replacing = current)
+        applyComposition(current.without(presetId), replacing = current, negative = negative)
     }
 
     private fun applyComposition(next: PromptComposition, replacing: PromptComposition?, negative: Boolean = false) {

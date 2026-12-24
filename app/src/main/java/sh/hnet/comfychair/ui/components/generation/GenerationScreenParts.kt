@@ -183,10 +183,12 @@ fun GenerationScreenEffects(
                 is PromptPresetEvent.PresetApplied ->
                     // The library applies a prompt to the field it was asked for: the negative one, or the positive
                     if (event.negative) viewModel.onNegativePromptChange(event.prompt) else viewModel.onPositivePromptChange(event.prompt)
-                // The prompt shown, when an edited template made it
-                is PromptPresetEvent.TemplateEdited -> (viewModel.uiState.value as? CommonGenerationState)?.positivePrompt
-                    ?.let { event.rewritten[it] }
-                    ?.let(viewModel::onPositivePromptChange)
+                // The prompts shown, when an edited template made them — in either field
+                is PromptPresetEvent.TemplateEdited -> {
+                    val prompts = viewModel.uiState.value as? CommonGenerationState
+                    prompts?.positivePrompt?.let { event.rewritten[it] }?.let(viewModel::onPositivePromptChange)
+                    prompts?.negativePrompt?.let { event.rewritten[it] }?.let(viewModel::onNegativePromptChange)
+                }
                 is PromptPresetEvent.ShowToast -> AppErrors.notify(context, event.messageResId)
                 is PromptPresetEvent.MaxFavoritesReached ->
                     AppErrors.report(context, R.string.prompt_preset_max_favorites)
