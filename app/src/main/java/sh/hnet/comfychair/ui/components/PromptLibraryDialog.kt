@@ -83,9 +83,10 @@ import sh.hnet.comfychair.ui.components.shared.mainActionPlace
 
 /**
  * The prompt library, full screen: search, a Favorites chip and tag chips, then the templates and the prompts as
- * segmented rows, each kind with its count (GH #64). Tapping a template applies it around the prompt (nothing when it's
- * applied already: the editor's chips show which are) and closes; tapping a prompt uses it and closes, and a prompt's
- * menu also loads it into the negative prompt field (Use in negative prompt); holding either
+ * segmented rows, each kind with its count (GH #64). Tapping a template applies it around the prompt being filled
+ * (nothing when it's applied already: the editor's chips show which are) and closes; tapping a prompt uses it — into
+ * the field the library was opened for — and closes; opened for the positive prompt, a prompt's menu also offers Use
+ * in negative prompt; holding either
  * opens Edit, Duplicate and Delete (confirmed). New prompt, the page's main action, writes one from scratch. Empty, it
  * offers to save the screen's current prompt.
  *
@@ -103,7 +104,9 @@ fun PromptLibraryDialog(
     onTagToggle: (String) -> Unit,
     onToggleFavoritesFilter: () -> Unit,
     onPresetSelected: (String) -> Unit,
-    onPresetSelectedNegative: (String) -> Unit,
+    /** Loads a prompt into the negative prompt field from the row's menu; null when the library fills the negative one
+     * already, where tapping a prompt does. */
+    onPresetSelectedNegative: ((String) -> Unit)?,
     onTemplateApplied: (String) -> Unit,
     onNewPrompt: () -> Unit,
     messages: Flow<Int>,
@@ -243,9 +246,11 @@ fun PromptLibraryDialog(
                                             onPresetSelected(preset.id)
                                             onDismiss()
                                         },
-                                        onUseNegative = {
-                                            onPresetSelectedNegative(preset.id)
-                                            onDismiss()
+                                        onUseNegative = onPresetSelectedNegative?.let { onUseNegative ->
+                                            {
+                                                onUseNegative(preset.id)
+                                                onDismiss()
+                                            }
                                         },
                                         onToggleFavorite = { onToggleFavorite(preset.id) },
                                         onEdit = { onEditPreset(preset.id) },

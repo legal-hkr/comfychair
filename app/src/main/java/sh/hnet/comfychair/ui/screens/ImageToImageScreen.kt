@@ -484,7 +484,7 @@ fun ImageToImageScreen(
         extraCallbacks = { callbacks -> callbacks.copy(onModeChange = imageToImageViewModel::onModeChange) }
     ) { callbacks -> uiState.toBottomSheetConfig(callbacks) }
 
-    PromptPresetDialogs(presetViewModel, presetUiState, uiState.positivePrompt)
+    PromptPresetDialogs(presetViewModel, presetUiState, uiState.positivePrompt, uiState.negativePrompt)
 }
 
 /** Media origins of this screen's single result and its source in the preview. */

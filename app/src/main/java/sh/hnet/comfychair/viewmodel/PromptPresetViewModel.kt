@@ -36,6 +36,8 @@ data class PromptPresetUiState(
     // The preset in the negative prompt field (the positive one above marks the positive field)
     val activeNegativePresetId: String? = null,
     val showLibrarySideSheet: Boolean = false,
+    // The field the library was opened for: true fills the negative prompt, false the positive one
+    val libraryNegative: Boolean = false,
     val showSaveDialog: Boolean = false,
     val editingPreset: PromptPreset? = null,
     val currentPromptForSave: String = "",
@@ -221,14 +223,15 @@ class PromptPresetViewModel : ViewModel() {
 
     /**
      * Applies the template [presetId] around [prompt] as the outermost (GH #64); nothing when it's applied already. The
-     * plain saved prompt in use stays, as the words are still its.
+     * plain saved prompt in use stays, as the words are still its. With [negative] the prompt is the negative one, and
+     * the made prompt goes there.
      */
-    fun onTemplateApplied(presetId: String, prompt: String) {
+    fun onTemplateApplied(presetId: String, prompt: String, negative: Boolean = false) {
         val preset = storage?.getPreset(presetId) ?: return
         if (!PromptTemplates.isTemplate(preset.prompt)) return
         val current = _uiState.value.compositionOf(prompt)
         if (current?.applies(presetId) == true) return
-        applyComposition((current ?: PromptComposition(prompt)).with(PromptBrick(presetId, preset.prompt)), replacing = current)
+        applyComposition((current ?: PromptComposition(prompt)).with(PromptBrick(presetId, preset.prompt)), replacing = current, negative = negative)
     }
 
     /** Takes the template [presetId] away from around [prompt], wherever it is: the user's words and the others stay. */
@@ -237,11 +240,11 @@ class PromptPresetViewModel : ViewModel() {
         applyComposition(current.without(presetId), replacing = current)
     }
 
-    private fun applyComposition(next: PromptComposition, replacing: PromptComposition?) {
+    private fun applyComposition(next: PromptComposition, replacing: PromptComposition?, negative: Boolean = false) {
         // In place of the one it changes: the screen's other prompts keep theirs
         remember(next, replacing)
         viewModelScope.launch {
-            _events.emit(PromptPresetEvent.PresetApplied(next.text))
+            _events.emit(PromptPresetEvent.PresetApplied(next.text, negative))
         }
     }
 
@@ -458,10 +461,11 @@ class PromptPresetViewModel : ViewModel() {
     }
 
     /**
-     * Show the prompt library side sheet.
+     * Show the prompt library side sheet. [negative] opens it for the negative prompt: what its rows fill when tapped
+     * and what templates wrap around.
      */
-    fun showLibrary() {
-        _uiState.update { it.copy(showLibrarySideSheet = true) }
+    fun showLibrary(negative: Boolean = false) {
+        _uiState.update { it.copy(showLibrarySideSheet = true, libraryNegative = negative) }
     }
 
     /**
@@ -471,6 +475,7 @@ class PromptPresetViewModel : ViewModel() {
         _uiState.update { state ->
             state.copy(
                 showLibrarySideSheet = false,
+                libraryNegative = false,
                 searchQuery = "",
                 selectedTags = emptySet(),
                 filterFavoritesOnly = false

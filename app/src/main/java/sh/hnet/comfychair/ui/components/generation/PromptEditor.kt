@@ -250,11 +250,11 @@ private fun PromptLibraryButton(
 ) {
     PromptPresetDropdown(
         favorites = presetUiState.favorites,
-        inUse = if (negative) presetUiState.activeNegativePresetId != null
-            else presetUiState.activePresetId != null || presetUiState.compositionOf(prompt) != null,
+        inUse = (if (negative) presetUiState.activeNegativePresetId else presetUiState.activePresetId) != null ||
+            presetUiState.compositionOf(prompt) != null,
         currentPromptIsEmpty = prompt.isEmpty(),
         onPresetSelected = { presetViewModel.onPresetSelected(it, negative = negative) },
-        onOpenLibrary = { presetViewModel.showLibrary() },
+        onOpenLibrary = { presetViewModel.showLibrary(negative) },
         onSaveCurrentPrompt = { presetViewModel.showSaveDialog(prompt) },
         onResetPrompt = { presetViewModel.resetPrompt(negative) }
     )

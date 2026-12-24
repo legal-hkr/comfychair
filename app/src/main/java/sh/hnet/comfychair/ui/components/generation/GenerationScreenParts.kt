@@ -657,15 +657,22 @@ fun GenerationOptionsSheet(
 
 /**
  * Prompt library dialog and the save/edit preset dialog.
+ *
+ * @param currentPrompt The screen's positive prompt, offered for saving when the library is empty
+ * @param currentNegativePrompt The screen's negative prompt: what the library fills and wraps around when it was
+ * opened for the negative one
  */
 @Composable
 fun PromptPresetDialogs(
     presetViewModel: PromptPresetViewModel,
     presetUiState: PromptPresetUiState,
-    // The screen's prompt, offered for saving when the library is empty
-    currentPrompt: String = ""
+    currentPrompt: String = "",
+    currentNegativePrompt: String = ""
 ) {
     if (presetUiState.showLibrarySideSheet) {
+        // The library fills the field it was opened for: its rows apply to it, templates wrap around it
+        val negative = presetUiState.libraryNegative
+        val libraryPrompt = if (negative) currentNegativePrompt else currentPrompt
         PromptLibraryDialog(
             presets = presetViewModel.getFilteredPresets(),
             availableTags = presetUiState.availableTags,
@@ -675,9 +682,9 @@ fun PromptPresetDialogs(
             onSearchQueryChange = { presetViewModel.onSearchQueryChange(it) },
             onTagToggle = { presetViewModel.onTagToggle(it) },
             onToggleFavoritesFilter = { presetViewModel.onToggleFavoritesFilter() },
-            onPresetSelected = { presetViewModel.onPresetSelected(it) },
-            onPresetSelectedNegative = { presetViewModel.onPresetSelected(it, negative = true) },
-            onTemplateApplied = { presetViewModel.onTemplateApplied(it, currentPrompt) },
+            onPresetSelected = { presetViewModel.onPresetSelected(it, negative = negative) },
+            onPresetSelectedNegative = if (negative) null else ({ id -> presetViewModel.onPresetSelected(id, negative = true) }),
+            onTemplateApplied = { presetViewModel.onTemplateApplied(it, libraryPrompt, negative = negative) },
             onNewPrompt = { presetViewModel.showNewDialog() },
             messages = presetViewModel.libraryMessages,
             onToggleFavorite = { presetViewModel.onToggleFavorite(it) },
@@ -688,7 +695,7 @@ fun PromptPresetDialogs(
             onClearFilters = { presetViewModel.clearFilters() },
             totalCount = presetUiState.allPresets.size,
             tagCounts = presetUiState.allPresets.flatMap { it.tags }.groupingBy { it }.eachCount(),
-            onSaveCurrent = currentPrompt.takeIf { it.isNotBlank() }?.let { prompt -> { presetViewModel.showSaveDialog(prompt) } }
+            onSaveCurrent = libraryPrompt.takeIf { it.isNotBlank() }?.let { prompt -> { presetViewModel.showSaveDialog(prompt) } }
         )
     }
 

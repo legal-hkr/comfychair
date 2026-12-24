@@ -341,7 +341,7 @@ fun ImageToVideoScreen(
         state = uiState
     ) { callbacks -> uiState.toBottomSheetConfig(callbacks) }
 
-    PromptPresetDialogs(presetViewModel, presetUiState, uiState.positivePrompt)
+    PromptPresetDialogs(presetViewModel, presetUiState, uiState.positivePrompt, uiState.negativePrompt)
 }
 
 /** Media origin of this screen's source image in the preview. */
